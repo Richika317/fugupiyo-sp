@@ -1,0 +1,17 @@
+exec(open('/home/claude/t/b.py').read().split("with sync_playwright")[0])
+with sync_playwright() as p:
+    b=p.chromium.launch(args=['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist']); g=ctx(b,viewport={'width':900,'height':640}).new_page(); er=[]; g.on('pageerror',lambda e:er.append(str(e)))
+    g.goto('http://localhost:8123/index.html',wait_until='domcontentloaded'); g.wait_for_timeout(5000)
+    g.click('#solo'); g.wait_for_timeout(500); g.evaluate("cfg.slots[1].r='cpu';cfg.slots[1].c=1;cfg.slots[0].c=0;cfg.slots[0].r='you';dropCoin();selUI()"); g.click('#go'); g.wait_for_timeout(700)
+    S="({locked,x:mouse.x|0,y:mouse.y|0,cur:!$('cur').hidden,paused,pz:!$('pzD').hidden})"; print('開始',g.evaluate(S)); g.evaluate("think=()=>Z;W.cd=0")
+    g.mouse.move(890,600); g.mouse.move(400,300); print('動かす',g.evaluate(S))
+    g.evaluate("for(let i=0;i<40;i++){const e=new PointerEvent('pointermove',{pointerType:'mouse',movementX:90,movementY:-70,bubbles:true});gl.dispatchEvent(e)}"); print('右上へ大きく',g.evaluate(S))
+    g.evaluate("mouse.x=700;mouse.y=250;curUI();window.n=0;const o=shoot;shoot=(f,c)=>{if(f.hu>=0)n++;return o(f,c)};0"); g.mouse.down(); g.mouse.up(); g.wait_for_timeout(300); print('撃つ',g.evaluate('n')); g.screenshot(path='/home/claude/t/v2.png')
+    g.evaluate("const r=$('pz').getBoundingClientRect();mouse.x=r.x+20;mouse.y=r.y+20"); g.mouse.down(); g.mouse.up(); g.wait_for_timeout(300); print('ポーズボタン',g.evaluate(S),g.inner_text('#lk'))
+    g.click('#resume'); g.wait_for_timeout(1800); print('つづける',g.evaluate(S)); g.evaluate("document.exitPointerLock()"); g.wait_for_timeout(300); print('Esc相当',g.evaluate(S))
+    g.click('#lk'); g.click('#resume'); g.wait_for_timeout(1600); g.mouse.move(300,300); print('オフ',g.evaluate(S),g.evaluate("gl.style.cursor")); g.evaluate("cfg.lock=true"); g.mouse.click(350,350); g.wait_for_timeout(400); print('クリックで固定',g.evaluate(S))
+    g.click('.snd >> visible=true',force=True,no_wait_after=True) if False else None
+    g.evaluate("W.fs[1].stock=1;W.fs[1].x=1000"); g.wait_for_function("!$('resD').hidden",timeout=60000); print('結果',g.evaluate(S)); g.click('#back'); g.wait_for_timeout(300); print('選択へ',g.evaluate(S),er)
+    # sandbox(アーティファクトと同じ、固定が許されない枠)
+    print(er); er.clear(); c2=ctx(b,viewport={'width':900,'height':640}); g=c2.new_page(); g.on('pageerror',lambda e:er.append(str(e))); g.on('console',lambda m:er.append(m.text[:140]) if m.type=='error' else None); g.route('**/fr.html',lambda r:r.fulfill(content_type='text/html',body='<iframe sandbox="allow-scripts allow-same-origin" src="/index.html" width=800 height=560></iframe>')); g.goto('http://localhost:8123/fr.html'); f=g.wait_for_selector('iframe').content_frame(); g.wait_for_timeout(6000)
+    f.evaluate("cfg.slots[0].r='you';cfg.slots[1].r='cpu';menu('local');dropCoin()"); f.click('#go'); g.wait_for_timeout(500); g.mouse.move(300,300); g.mouse.click(300,300); g.wait_for_timeout(300); print('枠の中',f.evaluate("({locked,lockNo,cur:!$('cur').hidden,x:mouse.x,paused})"),er)

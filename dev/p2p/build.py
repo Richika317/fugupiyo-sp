@@ -1,0 +1,46 @@
+# 公開用フォルダを作る
+import os,shutil,re
+S='/home/claude/fugu3/';D='/home/claude/p2p/site/';os.makedirs(D+'lib',exist_ok=True)
+def rep(s,a,b):
+    assert s.count(a)>=1,a[:60];return s.replace(a,b)
+h=open(S+'index.html').read();h=re.sub(r'<meta name="claude:search"[^>]*>\n','<meta name="description" content="丸い動物たちがうんちの反動で飛びまわる、マウスだけで遊べる対戦アクション。ひとりでも、部屋を立てて最大8人でも。非公式ファンゲーム。">\n<meta property="og:title" content="大乱闘フグぴよブラザーズSP">\n<meta property="og:description" content="うんちの反動だけで飛びまわる、最大8人のオンライン対戦アクション">\n<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 100 100\'%3E%3Ctext y=\'.9em\' font-size=\'90\'%3E🐤%3C/text%3E%3C/svg%3E">\n',h)
+h=rep(h,'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js','lib/three.min.js');h=rep(h,'<script src="main.js"></script>','<script src="main.js"></script><script src="lib/peerjs.min.js"></script><script src="p2p.js"></script>');open(D+'index.html','w').write(h)
+NG='ここではオンラインを使えません。claude.ai にログインして、この作品に招待された人だけが使えます。';OK='オンラインを使えませんでした。ページを開き直してください。'
+for f in('main.js','net.js'):open(D+f,'w').write(rep(open(S+f).read(),NG,OK))
+a=open(S+'audio.js').read();x,y=open(S+'bgm-battle1.mp3','rb').read(),open(S+'bgm-battle2.mp3','rb').read();open(D+'battle.dat','wb').write(x+y)
+a=rep(a,"['bgm-battle1.mp3',.15,101.64868480725623,.25,.95]","['battle.dat',.15,101.64868480725623,.25,.95,[0,%d]]"%len(x));a=rep(a,"['bgm-battle2.mp3',27.68,84.70569160997732,0,.95]","['battle.dat',27.68,84.70569160997732,0,.95,[%d]]"%len(x));open(D+'audio.js','w').write(a)
+for f in('sim.js','models.js','bgm-title.mp3','bgm-menu.mp3','crowd-ko.mp3','crowd-oh.mp3','crowd-end.mp3'):shutil.copy(S+f,D+f)
+shutil.copy('p2p.js',D);shutil.copy('/home/claude/t/n/node_modules/three/build/three.min.js',D+'lib/')
+j=open('node_modules/peerjs/dist/peerjs.min.js').read();open(D+'lib/peerjs.min.js','w').write(re.sub(r'\n?//# sourceMappingURL=.*','',j))
+open(D+'lib/LICENSES.txt','w').write('three.js r128\n\n'+open('/home/claude/t/n/node_modules/three/LICENSE').read()+'\n\n----\nPeerJS 1.5.5\n\n'+open('node_modules/peerjs/LICENSE').read());open(D+'.nojekyll','w').write('')
+open(D+'README.md','w').write('''# 大乱闘フグぴよブラザーズSP
+
+丸い動物たちが、うんちを飛ばした反動と慣性だけで飛びまわる、マウスだけで遊べる3D対戦アクションです。
+
+**遊ぶ → https://richika317.github.io/fugupiyo-sp/**
+
+## 遊びかた
+
+- 左クリック：カーソルの方へ飛ぶ（長押しで連射）
+- 右クリック：カーソルの方へうんちを撃つ
+- 試合中はマウスが画面の外に出ません（Esc で外れます）
+- 赤い枠の外に出たら1ミス。くわしくはゲーム内の「あそびかた」へ
+
+キャラは83匹。ひとりでCPUと戦うことも、オンラインで最大8人で戦うこともできます。
+
+## 友だちと遊ぶ
+
+1. 「オンライン」→「部屋を立てる」
+2. 「招待リンクをコピー」で友だちに送る（4けたの部屋番号でも入れます）
+3. みんながそろったら、部屋を立てた人が「たたかう！」を押す
+
+- 部屋を立てた人がゲームの画面を閉じたり、別のタブに切りかえたりすると、試合が止まります。
+- オンラインは PeerJS を使い、ブラウザ同士を直接つなぎます。そのため、つながった相手の端末にはIPアドレスが伝わります。知っている人と遊んでください。
+- 会社や学校などの回線では、つながらないことがあります。
+
+## クレジット
+
+- ニカイドウさん作「大乱闘フグぴよブラザーズ」（Nintendo Switch「はじめてゲームプログラミング」、ゲームID G 001 00L N1K）を参考にした、非公式のファンゲームです。ニカイドウさんや任天堂とは関係ありません。
+- 対戦中の曲：「戦闘開始！」「最果てのドラゴン」（[こんとどぅふぇ](https://conte-de-fees.com/)）。`battle.dat` はこのゲームに組み込んだデータです。取り出しての再配布はできません。使いたい場合は配布元の規約を確認して、配布元から入手してください。
+- 使用ライブラリ：three.js、PeerJS（どちらも MIT License、`lib/LICENSES.txt`）
+''')

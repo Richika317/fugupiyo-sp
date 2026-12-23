@@ -1,0 +1,5 @@
+new Function(require('fs').readFileSync('sim.js','utf8')+`;const SND=new Proxy({},{get:()=>()=>{},set:()=>true});function clearInput(){}
+for(const lv of[0,1,2]){let n=0,def=0,atk=0,sv=0,ko=0,miss=0,falls=0;const op=ucanPlan;let last=null;ucanPlan=(f,l)=>{const c=op(f,l);if(c.fire)last={f,d:willBurst(f)};return c};
+for(let g=0;g<150;g++){G={stage:g%2,stock:3,rate:1,lv,rule:0,kb:1,uc:1,time:2};W=world([g%83,(g*7+3)%83].map(c=>({c,r:'cpu'})));W.cd=0;const P=[];while(!W.over&&W.t<15000){const u=W.fs.map(f=>f.uc),fl=W.fs.map(f=>f.fall),ready=W.fs.map(f=>f.uc<=0&&f.stun>0);last=null;step();W.fs.forEach((f,i)=>{if(f.uc>u[i]){n++;const d=last&&last.d;d?def++:atk++;P.push({t:W.t,i,d})}if(f.fall>fl[i]){falls++;if(ready[i])miss++;for(const p of P)if(!p.x&&W.t-p.t<100){if(p.d&&p.i===i)p.x='die';if(!p.d&&p.i!==i){p.x='ko';ko++}}}});}
+sv+=P.filter(p=>p.d&&p.x!=='die').length}
+ucanPlan=op;console.log('lv'+lv,'使用/試合',(n/150).toFixed(1),'守り',def,'→生還',Math.round(100*sv/def)+'%','攻め',atk,'→撃墜',Math.round(100*ko/atk)+'%','使えたのに使わず落ちた',Math.round(100*miss/falls)+'%')}`)()
