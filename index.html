@@ -86,7 +86,7 @@ body[data-v=home]::before,body[data-v=online]::before{content:"";position:fixed;
  <div class="fight"><div class="bar"><b id="selMsg" role="status"></b><span class="sp"></span><div id="selFill"></div></div><button id="go"></button></div>
 </section>
 <style>
-#hud,#tg,#note{z-index:2}#hud{position:fixed;top:10px;right:16px;display:flex;gap:8px}#hud button{background:#0b0d18b3;min-height:44px}#hud button:hover{background:#fff}
+#cur{position:fixed;left:0;top:0;z-index:4;pointer-events:none;width:0;height:0}#cur i{position:absolute;left:-21px;top:-21px;width:42px;height:42px;border-radius:50%;border:5px solid var(--c);box-shadow:0 0 0 3px #fff,inset 0 0 0 3px #fff,0 0 0 5px #0b0d18,inset 0 0 0 4px #0b0d18;background:radial-gradient(circle,#fff 0 4px,#0b0d18 4.5px 6.5px,#0000 7px)}#hud,#tg,#note{z-index:2}#hud{position:fixed;top:10px;right:16px;display:flex;gap:8px}#hud button{background:#0b0d18b3;min-height:44px}#hud button:hover{background:#fff}
 #tg{position:fixed;left:18px;bottom:118px;min-height:60px;background:#0b0d18cc}#tg.sun{background:var(--sun)}
 #note{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--red);padding:6px 18px;font-weight:800;text-align:center}
 .dlg{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:16px;background:#05060ccc;overflow:auto;touch-action:pan-y}
@@ -107,7 +107,7 @@ kbd{font:800 14px/1 "M PLUS Rounded 1c",sans-serif;background:#fff;color:var(--i
 #resB .row button{flex:1;min-height:56px;font-size:19px}
 @media(max-width:760px){#resD{background:linear-gradient(172deg,var(--c) 0 37%,#fff 37.2% 37.8%,#0b0d18 38%)}#resD>.box{grid-template-columns:1fr;align-content:start}#resL{height:35vh}#resI{width:auto;height:30vh}#resN{margin-top:-5vh}#resB{padding:48px 20px 14px}#resB .row button{font-size:16px!important;padding:6px 8px;white-space:nowrap}#resL{height:33vh}#rank li{min-height:42px}#rank em{font-size:13px}#ruleG>div{grid-template-columns:1fr}}
 </style>
-<div id="hud" hidden><button class="snd">音</button><button id="pz">ポーズ</button></div><button id="tg" hidden></button><div id="note" role="status" hidden></div>
+<div id="cur" hidden><i></i></div><div id="hud" hidden><button class="snd">音</button><button id="pz">ポーズ</button></div><button id="tg" hidden></button><div id="note" role="status" hidden></div>
 <div class="dlg" id="sndD" hidden><div class="box"><h2>音量</h2>
  <label class="vol"><b>BGM</b><input type="range" id="vb" min="0" max="100" step="1" aria-label="BGMの音量"><output id="vbN"></output></label>
  <label class="vol"><b>SE（効果音）</b><input type="range" id="vs" min="0" max="100" step="1" aria-label="効果音の音量"><output id="vsN"></output></label>
@@ -117,11 +117,11 @@ kbd{font:800 14px/1 "M PLUS Rounded 1c",sans-serif;background:#fff;color:var(--i
  <ul><li><b>歩けない。</b>うんちを飛ばした反動と、慣性だけで動く。</li>
  <li><b>左クリック</b>：カーソルの方へ飛ぶ（うんちは反対側に出る）。長押しで連射</li><li><b>右クリック</b>：カーソルの方へうんちを撃つ（自分は反対側に飛ぶ）</li>
  <li>うんちを当てなくても、<b>体がぶつかった速さ</b>だけ飛ぶ。速いと大爆発して<b>両方</b>ふっとぶ。</li>
- <li>攻撃を受けると％がたまり（最大150％）、たまるほど遠くへ飛ぶ。頭に星が回っている間は動けない。</li><li><b>ウンキャン</b>：動けない間にうんちを撃つと、すぐ動けるようになる。7秒に1回。<b>金色のうんちマーク</b>が出ていれば使える。バーストしそうなときの脱出と、あと1発で倒せるときの追撃に使うのがコツ。</li><li>木の足場は下からすり抜けて乗れる。上にうんちを撃つと下へ降りる。</li><li>頭の上の数字は残りのうんち。5個までたまり、地面にいると早くたまる。</li><li>上下左右どこでも、枠の外に出たら1ミス。</li></ul>
+ <li>攻撃を受けると％がたまり（最大150％）、たまるほど遠くへ飛ぶ。頭に星が回っている間は動けない。</li><li><b>ウンキャン</b>：動けない間にうんちを撃つと、すぐ動けるようになる。7秒に1回。<b>金色のうんちマーク</b>が出ていれば使える。バーストしそうなときの脱出と、あと1発で倒せるときの追撃に使うのがコツ。</li><li>試合中は<b>マウスが画面の外に出ない</b>。<kbd>Esc</kbd> で外れて、メニューが開く。</li><li>木の足場は下からすり抜けて乗れる。上にうんちを撃つと下へ降りる。</li><li>頭の上の数字は残りのうんち。5個までたまり、地面にいると早くたまる。</li><li>上下左右どこでも、枠の外に出たら1ミス。</li></ul>
  <p>キーボードは <kbd>W A S D</kbd> でうんちの向き、<kbd>F</kbd> か <kbd>スペース</kbd> で発射。<kbd>↑ ← ↓ →</kbd> と <kbd>Enter</kbd> でもよい。ゲームパッドも使える。スマホはタップした方へ飛び、左下のボタンで「撃つ」に切りかえ。</p>
  <p style="font-size:14px">ニカイドウさん作「大乱闘フグぴよブラザーズ」（はじめてゲームプログラミング、ゲームID G 001 00L N1K）を参考にした、非公式のファンゲームです。モデル・効果音・ステージは新しく作りました。対戦中の曲は「戦闘開始！」「最果てのドラゴン」（こんとどぅふぇ https://conte-de-fees.com/）です。</p>
  <button id="howX">とじる</button></div></div>
-<div class="dlg" id="pzD" hidden><div class="box"><h2 id="pzT">ポーズ</h2><button id="resume" class="sun">つづける</button><button id="retry">最初から</button><button id="quit">やめる</button></div></div>
+<div class="dlg" id="pzD" hidden><div class="box"><h2 id="pzT">ポーズ</h2><button id="resume" class="sun">つづける</button><button id="lk"></button><button id="retry">最初から</button><button id="quit">やめる</button></div></div>
 <div class="dlg" id="resD" hidden><div class="box"><div id="resL"><img id="resI" alt=""><div id="resN"></div></div><div id="resB"><h2 id="resT"></h2><ol id="rank"></ol><p id="resW" hidden>部屋主がつぎの試合を始めるのを待っています。</p><div class="row"><button id="again" class="sun">もういっかい</button><button id="back">えらびなおす</button></div></div></div></div>
 <script src="lib/three.min.js"></script>
 <script src="sim.js"></script><script src="audio.js"></script><script src="models.js"></script><script src="net.js"></script><script src="main.js"></script><script src="lib/peerjs.min.js"></script><script src="p2p.js"></script>
