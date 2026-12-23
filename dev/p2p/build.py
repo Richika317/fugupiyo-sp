@@ -15,7 +15,7 @@ j=open('node_modules/peerjs/dist/peerjs.min.js').read();open(D+'lib/peerjs.min.j
 open(D+'lib/LICENSES.txt','w').write('three.js r128\n\n'+open('/home/claude/t/n/node_modules/three/LICENSE').read()+'\n\n----\nPeerJS 1.5.5\n\n'+open('node_modules/peerjs/LICENSE').read());open(D+'.nojekyll','w').write('')
 open(D+'README.md','w').write('''# 大乱闘フグぴよブラザーズSP
 
-丸い動物たちが、うんちを飛ばした反動と慣性だけで飛びまわる、マウスだけで遊べる3D対戦アクションです。
+丸い動物たちが、うんちを飛ばした反動と慣性だけで飛びまわる、マウスかキーボードで遊べる3D対戦アクションです。
 
 **遊ぶ → https://richika317.github.io/fugupiyo-sp/**
 
@@ -23,6 +23,7 @@ open(D+'README.md','w').write('''# 大乱闘フグぴよブラザーズSP
 
 - 左クリック：カーソルの方へ飛ぶ（長押しで連射）
 - 右クリック：カーソルの方へうんちを撃つ
+- キーボード：矢印キーで飛ぶ向き、スペースでうんち（長押しで連射）
 - 試合中はマウスが画面の外に出ません（Esc で外れます）
 - 赤い枠の外に出たら1ミス。くわしくはゲーム内の「あそびかた」へ
 

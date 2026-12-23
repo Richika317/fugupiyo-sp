@@ -115,10 +115,10 @@ kbd{font:800 14px/1 "M PLUS Rounded 1c",sans-serif;background:#fff;color:var(--i
  <li><b>左クリック</b>：カーソルの方へ飛ぶ（うんちは反対側に出る）。長押しで連射</li><li><b>右クリック</b>：カーソルの方へうんちを撃つ（自分は反対側に飛ぶ）</li>
  <li>うんちを当てなくても、<b>体がぶつかった速さ</b>だけ飛ぶ。速いと大爆発して<b>両方</b>ふっとぶ。</li>
  <li>攻撃を受けると％がたまり（最大150％）、たまるほど遠くへ飛ぶ。頭に星が回っている間は動けない。</li><li><b>ウンキャン</b>：動けない間にうんちを撃つと、すぐ動けるようになる。7秒に1回。<b>金色のうんちマーク</b>が出ていれば使える。バーストしそうなときの脱出と、あと1発で倒せるときの追撃に使うのがコツ。</li><li>試合中は<b>マウスが画面の外に出ない</b>。<kbd>Esc</kbd> で外れて、メニューが開く。</li><li>木の足場は下からすり抜けて乗れる。上にうんちを撃つと下へ降りる。</li><li>頭の上の数字は残りのうんち。5個までたまり、地面にいると早くたまる。</li><li>上下左右どこでも、枠の外に出たら1ミス。</li></ul>
- <p>キーボードは <kbd>W A S D</kbd> でうんちの向き、<kbd>F</kbd> か <kbd>スペース</kbd> で発射。<kbd>↑ ← ↓ →</kbd> と <kbd>Enter</kbd> でもよい。ゲームパッドも使える。スマホはタップした方へ飛び、左下のボタンで「撃つ」に切りかえ。</p>
+ <p><b>キーボード</b>：<kbd>↑ ← ↓ →</kbd> で飛ぶ向きを決めて、<kbd>スペース</kbd> でうんち。うんちは反対側に出る。長押しで連射、2つ同時押しでななめ、矢印なしなら真上へ飛ぶ。ポーズ画面で「うんちを撃つ向き」にも変えられる。<kbd>W A S D</kbd> やゲームパッドも使える。スマホはタップした方へ飛び、左下のボタンで「撃つ」に切りかえ。</p>
  <p style="font-size:14px">ニカイドウさん作「大乱闘フグぴよブラザーズ」（はじめてゲームプログラミング、ゲームID G 001 00L N1K）を参考にした、非公式のファンゲームです。モデル・効果音・ステージは新しく作りました。対戦中の曲は「戦闘開始！」「最果てのドラゴン」（こんとどぅふぇ https://conte-de-fees.com/）です。</p>
  <button id="howX">とじる</button></div></div>
-<div class="dlg" id="pzD" hidden><div class="box"><h2 id="pzT">ポーズ</h2><button id="resume" class="sun">つづける</button><button id="lk"></button><button id="gq"></button><button id="retry">最初から</button><button id="quit">やめる</button></div></div>
+<div class="dlg" id="pzD" hidden><div class="box"><h2 id="pzT">ポーズ</h2><button id="resume" class="sun">つづける</button><button id="kd"></button><button id="lk"></button><button id="gq"></button><button id="retry">最初から</button><button id="quit">やめる</button></div></div>
 <div class="dlg" id="resD" hidden><div class="box"><div id="resL"><img id="resI" alt=""><div id="resN"></div></div><div id="resB"><h2 id="resT"></h2><ol id="rank"></ol><p id="resW" hidden>部屋主がつぎの試合を始めるのを待っています。</p><div class="row"><button id="again" class="sun">もういっかい</button><button id="back">えらびなおす</button></div></div></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="sim.js"></script><script src="audio.js"></script><script src="models.js"></script><script src="net.js"></script><script src="main.js"></script>
