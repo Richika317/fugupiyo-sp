@@ -1,8 +1,8 @@
 'use strict';
 // ===== 3Dモデル (すべて球・円すいなどの組み合わせ) =====  キャラは半径27、正面が +z
-const SPH=new THREE.SphereGeometry(1,28,20),CONE=new THREE.ConeGeometry(1,1,20),CYL=new THREE.CylinderGeometry(1,1,1,20),MATS={};
+const SPH=new THREE.SphereGeometry(1,28,20),SPS=new THREE.SphereGeometry(1,16,11),CONE=new THREE.ConeGeometry(1,1,20),CYL=new THREE.CylinderGeometry(1,1,1,20),MATS={};
 const mat=(c,o)=>{const k=c+JSON.stringify(o||0);return MATS[k]||(MATS[k]=new THREE.MeshStandardMaterial({color:new THREE.Color(c).convertSRGBToLinear(),roughness:.55,metalness:0,...o}))};
-function put(p,geo,c,x,y,z,sx,sy=sx,sz=sx,rx=0,ry=0,rz=0,o){const m=new THREE.Mesh(geo,mat(c,o));m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.rotation.set(rx,ry,rz);m.castShadow=true;p.add(m);return m}
+function put(p,geo,c,x,y,z,sx,sy=sx,sz=sx,rx=0,ry=0,rz=0,o){const m=new THREE.Mesh(geo===SPH&&Math.max(sx,sy,sz)<8?SPS:geo,mat(c,o));m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.rotation.set(rx,ry,rz);m.castShadow=true;p.add(m);return m}
 const ball=(p,c,x,y,z,sx,sy,sz,rx,ry,rz)=>put(p,SPH,c,x,y,z,sx,sy,sz,rx,ry,rz);
 const cone=(p,c,x,y,z,r,h,rx=0,ry=0,rz=0,flat=1)=>put(p,CONE,c,x,y,z,r,h,r*flat,rx,ry,rz);
 // 体の表面の点 (a:左右の角度, b:上下の角度)
@@ -147,9 +147,20 @@ MODEL.push(
  g=>{zoo(g,{b:'#ffffff',l:'#fdf3ff',ear:['point','#ffffff','#ffc4dc',12],arm:'#ffffff',ft:'#ffd23a',fs:5,eye:{h:.16,c:'#4a2a7a',cheek:'#ff9fd0'}});cone(g,'#ffd23a',0,33,13,4.4,23,.35);ball(g,'#ffe6f2',0,-6,22,10,7.4,8);both(k=>ball(g,'#d98ab0',k*3.4,-5,29.6,1.1,1.5,.8));const C=['#ff7f9f','#ffb24a','#ffe45c','#7fdc8a','#6fb8ff','#b98aff'];C.forEach((c,i)=>{ball(g,c,(i%2?3:-3),28-i*i*.9,1-i*6.4,6.4,7,6);ball(g,c,0,-2+i*2.4,-30-i*3.2,6.4-i*.5)})}, // ユニコーン
  g=>{zoo(g,{b:'#4a5563',l:'#d9dfe4',arm:'#39434f',ao:{r:3,l:9},eye:{e:.56,h:.24,s:3}});const m=new THREE.Mesh(new THREE.TorusGeometry(13,2.6,10,26,2.3),mat('#7a8794'));m.position.set(0,-14,21);m.rotation.z=.42;g.add(m);both(k=>{for(let i=0;i<9;i++)ball(g,'#2c343d',k*(13+i*2.9),-3+Math.sin(i*.55)*7,24-i*.9,1.5);for(let i=0;i<5;i++)ball(g,'#2c343d',k*(7+i*1.6),-15-i*1.7,24+i*.6,1.2)});ball(g,'#39434f',0,-4,-34,3,12,10);cone(g,'#39434f',0,30,-8,7,12,-.5,0,0,.3)}, // ナマズ
  g=>{zoo(g,{b:'#ffc2d4',l:'#ffe6ee',arm:'#ffb0c6',ft:'#ffb0c6',eye:{e:.54,h:.1,s:3.6,cheek:'#ff8fae'}});both(k=>{for(let i=0;i<3;i++){const a=.35+i*.5;for(let j=0;j<5;j++)ball(g,j%2?'#ff6f94':'#ff8fae',k*(24+Math.cos(a-.3)*j*4.2),9+Math.sin(a-.3)*(8+j*4.4)-i*3,-3,3.4-j*.35)}});const m=new THREE.Mesh(new THREE.TorusGeometry(9,1,8,22,2.3),mat('#c2557a'));m.position.set(0,4,25);m.rotation.z=3.56;g.add(m);ball(g,'#ffb0c6',0,-6,-34,3,10,12)}); // ウーパー
-function animal(c){const g=new THREE.Group();MODEL[c](g);return g}
+// 1匹は数十個の部品でできているので、動かない部分をまとめて1つの形にしておく(色は頂点に持たせる)。描画が軽くなる
+const BAKE=[],BM={};
+function merge(root,skip){const L={},inv=root.matrixWorld.clone().invert(),M=new THREE.Matrix4(),N=new THREE.Matrix3(),v=new THREE.Vector3();
+ (function walk(o){if(skip.includes(o))return;if(o.isMesh){const m=o.material,k=[m.roughness,m.metalness,m.emissive.getHex(),m.emissiveIntensity,m.transparent,m.opacity,m.side,m.flatShading,m.depthWrite,o.castShadow].join();(L[k]=L[k]||[]).push(o)}o.children.forEach(walk)})(root);
+ return Object.entries(L).map(([k,ms])=>{const P=[],Q=[],C=[],I=[];for(const o of ms){const g=o.geometry,p=g.attributes.position,n=g.attributes.normal,b=P.length/3,c=o.material.color;M.multiplyMatrices(inv,o.matrixWorld);N.getNormalMatrix(M);
+   for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(M);P.push(v.x,v.y,v.z);v.fromBufferAttribute(n,i).applyMatrix3(N).normalize();Q.push(v.x,v.y,v.z);C.push(c.r,c.g,c.b)}
+   const ix=g.index?g.index.array:Array.from({length:p.count},(_,i)=>i),fl=M.determinant()<0;for(let i=0;i<ix.length;i+=3)I.push(b+ix[i],b+ix[i+(fl?2:1)],b+ix[i+(fl?1:2)])}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(Q,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.setIndex(I);g.userData.keep=true;
+  if(!BM[k]){const m=BM[k]=ms[0].material.clone();m.color.set('#ffffff');m.vertexColors=true}return{g,m:BM[k],s:ms[0].castShadow}})}
+function animal(c){if(!BAKE[c]){const g=new THREE.Group();MODEL[c](g);g.updateMatrixWorld(true);const u=g.userData,A=u.arms||[];BAKE[c]={body:merge(g,[u.eyes,u.shut,...A]),eyes:merge(u.eyes,[]),shut:merge(u.shut,[]),arms:A.map(a=>({l:merge(a,[]),p:a.position.clone(),r:a.rotation.clone(),k:a.userData.k}))}}
+ const b=BAKE[c],g=new THREE.Group(),fill=(p,l,sh)=>{for(const q of l){const m=new THREE.Mesh(q.g,q.m);m.castShadow=q.s&&sh;p.add(m)}return p};fill(g,b.body,true);const eyes=fill(new THREE.Group(),b.eyes,false),shut=fill(new THREE.Group(),b.shut,false);shut.visible=false;g.add(eyes,shut);
+ const arms=b.arms.map(a=>{const p=fill(new THREE.Group(),a.l,true);p.position.copy(a.p);p.rotation.copy(a.r);p.userData.k=a.k;g.add(p);return p});g.userData={eyes,shut,arms};return g}
 // うんち
-const POO=(()=>{const p=[];const N=60;for(let i=0;i<=N;i++){const t=i/N,r=(1-t)*(.95+.05)*1+.02,b=Math.abs(Math.sin(t*Math.PI*3.2));p.push(new THREE.Vector2(Math.max(.001,(1-t*.94)*(.74+.26*b)),-.72+t*1.62))}p.unshift(new THREE.Vector2(.001,-.72));return new THREE.LatheGeometry(p,30)})();
+const POO=(()=>{const p=[];const N=32;for(let i=0;i<=N;i++){const t=i/N,r=(1-t)*(.95+.05)*1+.02,b=Math.abs(Math.sin(t*Math.PI*3.2));p.push(new THREE.Vector2(Math.max(.001,(1-t*.94)*(.74+.26*b)),-.72+t*1.62))}p.unshift(new THREE.Vector2(.001,-.72));return new THREE.LatheGeometry(p,20)})();
 function poo(col){const g=new THREE.Group();const m=new THREE.Mesh(POO,mat(col,{roughness:.32,emissive:col,emissiveIntensity:.28}));m.castShadow=true;g.add(m);return g}
 // ステージ
 function tex(w,h,f,rep){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(...rep)}return t}
