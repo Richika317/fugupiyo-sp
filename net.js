@@ -1,0 +1,68 @@
+'use strict';
+// ===== オンライン =====  部屋主の端末が試合を計算し、全員の「presence」で状態と入力をやりとりする
+// 部屋主 → h: 部屋の設定と進行, s: 試合の状態   参加者 → u: 名前とキャラ, i: 発射の記録(通し番号つき)
+const NET={ns:null,room:null,host:false,code:'',hp:null,me:null,h:null,m:-1,n:0,ax:0,ay:0,k:0,hist:{},q:0,le:0,seen:0,order:[],inp:{},gone:{}};
+const num=(v,a,b,d=0)=>typeof v==='number'&&isFinite(v)?clamp(v,a,b):d,int=(v,a,b)=>Math.round(num(v,a,b,a)),str=(v,n)=>typeof v==='string'?[...v].slice(0,n).join(''):'';
+const r1=v=>Math.round(v*10)/10,r2=v=>Math.round(v*100)/100;
+const swallow=p=>p&&p.catch&&p.catch(()=>{});
+let nsP;async function netInit(){if(NET.ns)return NET.ns;nsP=nsP||(async()=>{try{return window.P2P?window.P2P:window.claude&&window.claude.use?await window.claude.use('room'):null}catch(e){return null}})();
+ const t=await Promise.race([nsP,new Promise(r=>setTimeout(()=>r(null),20000))]);if(!t)return null;if(!NET.ns){NET.ns=t;t.onPeers(()=>{if(view==='online')roomList()},()=>{})}return t}
+function roomList(){const seen={},b=[];for(const p of NET.ns?NET.ns.peers():[]){const o=p.presence&&p.presence.open;if(!o||p.sameTab||!/^\d{4}$/.test(o.code)||seen[o.code])continue;seen[o.code]=1;b.push([o.code,`${str(o.n,10)||'だれか'}の部屋（${int(o.c,1,8)}/8）`])}
+ $('rooms').replaceChildren(...(b.length?b.map(([c,t])=>btn(t,null,()=>joinRoom(c,false))):[Object.assign(document.createElement('span'),{textContent:'いま開いている部屋はありません。'})]))}
+const wait=ms=>new Promise(r=>setTimeout(r,ms)),hostPeer=r=>r.peers().find(p=>!p.sameTab&&p.presence&&p.presence.h);
+async function joinRoom(code,host){const msg=t=>$('onMsg').textContent=t;if(NET.busy)return;NET.busy=true;try{
+ msg('つないでいます…');const ns=await netInit();if(!ns){msg('オンラインを使えませんでした。ページを開き直してください。');return}
+ for(let tr=0;tr<4;tr++){const c=host?String(Math.floor(R(1000,9999))):code;let r;try{r=await(ns.p2p?ns.join(c,host):ns.join('fugu-'+c))}catch(e){if(host&&e&&e.taken)continue;if(e&&e.why){msg(e.why);return}msg('部屋に入れませんでした。少し待ってからもう一度ためしてください。');return}
+  let hp;for(let i=0;i<(host?6:28)&&!hp;i++){await wait(180);hp=hostPeer(r)}
+  if(host&&hp){swallow(r.leave());continue}if(!host&&!hp){swallow(r.leave());msg(`部屋 ${c} は見つかりませんでした。`);return}
+  Object.assign(NET,{room:r,host,code:c,hp:hp?hp.peer:null,m:-1,h:null,order:[],inp:{},gone:{},s:null,sig:'',hs:''});msg('');
+  swallow(r.presence({u:{n:cfg.name,c:cfg.slots[0].c}}));
+  if(host)NET.h={ph:'lobby',m:0};else NET.h=readH(hp.presence.h);
+  setView('room');r.onPeers(onPeers,()=>leaveRoom('部屋との通信が切れました。'));if(host)pubH();roomUI();return}
+ msg('部屋を立てられませんでした。もう一度ためしてください。')}finally{NET.busy=false}}
+function leaveRoom(why){if(!NET.room)return;const r=NET.room;NET.room=null;swallow(r.leave());if(NET.ns)swallow(NET.ns.presence({open:null}));NET.host=false;$('note').hidden=true;menu('online');$('onMsg').textContent=why||'';roomList()}
+function members(){const ps=NET.room.peers(),L=ps.filter(p=>p.presence&&p.presence.u),ids=L.map(p=>p.peer);NET.order=NET.order.filter(i=>ids.includes(i));const me=ps.find(p=>p.sameTab);if(me)NET.me=me.peer;
+ if(NET.host&&me&&!NET.order.includes(me.peer))NET.order.unshift(me.peer);for(const i of ids)if(!NET.order.includes(i))NET.order.push(i);
+ return NET.order.map(i=>L.find(p=>p.peer===i)).filter(Boolean)}
+function slotsNow(){const s=members().slice(0,8).map(p=>({p:p.peer,c:int(p.presence.u.c,-1,CH.length-1),n:str(p.presence.u.n,10)||'ななし'}));while(s.length<cfg.fill)s.push({p:null,c:-1,n:'CPU'});return s}
+function readH(h){if(!h||typeof h!=='object')return null;const g=h.g||{};return{ph:['lobby','play','res'].includes(h.ph)?h.ph:'lobby',m:int(h.m,0,1e9),g:{stage:int(g.stage,0,ST.length-1),rule:int(g.rule,0,1),stock:int(g.stock,1,5),time:int(g.time,1,5),rate:int(g.rate,0,1),kb:num(g.kb,.5,2,1),uc:int(g.uc,0,1),lv:int(g.lv,0,2)},fill:int(h.fill,0,8),sl:(Array.isArray(h.sl)?h.sl:[]).slice(0,8).map(s=>({p:typeof(s&&s.p)==='string'?s.p:null,c:int(s&&s.c,-1,CH.length-1),n:str(s&&s.n,10)})),res:(Array.isArray(h.res)?h.res:[]).slice(0,8).map(x=>int(x,0,7))}}
+function pubH(){if(!NET.host||!NET.room)return;const h=NET.h;if(h.ph==='lobby')h.sl=slotsNow();h.g=rules();h.fill=cfg.fill;const j=JSON.stringify(h);if(j===NET.hs)return;NET.hs=j;swallow(NET.room.presence({h:JSON.parse(j)}));
+ swallow(NET.ns.presence({open:{code:NET.code,n:cfg.name,c:Math.min(8,members().length)}}))}
+function onPeers(c){if(!NET.room)return;members();
+ for(const p of c.left)if(!NET.gone[p.peer])NET.gone[p.peer]=setTimeout(()=>{delete NET.gone[p.peer];if(!NET.room||NET.room.peers().some(q=>q.peer===p.peer))return;if(!NET.host&&p.peer===NET.hp)leaveRoom('部屋主がいなくなったので、部屋を閉じました。');else if(NET.host&&mode==='play')for(const f of W.fs)if(f.peer===p.peer){f.peer=null;f.nm='CPU'}},5000);
+ for(const p of c.peers){const d=p.presence;if(NET.host){if(!p.sameTab&&d.i)NET.inp[p.peer]=d.i}else if(p.peer===NET.hp){const h=readH(d.h);if(h)hostSays(h,d.s)}}
+ if(NET.host)pubH();if(NET.room&&view==='room'&&mode==='menu')roomUI()}
+function hostSays(h,s){const was=NET.h;NET.h=h;if(h.ph==='play'){if(h.m!==NET.m){NET.m=h.m;guestStart(h)}}
+ if(h.ph==='lobby'&&mode==='play'){NET.m=-1;menu('room')}
+ if(mode==='play'&&s&&s.m===h.m&&s.q!==NET.q){NET.q=s.q;NET.seen=performance.now();applySnap(s)}
+ if(h.ph==='res'&&mode==='play'&&$('resD').hidden){W.order=h.res.map(i=>W.fs[i]).filter(Boolean);if(W.order.length)result()}}
+// ---------- 部屋主 ----------
+function hostStart(){NET.h.sl=slotsNow().map(s=>({...s,c:rnd(s.c)}));NET.h.ph='play';NET.h.m++;NET.h.res=[];G={...cfg};beginMatch(world(NET.h.sl.map(s=>({c:s.c,r:s.p===NET.me?'you':'cpu',p:s.p===NET.me?null:s.p,n:s.n}))));for(const f of W.fs)if(f.peer){const i=NET.inp[f.peer];f.ln=i?i.n:0}pubH();NET.q=0;sendSnap()}
+function remote(f){const i=NET.inp[f.peer];if(!i)return Z;const n=int(i.n,0,1e9);f.k=int(i.k,0,1e9);if(n!==f.ln){f.ln=n;f.nf={ax:num(i.ax,-1,1),ay:num(i.ay,-1,1),t:16}}
+ const q=f.nf;if(!q)return Z;if(--q.t<0){f.nf=null;return Z}if(f.stun>0?f.uc>0:f.cool||f.g<f.s.cost-.12)return Z;f.nf=null;return{fire:true,ax:q.ax,ay:q.ay}}
+const bytes=o=>new TextEncoder().encode(JSON.stringify(o)).length;
+function sendSnap(){if(!NET.room)return;const s={m:NET.h.m,q:++NET.q,t:W.t,cd:W.cd,ov:W.over,tl:W.tl,
+ f:W.fs.map(f=>[r1(f.x),r1(f.y),r2(f.vx),r2(f.vy),f.on?1:0,r2(f.g),r1(f.rate),f.stock,f.ko,f.out,f.dead?1:0,f.fall,f.hc,f.k,f.hitT,f.stun,Math.min(f.uc,UC),f.inv,f.hs]),
+ p:W.ps.slice(-60).map(p=>[p.id,p.o,Math.round(p.x),Math.round(p.y),r1(p.vx),r1(p.vy),p.age,...(W.fs.find(f=>f.i===p.o)?.s.rnd||p.sp?[Math.round(p.r)]:[])]),e:W.ev};
+ // 1回に送れるのは4KBまで。はみ出すときは古いうんちから省く
+ const room=3700-bytes(NET.h)-bytes({n:cfg.name});for(let n=bytes(s);n>room&&s.p.length;n=bytes(s))s.p.splice(0,Math.ceil((n-room)/34));
+ swallow(NET.room.presence({s}))}
+// ---------- 参加者 ----------
+function guestStart(h){G={...h.g};beginMatch(world(h.sl.map(s=>({c:s.c,r:s.p===NET.me?'you':'cpu',n:s.n}))));W.guest=true;NET.le=-1;NET.hist={};NET.k=0;NET.q=0;NET.seen=performance.now()}
+function applySnap(s){if(!Array.isArray(s.f)||!Array.isArray(s.p)||!Array.isArray(s.e))return;const t=int(s.t,0,1e9);if(Math.abs(t-W.t)>4)W.t=t;W.cd=int(s.cd,0,400);W.tl=int(s.tl,0,18000);const ov=int(s.ov,0,1e6);if(ov&&!W.over){W.over=1;SND.win()}
+ s.f.slice(0,8).forEach((a,i)=>{const f=W.fs[i];if(!f||!Array.isArray(a))return;const x=num(a[0],-2e3,2e3),y=num(a[1],-2e3,2e3),vx=num(a[2],-40,40),vy=num(a[3],-40,40),g=num(a[5],0,9);
+  f.rate=num(a[6],0,150);f.stock=int(a[7],0,99);f.ko=int(a[8],0,99);const out=int(a[9],0,200),dead=!!a[10],back=f.out&&!out;f.out=out;f.dead=dead;f.fall=int(a[11],0,99);f.inv=int(a[17],0,300);const hc=int(a[12],0,1e9),hit=hc!==f.hc;f.hc=hc;
+  if(f.hu>=0){const h=NET.hist[int(a[13],0,1e9)];
+   if(hit||back||out||dead){Object.assign(f,{x,y,vx,vy,g,on:null,stun:int(a[15],0,99),hs:int(a[18],0,12)});if(G.uc)f.uc=int(a[16],0,UC);f.hitT=int(a[14],0,60);NET.hist={}}
+   else if(h){const ex=x-h.x,ey=y-h.y,eu=vx-h.vx,ew=vy-h.vy,eg=g-h.g,q=Math.hypot(ex,ey)>90?1:.22;f.x+=ex*q;f.y+=ey*q;f.vx+=eu*q;f.vy+=ew*q;f.g=clamp(f.g+eg*q,0,f.s.gm);for(const k in NET.hist){const z=NET.hist[k];z.x+=ex*q;z.y+=ey*q;z.vx+=eu*q;z.vy+=ew*q;z.g+=eg*q}}}
+  else{f.vx=vx;f.vy=vy;f.g=g;f.stun=int(a[15],0,99);f.hs=int(a[18],0,12);f.uc=G.uc?int(a[16],0,UC):1e9;f.gon=!!a[4];if(Math.abs(vx)>1)f.face=sg(vx);if(hit)f.hitT=int(a[14],0,60);if(back||Math.hypot(x-f.x,y-f.y)>160){f.x=x;f.y=y;f.ex=f.ey=0}else{f.ex=x-f.x;f.ey=y-f.y}}});
+ const have=new Map(W.ps.map(p=>[p.id,p])),L=[];for(const a of s.p.slice(0,60)){if(!Array.isArray(a))continue;const id=int(a[0],0,1e9),o=int(a[1],0,7),x=num(a[2],-2e3,2e3),y=num(a[3],-2e3,2e3);let p=have.get(id);const mine=W.fs[o]&&W.fs[o].hu>=0;
+  if(!p){const g=mine&&W.ps.find(q=>q.id<0&&!q.used);if(g){g.used=true;p={...g,id}}else{p={id,x,y,a:R(0,6),age:0};if(!mine)SND.fire()}}
+  if(mine){p.x+=(x-p.x)*.15;p.y+=(y-p.y)*.15}else{p.x+=(x-p.x)*.5;p.y+=(y-p.y)*.5}p.o=o;p.vx=num(a[4],-40,40);p.vy=num(a[5],-40,40);p.l=1;p.age=int(a[6],0,1e5);const cs=W.fs[o]?W.fs[o].s:CH[0];p.r=a.length>7?num(a[7],8,60,30):cs.grow?Math.min(50,17+p.age*.5):cs.pr;p.b=cs.bnc;if(a.length>7&&cs.split)p.sp=1;L.push(p)}
+ W.ps=L.concat(W.ps.filter(p=>p.id<0&&!p.used&&p.age<30));
+ const first=NET.le<0;for(const e of s.e.slice(0,8)){if(!Array.isArray(e))continue;const id=int(e[0],0,1e9);if(id>NET.le){NET.le=id;if(!first||t<240)EV[int(e[1],0,4)](num(e[2],-2e3,2e3),num(e[3],-2e3,2e3),int(e[4],0,7))}}if(NET.le<0)NET.le=0}
+function guestStep(){W.t++;if(W.cd>0){W.cd--;if(W.cd%26===23&&W.cd>50)SND.cnt();if(W.cd===49)SND.go()}moveSol();
+ for(const f of W.fs){if(f.dead||f.out)continue;const hs=f.hs>0;if(hs)f.hs--;if(f.hu>=0){const shot=hs?false:body(f,W.cd>49||W.over?Z:human(f.hu,f));if(f.x<B.l||f.x>B.r||f.y<B.t||f.y>B.b){f.x=clamp(f.x,B.l,B.r);f.y=clamp(f.y,B.t,B.b)}if(shot){NET.n++;NET.ax=r2(f.sx);NET.ay=r2(f.sy)}NET.k++;NET.hist[NET.k]={x:f.x,y:f.y,vx:f.vx,vy:f.vy,g:f.g};delete NET.hist[NET.k-150]}
+  else if(!hs){if(!f.gon)f.vy+=G0*f.s.gr;const ex=(f.ex||0)*.2,ey=(f.ey||0)*.2;f.ex=(f.ex||0)-ex;f.ey=(f.ey||0)-ey;f.x+=f.vx+ex;f.y+=f.vy+ey;f.on=f.gon?1:null;f.sq*=.9;if(f.hitT)f.hitT--;if(f.stun)f.stun--;if(f.uc)f.uc--;f.rot+=f.gon?f.vx/RAD:f.vx*(f.hitT?.05:.012);if(!f.hitT&&(!f.gon||Math.abs(f.vx)<.35)){const w=Math.round(f.rot/6.283)*6.283;f.rot+=(w-f.rot)*.09}}}
+ for(const p of W.ps)movePoo(p);W.ps=W.ps.filter(p=>p.l>0);moveFx();if(W.over)W.over++;if(W.tl>0&&W.cd<50&&!W.over)W.tl--;
+ if(W.t%3===0&&NET.room&&W.humans)swallow(NET.room.presence({i:{n:NET.n,ax:NET.ax,ay:NET.ay,k:NET.k}}))}

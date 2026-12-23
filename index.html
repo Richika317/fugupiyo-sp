@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>大乱闘フグぴよブラザーズSP</title>
+<meta name="description" content="丸い動物たちがうんちの反動で飛びまわる、マウスだけで遊べる対戦アクション。ひとりでも、部屋を立てて最大8人でも。非公式ファンゲーム。">
+<meta property="og:title" content="大乱闘フグぴよブラザーズSP">
+<meta property="og:description" content="うんちの反動だけで飛びまわる、最大8人のオンライン対戦アクション">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🐤%3C/text%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#0b0d18;--red:#e60019;--sun:#ffd400;--blue:#0a63ff;--line:#ffffff2e}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{overflow:hidden;background:#0b0d18;color:#fff;font:500 16px/1.5 "M PLUS Rounded 1c",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+button,input{font:800 16px/1.2 "M PLUS Rounded 1c",system-ui,sans-serif;min-height:44px;padding:6px 18px;border:0;border-radius:0}
+button{cursor:pointer;color:#fff;background:#262b45;transform:skewX(-10deg);box-shadow:inset 0 0 0 2px var(--line)}
+button:hover:not(:disabled){background:#fff;color:var(--ink)}
+button[aria-pressed=true],.sun{background:var(--sun);color:var(--ink)}button:disabled{opacity:.45;cursor:default}
+input{user-select:text;-webkit-user-select:text;width:100%;background:#fff;color:var(--ink)}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+[hidden]{display:none!important}
+h1,h2,.code,.d{font-family:"Dela Gothic One","M PLUS Rounded 1c",sans-serif;font-weight:400}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#gl,#ov{position:fixed;left:0;top:0;width:100%;height:100%;display:block}#ov{pointer-events:none}
+#title{position:fixed;left:0;top:0;padding:4vh 4vw 0;pointer-events:none;z-index:2}
+#title h1{margin:0;font-size:clamp(34px,min(6.6vw,11vh),96px);line-height:1;transform:skew(-9deg,-4deg);transform-origin:left;color:#fff;-webkit-text-stroke:12px var(--ink);paint-order:stroke fill;filter:drop-shadow(7px 7px 0 var(--red))}
+#title span{display:block;white-space:nowrap}#title span span{display:inline;color:var(--sun)}#title span:nth-child(2){font-size:1.24em}
+#menu{position:fixed;left:0;bottom:0;width:min(54vw,680px);padding:0 0 4vh 4vw;z-index:2}
+body[data-v=home]::before,body[data-v=online]::before{content:"";position:fixed;inset:0;background:linear-gradient(101deg,#0b0d18f2 0 40%,#0b0d1899 40.2% 47%,#0b0d1800 47.2%);pointer-events:none;z-index:1}
+#gl,#ov{z-index:0}
+#vHome{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mode{position:relative;height:clamp(130px,25vh,210px);overflow:hidden;text-align:left;padding:16px 24px;display:flex;flex-direction:column;justify-content:flex-start;background:linear-gradient(135deg,#ff2b3f,#a80013);box-shadow:inset 0 0 0 3px #fff3}
+#online{background:linear-gradient(135deg,#2f8bff,#0a2f9e)}
+.mode b{display:block;font:400 clamp(24px,3.1vw,42px)/1.1 "Dela Gothic One","M PLUS Rounded 1c",sans-serif}.mode span{position:relative;z-index:1;font-weight:800;font-size:16px;text-shadow:0 1px 4px #0009}.mode b{position:relative;z-index:1;text-shadow:3px 3px 0 #0006}
+.mode img{position:absolute;right:-14px;bottom:-34px;height:94%;transition:transform .18s}.mode:hover img{transform:scale(1.12) rotate(-5deg)}.mode:hover:not(:disabled){color:#fff;background:linear-gradient(135deg,#ff5a4a,#d40018);box-shadow:inset 0 0 0 5px var(--sun)}#online:hover{background:linear-gradient(135deg,#55a6ff,#0a46d6)!important}
+#vHome .row{grid-column:1/-1}#vHome .row button{flex:1}
+#vOnline{display:grid;gap:10px}.card{background:#14182bf2;border-left:8px solid var(--red);padding:14px 18px;display:grid;gap:10px}.card+.card{border-color:var(--blue)}.card h2{margin:0;font-size:24px;line-height:1.1;transform:skewX(-9deg)}.card label{font-weight:800}
+@media(max-width:860px){#title{padding:14px 18px 0}#title h1{font-size:clamp(34px,11vw,64px)}#menu{width:100%;padding:0 18px 18px}body[data-v=home]::before,body[data-v=online]::before{background:linear-gradient(#0b0d1800 38%,#0b0d18e6 62%)}.mode{height:122px;padding:14px 16px}.mode span{font-size:13px;display:block;max-width:9em}}
+</style>
+<canvas id="gl"></canvas><canvas id="ov"></canvas>
+<header id="title"><h1><span>大乱闘</span><span>フグぴよ</span><span>ブラザーズ<span>SP</span></span></h1></header>
+<main id="menu">
+ <div id="vHome"><button id="solo" class="mode"><b>ひとりで</b><span>CPUと対戦。最大4匹</span></button><button id="online" class="mode"><b>オンライン</b><span>部屋を立てて最大8人</span></button>
+  <div class="row"><button id="how">あそびかた</button><button class="snd">音</button></div></div>
+ <div id="vOnline" hidden><div class="row"><button id="onBack">もどる</button><b id="onMsg" role="status"></b></div>
+  <div class="card"><h2>部屋を立てる</h2><label>なまえ<input id="nm" maxlength="10" autocomplete="off"></label><button id="mkRoom" class="sun">部屋を立てる</button></div>
+  <div class="card"><h2>部屋に入る</h2><label>部屋番号（4けた）<input id="cd" inputmode="numeric" maxlength="8" autocomplete="off"></label><button id="joinRoom" class="sun">入る</button><div id="rooms" class="row"></div></div></div>
+</main>
+<style>
+#sel{position:fixed;inset:0;overflow:auto;touch-action:pan-y;z-index:3;display:flex;flex-direction:column;gap:8px;padding:0 0 0;background:repeating-linear-gradient(118deg,#ffffff07 0 46px,#0000 46px 92px),linear-gradient(160deg,#2a2f4d,#0b0d18 62%)}
+#sel>*{flex:none;width:100%}
+.bar{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}.bar .sp{flex:1}
+#sel>.bar{background:#05060c;padding:8px 20px;border-bottom:4px solid var(--red)}
+#selHead{display:flex;gap:10px;align-items:center}#selHead b{font:400 26px/1 "Dela Gothic One","M PLUS Rounded 1c",sans-serif;transform:skewX(-10deg)}#selHead .code{font-size:32px;line-height:1;color:var(--sun)}
+#selOpt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-weight:800}
+#grid,#selInfo,#panels{max-width:1240px;margin-inline:auto;padding-inline:14px}
+#grid{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:2px}
+.tile{position:relative;padding:0;min-height:0;height:clamp(47px,6.9vh,92px);transform:none;background:linear-gradient(165deg,#eef1f7,#99a3bd);box-shadow:none;overflow:hidden;display:block}
+.tile img{position:absolute;left:0;top:0;width:100%;height:calc(100% - 17px);object-fit:contain;transform:scale(1.24) translateY(2%);transition:transform .12s}.tile>span{position:absolute;left:0;right:0;bottom:0;background:#0b0d18;color:#fff;font-size:13px;line-height:1.4;letter-spacing:-.05em;white-space:nowrap}
+.tile:hover:not(:disabled){background:linear-gradient(165deg,#fff6bf,#ffb800);z-index:1}.tile:hover img{transform:scale(1.42) translateY(2%)}.tile.on{background:linear-gradient(165deg,#ffef9a,#ff9d00);box-shadow:inset 0 0 0 4px #fff}
+.rand{grid-column:span 1;background:linear-gradient(120deg,#3b2a8f,#8b2fd0)}
+.coins{position:absolute;left:3px;top:3px;display:flex;flex-wrap:wrap;gap:2px}.coins i,#coin{font-style:normal;font-size:13px;font-weight:800;line-height:30px;width:32px;height:30px;border-radius:16px;color:var(--ink);text-align:center;letter-spacing:-.04em;box-shadow:0 0 0 2px #fff,0 3px 5px #000a}.coins i.own{cursor:grab;touch-action:none}.coins i.own:hover{transform:scale(1.18)}.coins i.up{opacity:.25}
+#coin{position:fixed;z-index:4;pointer-events:none;width:58px;height:58px;line-height:58px;border-radius:50%;font:400 20px/58px "Dela Gothic One","M PLUS Rounded 1c",sans-serif;margin:-50px 0 0 -29px;box-shadow:0 0 0 4px #fff,0 12px 14px #000a;transform:rotate(-8deg)}
+#selInfo{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:4px 26px;align-items:center;min-height:74px;background:#05060ccc}
+#selInfo b{font:400 21px/1.2 "Dela Gothic One","M PLUS Rounded 1c",sans-serif;color:var(--sun)}#selInfo p{margin:2px 0 0;font-size:16px;font-weight:800;line-height:1.35}
+.bars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 14px;font-size:13px;font-weight:800;line-height:1.4}.bars i{display:block;height:8px;background:#ffffff26;transform:skewX(-20deg);overflow:hidden}.bars i::before{content:"";display:block;height:100%;width:var(--w);background:linear-gradient(90deg,#ff8a00,var(--sun))}
+#panels{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px;padding-inline:26px}
+.panel{position:relative;height:clamp(112px,18vh,230px);transform:skewX(-7deg);background:linear-gradient(200deg,#0000 30%,#0b0d18d9),var(--c);overflow:hidden;box-shadow:inset 0 0 0 3px #0b0d18}
+.panel>*{transform:skewX(7deg)}.panel.on{box-shadow:inset 0 0 0 5px #fff}.panel:not(.off){cursor:pointer}
+.panel img{position:absolute;left:0;top:14px;width:100%;height:calc(100% - 34px);object-fit:contain;filter:drop-shadow(6px 8px 0 #0005)}
+.panel b{position:absolute;left:0;right:0;bottom:4px;font:400 clamp(15px,1.7vw,24px)/1.3 "Dela Gothic One","M PLUS Rounded 1c",sans-serif;text-align:center;white-space:nowrap;text-shadow:0 0 6px #000,2px 2px 0 #000}
+.who{position:absolute;left:10px;top:0;z-index:1;max-width:92%;background:#0b0d18;color:var(--c);font-weight:800;font-size:15px;padding:2px 14px;white-space:nowrap;overflow:hidden}
+.panel button{position:absolute;right:16px;top:6px;min-height:34px;padding:2px 12px;font-size:14px;z-index:1}.panel.off{background:#ffffff12}.panel.off img,.panel.off b{display:none}.panel.off button{inset:50% auto auto 50%;transform:translate(-50%,-50%) skewX(7deg);min-height:44px;white-space:nowrap}
+.fight{position:sticky;bottom:0;z-index:3;margin-top:auto;display:grid;gap:6px}.fight>.bar{padding:0 26px}
+#selFill{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}#selFill>div{display:flex;gap:8px;align-items:center;font-weight:800;flex-wrap:wrap}#selFill .row{gap:6px}
+#go{width:100%;transform:none;font:400 clamp(26px,4.6vh,42px)/1 "Dela Gothic One","M PLUS Rounded 1c",sans-serif;letter-spacing:.06em;min-height:clamp(58px,9.4vh,84px);background:linear-gradient(#ffe45c,#ff9d00);color:var(--ink);box-shadow:inset 0 5px 0 #fff,inset 0 -5px 0 var(--red)}#go:disabled{background:#3a3f58;color:#fff;box-shadow:none;opacity:1}#go:not(:disabled){animation:pu .7s ease-in-out infinite alternate}#go:hover:not(:disabled){background:#fff}@keyframes pu{to{filter:brightness(1.18)}}
+@media(max-width:760px){#sel{gap:6px}#sel>.bar{padding:8px 14px}#selHead b{font-size:21px}#selOpt button{padding:6px 12px;font-size:14px}#grid{grid-template-columns:repeat(9,minmax(0,1fr));padding-inline:8px}.tile{height:44px}.tile>span{display:none}.tile img{height:100%;top:0}.rand{grid-column:span 7}#selInfo{grid-template-columns:1fr}.bars{grid-template-columns:repeat(2,minmax(0,1fr))}#panels{grid-template-columns:repeat(4,minmax(0,1fr));padding-inline:12px}.panel{height:124px}.panel button{top:auto;bottom:28px;right:6px;font-size:13px;padding:2px 7px}.panel.off button{white-space:normal;line-height:1.2;width:84%}.who{font-size:13px;padding:1px 8px;left:4px}.fight{background:#0b0d18f2;padding-top:6px}.fight>.bar{padding:0 12px}#selMsg{display:none}#selFill{gap:4px 10px}#selFill button{padding:4px 10px;font-size:14px}}
+</style>
+<div id="coin" hidden></div>
+<section id="sel" hidden aria-label="キャラ選択">
+ <div class="bar"><button id="selBack">もどる</button><div id="selHead"></div><button id="copy" hidden>コピー</button><span class="sp"></span><div id="selOpt"></div><button class="snd">音</button></div>
+ <div id="grid"></div><div id="selInfo"></div><div id="panels"></div>
+ <div class="fight"><div class="bar"><b id="selMsg" role="status"></b><span class="sp"></span><div id="selFill"></div></div><button id="go"></button></div>
+</section>
+<style>
+#hud,#tg,#note{z-index:2}#hud{position:fixed;top:10px;right:16px;display:flex;gap:8px}#hud button{background:#0b0d18b3;min-height:44px}#hud button:hover{background:#fff}
+#tg{position:fixed;left:18px;bottom:118px;min-height:60px;background:#0b0d18cc}#tg.sun{background:var(--sun)}
+#note{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--red);padding:6px 18px;font-weight:800;text-align:center}
+.dlg{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:16px;background:#05060ccc;overflow:auto;touch-action:pan-y}
+.dlg>.box{background:linear-gradient(160deg,#2a2f4d,#10131f 70%);border-top:6px solid var(--red);padding:20px 26px 24px;max-width:640px;width:100%;display:grid;gap:13px}
+.dlg h2{margin:0;font-size:32px;line-height:1.1;transform:skewX(-10deg)}.dlg p,.dlg ul{margin:0}.dlg ul{padding-left:1.2em}
+kbd{font:800 14px/1 "M PLUS Rounded 1c",sans-serif;background:#fff;color:var(--ink);padding:3px 7px;white-space:nowrap}
+.vol{display:grid;grid-template-columns:130px 1fr 52px;gap:14px;align-items:center;background:#05060c99;padding:12px 16px;border-left:6px solid var(--sun)}.vol output{font:400 24px/1 "Dela Gothic One","M PLUS Rounded 1c",sans-serif;text-align:right;color:var(--sun)}
+.vol input{-webkit-appearance:none;appearance:none;padding:0;min-height:44px;height:44px;background:none;cursor:pointer;touch-action:none}.vol input::-webkit-slider-runnable-track{height:12px;background:#ffffff40;transform:skewX(-20deg)}.vol input::-moz-range-track{height:12px;background:#ffffff40}.vol input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:38px;margin-top:-13px;background:var(--sun);border:3px solid #fff;border-radius:3px}.vol input::-moz-range-thumb{width:22px;height:34px;background:var(--sun);border:3px solid #fff;border-radius:3px}
+@media(max-width:760px){.vol{grid-template-columns:1fr 48px}.vol input{grid-column:1/-1;grid-row:2}}
+#ruleG{display:grid;gap:5px}#ruleG>div{display:grid;grid-template-columns:210px 1fr;align-items:center;gap:4px 14px;background:#05060c99;padding:7px 14px;border-left:6px solid var(--sun)}#ruleG span{font-weight:800}#ruleG .row{gap:8px}
+#resD{padding:0;display:block;background:linear-gradient(107deg,var(--c) 0 41%,#fff 41.2% 42%,#0b0d18 42.2%)}
+#resD>.box{all:unset;box-sizing:border-box;display:grid;grid-template-columns:42% 58%;min-height:100%;align-items:center}
+#resL{position:relative;height:100vh;display:grid;align-content:center;justify-items:center}#resI{width:min(40vw,74vh);filter:drop-shadow(16px 18px 0 #0004);animation:pop .5s cubic-bezier(.2,1.5,.5,1)}@keyframes pop{from{transform:scale(.4) rotate(-20deg)}}
+#resN{font:400 clamp(26px,4.4vw,60px)/1.1 "Dela Gothic One","M PLUS Rounded 1c",sans-serif;transform:skew(-9deg,-4deg);margin-top:-4vh;text-shadow:0 0 0 #000,4px 4px 0 #0b0d18;-webkit-text-stroke:8px #0b0d18;paint-order:stroke fill}
+#resB{padding:24px 4vw 24px 5vw;display:grid;gap:14px}#resT{font-size:clamp(28px,4.4vw,58px)!important;color:var(--sun)}
+#rank{list-style:none;margin:0;padding:0;display:grid;gap:5px}#rank li{display:flex;gap:12px;align-items:center;background:linear-gradient(90deg,var(--c) 0 76px,#262b45 76px);transform:skewX(-9deg);padding:3px 18px 3px 14px;font-weight:800;min-height:48px}
+#rank li>*{transform:skewX(9deg)}#rank b{font:400 26px/1 "Dela Gothic One","M PLUS Rounded 1c",sans-serif;color:var(--ink);width:20px}#rank img{width:46px;height:46px;object-fit:contain}#rank span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#rank em{font-style:normal;font-size:14px;white-space:nowrap}
+#resB .row button{flex:1;min-height:56px;font-size:19px}
+@media(max-width:760px){#resD{background:linear-gradient(172deg,var(--c) 0 37%,#fff 37.2% 37.8%,#0b0d18 38%)}#resD>.box{grid-template-columns:1fr;align-content:start}#resL{height:35vh}#resI{width:auto;height:30vh}#resN{margin-top:-5vh}#resB{padding:48px 20px 14px}#resB .row button{font-size:16px!important;padding:6px 8px;white-space:nowrap}#resL{height:33vh}#rank li{min-height:42px}#rank em{font-size:13px}#ruleG>div{grid-template-columns:1fr}}
+</style>
+<div id="hud" hidden><button class="snd">音</button><button id="pz">ポーズ</button></div><button id="tg" hidden></button><div id="note" role="status" hidden></div>
+<div class="dlg" id="sndD" hidden><div class="box"><h2>音量</h2>
+ <label class="vol"><b>BGM</b><input type="range" id="vb" min="0" max="100" step="1" aria-label="BGMの音量"><output id="vbN"></output></label>
+ <label class="vol"><b>SE（効果音）</b><input type="range" id="vs" min="0" max="100" step="1" aria-label="効果音の音量"><output id="vsN"></output></label>
+ <div class="row"><button id="vm" style="flex:1">全部消す</button><button id="sndX" class="sun" style="flex:1">決定</button></div></div></div>
+<div class="dlg" id="ruleD" hidden><div class="box"><h2>ルール</h2><div id="ruleG"></div><button id="ruleX" class="sun">決定</button></div></div>
+<div class="dlg" id="howD" hidden><div class="box"><h2>あそびかた</h2>
+ <ul><li><b>歩けない。</b>うんちを飛ばした反動と、慣性だけで動く。</li>
+ <li><b>左クリック</b>：カーソルの方へ飛ぶ（うんちは反対側に出る）。長押しで連射</li><li><b>右クリック</b>：カーソルの方へうんちを撃つ（自分は反対側に飛ぶ）</li>
+ <li>うんちを当てなくても、<b>体がぶつかった速さ</b>だけ飛ぶ。速いと大爆発して<b>両方</b>ふっとぶ。</li>
+ <li>攻撃を受けると％がたまり（最大150％）、たまるほど遠くへ飛ぶ。頭に星が回っている間は動けない。</li><li><b>ウンキャン</b>：動けない間にうんちを撃つと、すぐ動けるようになる。7秒に1回。<b>金色のうんちマーク</b>が出ていれば使える。バーストしそうなときの脱出と、あと1発で倒せるときの追撃に使うのがコツ。</li><li>木の足場は下からすり抜けて乗れる。上にうんちを撃つと下へ降りる。</li><li>頭の上の数字は残りのうんち。5個までたまり、地面にいると早くたまる。</li><li>上下左右どこでも、枠の外に出たら1ミス。</li></ul>
+ <p>キーボードは <kbd>W A S D</kbd> でうんちの向き、<kbd>F</kbd> か <kbd>スペース</kbd> で発射。<kbd>↑ ← ↓ →</kbd> と <kbd>Enter</kbd> でもよい。ゲームパッドも使える。スマホはタップした方へ飛び、左下のボタンで「撃つ」に切りかえ。</p>
+ <p style="font-size:14px">ニカイドウさん作「大乱闘フグぴよブラザーズ」（はじめてゲームプログラミング、ゲームID G 001 00L N1K）を参考にした、非公式のファンゲームです。モデル・効果音・ステージは新しく作りました。対戦中の曲は「戦闘開始！」「最果てのドラゴン」（こんとどぅふぇ https://conte-de-fees.com/）です。</p>
+ <button id="howX">とじる</button></div></div>
+<div class="dlg" id="pzD" hidden><div class="box"><h2 id="pzT">ポーズ</h2><button id="resume" class="sun">つづける</button><button id="retry">最初から</button><button id="quit">やめる</button></div></div>
+<div class="dlg" id="resD" hidden><div class="box"><div id="resL"><img id="resI" alt=""><div id="resN"></div></div><div id="resB"><h2 id="resT"></h2><ol id="rank"></ol><p id="resW" hidden>部屋主がつぎの試合を始めるのを待っています。</p><div class="row"><button id="again" class="sun">もういっかい</button><button id="back">えらびなおす</button></div></div></div></div>
+<script src="lib/three.min.js"></script>
+<script src="sim.js"></script><script src="audio.js"></script><script src="models.js"></script><script src="net.js"></script><script src="main.js"></script><script src="lib/peerjs.min.js"></script><script src="p2p.js"></script>
+</body></html>
