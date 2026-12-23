@@ -39,7 +39,7 @@ function hostSays(h,s){const was=NET.h;NET.h=h;if(h.ph==='play'){if(h.m!==NET.m)
 // ---------- 部屋主 ----------
 function hostStart(){NET.h.sl=slotsNow().map(s=>({...s,c:rnd(s.c)}));NET.h.ph='play';NET.h.m++;NET.h.res=[];G={...cfg};beginMatch(world(NET.h.sl.map(s=>({c:s.c,r:s.p===NET.me?'you':'cpu',p:s.p===NET.me?null:s.p,n:s.n}))));for(const f of W.fs)if(f.peer){const i=NET.inp[f.peer];f.ln=i?i.n:0}pubH();NET.q=0;sendSnap()}
 function remote(f){const i=NET.inp[f.peer];if(!i)return Z;const n=int(i.n,0,1e9);f.k=int(i.k,0,1e9);if(n!==f.ln){f.ln=n;f.nf={ax:num(i.ax,-1,1),ay:num(i.ay,-1,1),t:16}}
- const q=f.nf;if(!q)return Z;if(--q.t<0){f.nf=null;return Z}if(f.stun>0?f.uc>0:f.cool||f.g<f.s.cost-.12)return Z;f.nf=null;return{fire:true,ax:q.ax,ay:q.ay}}
+ const q=f.nf;if(!q)return Z;if(--q.t<0){f.nf=null;return Z}if(f.br>0||f.frz>0||f.stun>0?f.uc>0||!(f.stun>0):f.cool||f.g<f.s.cost-.12)return Z;f.nf=null;return{fire:true,ax:q.ax,ay:q.ay}}
 const bytes=o=>new TextEncoder().encode(JSON.stringify(o)).length;
 function sendSnap(){if(!NET.room)return;const s={m:NET.h.m,q:++NET.q,t:W.t,cd:W.cd,ov:W.over,tl:W.tl,
  f:W.fs.map(f=>[r1(f.x),r1(f.y),r2(f.vx),r2(f.vy),f.on?1:0,r2(f.g),r1(f.rate),f.stock,f.ko,f.out,f.dead?1:0,f.fall,f.hc,f.k,f.hitT,f.stun,Math.min(f.uc,UC),f.inv,f.hs]),

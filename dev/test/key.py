@@ -7,7 +7,7 @@ with sync_playwright() as p:
     def t(name,keys,hold=80):
         g.evaluate('rset()')
         for k in keys: g.keyboard.down(k)
-        g.wait_for_timeout(60); g.keyboard.down('Space'); g.wait_for_timeout(hold); r=g.evaluate("[W.fs[0].vx.toFixed(1),W.fs[0].vy.toFixed(1),n,JSON.stringify(lc)]"); g.keyboard.up('Space'); [g.keyboard.up(k) for k in keys]; g.wait_for_timeout(200); print(name,r)
+        g.wait_for_timeout(60); g.keyboard.down("Space"); g.wait_for_timeout(max(hold,260)); r=g.evaluate("[W.fs[0].vx.toFixed(1),W.fs[0].vy.toFixed(1),n,JSON.stringify(lc)]"); g.keyboard.up('Space'); [g.keyboard.up(k) for k in keys]; g.wait_for_timeout(200); print(name,r)
     for a in(('右',['ArrowRight']),('左',['ArrowLeft']),('上',['ArrowUp']),('下',['ArrowDown']),('右上',['ArrowRight','ArrowUp']),('なし',[])): t(*a)
     t('長押し(右)',['ArrowRight'],1500)
     g.evaluate("cfg.kd=1"); t('うんち向き・右',['ArrowRight']); g.evaluate("cfg.kd=0")
