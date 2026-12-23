@@ -8,7 +8,7 @@ const R=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),sg
 // うんち sh:速さ pw:威力 pr:大きさ cnt:同時に出る数 way:広がり bnc:はねる回数
 //       cost:使う数 back:前後 split:分裂 wave:波 acc:加速 zap:しびれ drain:奪う pull:引き寄せ lift:打ち上げ prc:弾を消して進む boom:爆発 orb:護衛 ghost:板を通る
 //       rnd:気まぐれ last:最後の1発 chg:満タンほど強い rage:％が高いほど強い spout:上にも1発 twin:2列 echo:もう1発 ucd:ウンキャン短縮 stn:動けない時間
-//       bolt:頭上から落とす quake:着地で地震 bouncy:はねる butt:ずつき root:地面で飛びにくい
+//       bolt:2回に1回、頭上から落とす(ふっとびは2割) quake:着地で地震 bouncy:はねる butt:ずつき root:地面で飛びにくい
 //       combo:連続で強化 refl:はじき返し rdef:体当たり耐性 alt:交互 dna:交差 wall:壁 drop2:真下にも burst:連射 turn:急カーブ
 //       hi:高所で強い gulp:当てられると回復 clear:透明 still:静止で強い near:近いほど強い lose:相手の弾を消す rlift:体当たりで打ち上げ
 //       hom:追尾 boo:ブーメラン mine:機雷 grow:大きくなる pg:重力 ray:一直線
@@ -94,7 +94,7 @@ const CH=[
  mk('カタツムリ','ねばねば','当てると、相手のうんちを2個けす。動きはにぶい',{pw:0.837,lose:2,kick:.9,sh:.85,def:.92,wt:0.851}),
  mk('カブトムシ','つのなげ','体当たりした相手を、真上に投げ飛ばす',{rlift:1,ram:0.95,wt:1.041,pw:0.846}),
  mk('チョウ','うかぶうんち','うんちが上へうかんでいく。体は軽く空中が得意',{pw:0.997,pg:-.055,air:1.5,rg:.8,gr:.8,wt:0.856}),
- mk('ユニコーン','天からうんち','撃つたびに、相手の頭の上からも1つ落ちてくる',{wt:0.924,bolt:1,pw:0.745,rg:.65,air:.7,cd:18}),
+ mk('ユニコーン','天からうんち','2回に1回、相手の頭の上からも1つ落ちてくる（当たっても少ししか飛ばない）',{wt:0.924,bolt:1,pw:0.745,rg:.52,air:.56,cd:18}),
  mk('ナマズ','じしん','勢いよく着地すると、近くの地面にいる相手が飛ぶ',{quake:1,wt:1.03,up:1.08,pw:0.862}),
  mk('ウーパー','ぷるぷる','板に当たると、ボールのように大きくはね返る',{bouncy:.82,wt:0.914,pw:0.936,air:1.2})];
 const COL=['#ff4fa3','#1cc4dc','#ff8a1f','#8a5cf0','#46c24e','#f2c500','#4a7dff','#ef4444'];
@@ -136,7 +136,7 @@ function shoot(f,c){const s=f.s;if(f.g<s.cost-(f.peer?.12:0)){if(!quiet()&&f.hu>
  for(let q=0;q<s.cnt;q++)spawnPoo(f,a+(q-(s.cnt-1)/2)*s.way,m,0,0,rr);
  if(s.back)spawnPoo(f,a+Math.PI,m);if(s.spout)spawnPoo(f,-Math.PI/2,m*.8);if(s.twin){const p=W.ps[W.ps.length-1];p.x-=dy*24;p.y+=dx*24;spawnPoo(f,a,m,dy*24,-dx*24)}
  if(s.wall)for(const k of[-1,1])spawnPoo(f,a,m,-dy*46*k,dx*46*k);if(s.drop2)spawnPoo(f,Math.PI/2,m*.75);if(s.echo&&!W.guest)f.ec={t:13,a,n:1};if(s.burst&&!W.guest)f.ec={t:6,a,n:s.burst,m};
- if(s.bolt&&!W.guest){let t=null,bd=900;for(const o of W.fs)if(o!==f&&!o.dead&&!o.out){const d=Math.hypot(o.x-f.x,o.y-f.y);if(d<bd){bd=d;t=o}}if(t){const p=spawnPoo(f,Math.PI/2,.75);p.x=t.x+t.vx*14;p.y=Math.max(B.t+30,t.y-300);p.vx=0;p.vy=7}}
+ if(s.bolt&&!W.guest&&(f.bt=!f.bt)===false){let t=null,bd=900;for(const o of W.fs)if(o!==f&&!o.dead&&!o.out){const d=Math.hypot(o.x-f.x,o.y-f.y);if(d<bd){bd=d;t=o}}if(t){const p=spawnPoo(f,Math.PI/2,.75);p.x=t.x+t.vx*14;p.y=Math.max(B.t+30,t.y-300);p.vx=0;p.vy=7;p.wk=.2}}
  const lim=s.mine?4:s.orb?2:0;if(lim){const L=W.ps.filter(p=>p.o===f.i&&p.l>0);if(L.length>lim)L[0].l=0} // 機雷と護衛は数に上限があり、古いものから消える
  const k=KICK*s.kick;f.vx-=dx*k;f.vy-=dy*k*(dy>0?s.up:1);if(Math.abs(dx)>.2)f.face=-sg(dx);if(f.vy<-.5)f.on=null;if(dy<-.5)f.drop=16;
  for(let i=0;i<7;i++)W.fx.push({k:'dot',x:f.x+dx*30,y:f.y+dy*30,z:R(-12,12),vx:dx*R(0,4)+R(-1.4,1.4),vy:dy*R(0,4)+R(-1.4,1.4),vz:R(-1,1),r:R(8,17),col:'#ffffff',l:1,d:.028,g:0});
@@ -198,7 +198,7 @@ function step(){W.t++;if(W.cd>0){W.cd--;if(!W.demo){if(W.cd%26===23&&W.cd>50)SND
    if(f.s.refl&&f.g>=f.s.gm-.05&&!f.stun){f.g=Math.max(0,f.g-2);p.o=f.i;p.id=++W.pid;p.age=0;p.m=1.1;p.vx*=-1.25;p.vy*=-1.25;p.r=f.s.pr;ev(3,p.x,p.y);break}
    const v=Math.hypot(p.vx,p.vy)||1,o=W.fs.find(q=>q.i===p.o);let nx=p.vx/v+dx/(d||1)*.8,ny=p.vy/v+dy/(d||1)*.8-.45;const m=Math.hypot(nx,ny)||1;
    const pw=(o?power(p,o.s)*(o.s.hi?clamp(.8+(f.y-o.y)/330,.75,1.6):1):1)*f.s.def;nx/=m;ny/=m;if(o&&o.s.lift){nx*=.3;ny=-1}if(o&&o.s.pull){const ex=o.x-f.x,ey=o.y-f.y,q=Math.hypot(ex,ey)||1;nx=ex/q;ny=ey/q-.35}
-   knock(f,nx,ny,BASE_KNOCK*(.35+.65*pw),p.o,10*pw,o?o.s.zap:1);if(o){o.cb=(o.cb||0)+1;if(o.s.lose)f.g=Math.max(0,f.g-o.s.lose)}if(f.s.gulp)f.g=Math.min(f.s.gm,f.g+f.s.gulp);if(o&&o.s.drain&&f.g>=1){f.g--;o.g=Math.min(o.s.gm,o.g+1)}p.l=0;if(o&&o.s.boom)blast(p,f);ev(0,f.x,f.y,p.o);break}}
+   knock(f,nx,ny,BASE_KNOCK*(.35+.65*pw)*(p.wk||1),p.o,10*pw,o?o.s.zap:1);if(o){o.cb=(o.cb||0)+1;if(o.s.lose)f.g=Math.max(0,f.g-o.s.lose)}if(f.s.gulp)f.g=Math.min(f.s.gm,f.g+f.s.gulp);if(o&&o.s.drain&&f.g>=1){f.g--;o.g=Math.min(o.s.gm,o.g+1)}p.l=0;if(o&&o.s.boom)blast(p,f);ev(0,f.x,f.y,p.o);break}}
  W.ps=W.ps.filter(p=>p.l>0);ram();moveFx();if(W.over)W.over++;
  if(W.tl>0&&W.cd<50&&!W.over&&--W.tl===0){W.over=1;W.order=[...W.fs].sort((a,b)=>(b.ko-b.fall)-(a.ko-a.fall)||a.fall-b.fall);SND.win()}}
 // 体当たり: 速さがのると爆発して両方飛ぶ。速かったほうは少しだけ飛びにくい
