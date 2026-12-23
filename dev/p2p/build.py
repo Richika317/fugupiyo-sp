@@ -45,3 +45,9 @@ open(D+'README.md','w').write('''# 大乱闘フグぴよブラザーズSP
 - 対戦中の曲：「戦闘開始！」「最果てのドラゴン」（[こんとどぅふぇ](https://conte-de-fees.com/)）。`battle.dat` はこのゲームに組み込んだデータです。取り出しての再配布はできません。使いたい場合は配布元の規約を確認して、配布元から入手してください。
 - 使用ライブラリ：three.js、PeerJS（どちらも MIT License、`lib/LICENSES.txt`）
 ''')
+# スクリプトの住所に中身の印をつけて、古い版と新しい版が混ざらないようにする
+import hashlib
+h=open(D+'index.html').read()
+for f in('sim.js','models.js','net.js','main.js','audio.js','p2p.js'):
+    v=hashlib.md5(open(D+f,'rb').read()).hexdigest()[:8];assert h.count('src="%s"'%f)==1,f;h=h.replace('src="%s"'%f,'src="%s?v=%s"'%(f,v))
+open(D+'index.html','w').write(h)

@@ -53,7 +53,7 @@ function applySnap(s){if(!Array.isArray(s.f)||!Array.isArray(s.p)||!Array.isArra
  s.f.slice(0,8).forEach((a,i)=>{const f=W.fs[i];if(!f||!Array.isArray(a))return;const x=num(a[0],-2e3,2e3),y=num(a[1],-2e3,2e3),vx=num(a[2],-40,40),vy=num(a[3],-40,40),g=num(a[5],0,9);
   f.rate=num(a[6],0,150);f.stock=int(a[7],0,99);f.ko=int(a[8],0,99);const out=int(a[9],0,200),dead=!!a[10],back=f.out&&!out;f.out=out;f.dead=dead;f.fall=int(a[11],0,99);f.inv=int(a[17],0,300);const hc=int(a[12],0,1e9),hit=hc!==f.hc;f.hc=hc;
   if(f.hu>=0){const h=NET.hist[int(a[13],0,1e9)];
-   if(hit||back||out||dead){Object.assign(f,{x,y,vx,vy,g,on:null,stun:int(a[15],0,99),hs:int(a[18],0,12)});if(G.uc)f.uc=int(a[16],0,UC);f.hitT=int(a[14],0,60);NET.hist={}}
+   if(hit||back||out||dead){Object.assign(f,{x,y,vx,vy,g,on:null,stun:int(a[15],0,99),hs:int(a[18],0,12)});if(G.uc)f.uc=int(a[16],0,UC);f.hitT=int(a[14],0,60);NET.hist={};if(back){f.frz=30;f.vx=f.vy=0;clearInput(f.hu,true)}}
    else if(h){const ex=x-h.x,ey=y-h.y,eu=vx-h.vx,ew=vy-h.vy,eg=g-h.g,q=Math.hypot(ex,ey)>90?1:.22;f.x+=ex*q;f.y+=ey*q;f.vx+=eu*q;f.vy+=ew*q;f.g=clamp(f.g+eg*q,0,f.s.gm);for(const k in NET.hist){const z=NET.hist[k];z.x+=ex*q;z.y+=ey*q;z.vx+=eu*q;z.vy+=ew*q;z.g+=eg*q}}}
   else{f.vx=vx;f.vy=vy;f.g=g;f.stun=int(a[15],0,99);f.hs=int(a[18],0,12);f.uc=G.uc?int(a[16],0,UC):1e9;f.gon=!!a[4];if(Math.abs(vx)>1)f.face=sg(vx);if(hit)f.hitT=int(a[14],0,60);if(back||Math.hypot(x-f.x,y-f.y)>160){f.x=x;f.y=y;f.ex=f.ey=0}else{f.ex=x-f.x;f.ey=y-f.y}}});
  const have=new Map(W.ps.map(p=>[p.id,p])),L=[];for(const a of s.p.slice(0,60)){if(!Array.isArray(a))continue;const id=int(a[0],0,1e9),o=int(a[1],0,7),x=num(a[2],-2e3,2e3),y=num(a[3],-2e3,2e3);let p=have.get(id);const mine=W.fs[o]&&W.fs[o].hu>=0;

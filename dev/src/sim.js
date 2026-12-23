@@ -146,7 +146,7 @@ function setV(f,vx,vy){const m=Math.hypot(vx,vy);if(m>MAXV){vx*=MAXV/m;vy*=MAXV/
 function knock(f,nx,ny,k,by,dmg,zap=1){if(G.rate)f.rate=Math.min(150,Math.round((f.rate+dmg*.56)*10)/10);k*=(G.rate?.52+f.rate*.0101:1)*G.kb/f.s.wt*(f.on?f.s.root:1);f.stun=Math.round(clamp(3+k*2.9,5,80)*zap*f.s.stn);f.hs=k<4?0:Math.round(clamp(2+k*.4,4,9)); // ヒットストップは当たった本人だけ
  setV(f,f.vx*.25+nx*k,f.vy*.25+ny*k);f.hitT=34;f.by=by;f.on=null;f.hc++;f.cb=0}
 // ---------- 1体の動き(歩きはない。慣性だけ) ----------
-function body(f,c){if(f.cool)f.cool--;if(f.stun)f.stun--;if(f.uc)f.uc--;if(f.inv){if(f.land&&!f.on&&f.land<90)f.land++;else{f.land=0;f.inv--}}if(f.hitT)f.hitT--;f.sq*=.9;if(f.drop)f.drop--;let shot=false;
+function body(f,c){if(f.frz>0){/* 復活した直後: その場で止まる。撃てない */f.frz--;f.vx=f.vy=0;if(f.hu>=0)clearInput(f.hu);return false}if(f.cool)f.cool--;if(f.stun)f.stun--;if(f.uc)f.uc--;if(f.inv){if(f.land&&!f.on&&f.land<90)f.land++;else{f.land=0;f.inv--}}if(f.hitT)f.hitT--;f.sq*=.9;if(f.drop)f.drop--;let shot=false;
  const can=f.stun>0&&f.uc<=0;
  if(c.fire&&(can||!f.stun&&!f.cool)){if(can){f.stun=0;f.hitT=0;f.uc=UC*f.s.ucd;f.g=Math.max(f.s.cost,f.g);f.vx*=.25;f.vy*=.25;if(!W.guest)ev(4,f.x,f.y,f.i)}shot=shoot(f,c);if(f.hu>=0)clearInput(f.hu)}
  f.vy+=G0*f.s.gr;if(!f.on&&f.s.rec<1&&f.hitT){f.vx*=f.s.rec;f.vy*=f.s.rec}
@@ -188,7 +188,7 @@ function control(f){if(W.cd>49||W.over)return Z;if(f.hu>=0)return human(f.hu,f);
 function step(){W.t++;if(W.cd>0){W.cd--;if(!W.demo){if(W.cd%26===23&&W.cd>50)SND.cnt();if(W.cd===49)SND.go()}}
  moveSol();
  for(const f of W.fs){if(f.dead)continue;if(f.ec&&--f.ec.t<=0){if(!f.out)spawnPoo(f,f.ec.a,f.ec.m||.8);if(--f.ec.n>0)f.ec.t=6;else f.ec=null}
-  if(f.out>0){if(--f.out===0){const q=W.sol[0];f.x=q.x+R(-80,80);f.y=-400;f.vx=f.vy=f.rot=0;f.stun=f.hs=0;f.inv=120;f.land=1;f.g=f.s.gm;f.rate=G.rate?0:100;f.by=-1;f.hc++}continue}
+  if(f.out>0){if(--f.out===0){const q=W.sol[0];f.x=q.x+R(-80,80);f.y=-400;f.vx=f.vy=f.rot=0;f.stun=f.hs=0;f.inv=120;f.land=1;f.frz=30;f.on=null;f.hitT=0;if(f.hu>=0)clearInput(f.hu,true);f.g=f.s.gm;f.rate=G.rate?0:100;f.by=-1;f.hc++}continue}
   if(f.hs>0){f.hs--;continue}
   body(f,control(f));
   if(f.x<B.l||f.x>B.r||f.y<B.t||f.y>B.b){if(W.over||f.inv&&f.land){/* 復活して着地するまでは、連打していても枠の外に出ない */f.x=clamp(f.x,B.l,B.r);f.y=clamp(f.y,B.t,B.b);f.vx*=-.5;f.vy*=-.5}else miss(f)}}
@@ -213,7 +213,7 @@ function ram(){const L=W.fs.filter(f=>!f.dead&&!f.out);
   const ka=pow*(1-adv*.24)*b.s.ram*rg_(b)*(b.s.thorn&&adv>.1?1.28:1),kb=pow*(1+adv*.24)*a.s.ram*rg_(a)*(a.s.thorn&&adv<-.1?1.28:1);
   const L2=(x,y)=>{const m=Math.hypot(x,y)||1;return[x/m,y/m]},A=L2(-nx,-ny+up),C=L2(nx,ny+up);
   a.vx*=.2;a.vy*=.2;b.vx*=.2;b.vy*=.2;if(b.s.rlift){A[0]*=.25;A[1]=-1}if(a.s.rlift){C[0]*=.25;C[1]=-1}knock(a,A[0],A[1],ka*a.s.rdef*(adv>.1?a.s.butt:1),b.i,ka*(adv>0?.6:1.1));knock(b,C[0],C[1],kb*b.s.rdef*(adv<-.1?b.s.butt:1),a.i,kb*(adv<0?.6:1.1));ev(pow>6.5?1:3,(a.x+b.x)/2,(a.y+b.y)/2)}}
-function miss(f){ev(2,clamp(f.x,B.l,B.r),clamp(f.y,B.t,B.b),f.i);const k=W.fs.find(o=>o.i===f.by);if(k&&k!==f)k.ko++;f.fall++;if(!G.rule)f.stock--;if(f.hu>=0)clearInput(f.hu);f.x=0;f.y=-400;f.vx=f.vy=0;
+function miss(f){ev(2,clamp(f.x,B.l,B.r),clamp(f.y,B.t,B.b),f.i);const k=W.fs.find(o=>o.i===f.by);if(k&&k!==f)k.ko++;f.fall++;if(!G.rule)f.stock--;f.ec=null;if(f.hu>=0)clearInput(f.hu);f.x=0;f.y=-400;f.vx=f.vy=0;
  if(f.stock>0){f.out=42;return}f.dead=true;W.order.unshift(f);const al=W.fs.filter(o=>!o.dead);
  if(al.length<2&&!W.over&&!W.demo){if(al[0])W.order.unshift(al[0]);W.over=1;SND.win()}}
 // ---------- CPU: 「ほしい速度 − 今の速度」の向きへ飛ぶ ----------

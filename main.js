@@ -130,7 +130,7 @@ function overlay(w,h,dpr){cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,w,h)
 const KY={on:false,at:-1e9,x:0,y:0,t:0,n:0};
 const key={},buf=[0,0],mouse={on:false,x:0,y:0,q:null,hold:0,n:0},padWas=[];
 const MAP=[['KeyA','KeyD','KeyW','KeyS',['KeyF','Space']],['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',['Enter','Slash','NumpadEnter']]];
-addEventListener('keydown',e=>{if(e.code==='Escape'&&!$('sndD').hidden){sndOpen(false);return}if(mode!=='play'||!$('sndD').hidden)return;if(e.code==='Escape'||e.code==='KeyP'){if(!e.repeat&&!(e.code==='Escape'&&performance.now()-lostAt<250))pause(!paused);return}if(paused||!$('resD').hidden||e.ctrlKey||e.metaKey)return;const m=MAP.findIndex(k=>k.flat().includes(e.code));if(m<0)return;e.preventDefault();const p=W.humans>1?m:0;if(!e.repeat&&MAP[m][4].includes(e.code)){buf[p]=10;KY.n=0}if(!p){KY.on=true;KY.at=performance.now();if(mouse.on){mouse.on=false;curUI()}}key[e.code]=1});
+addEventListener('keydown',e=>{if(e.code==='Escape'&&!$('sndD').hidden){sndOpen(false);return}if(mode!=='play'||!$('sndD').hidden)return;if(e.code==='Escape'||e.code==='KeyP'){if(!e.repeat&&!(e.code==='Escape'&&performance.now()-lostAt<250))pause(!paused);return}if(paused||!$('resD').hidden||e.ctrlKey||e.metaKey)return;const m=MAP.findIndex(k=>k.flat().includes(e.code));if(m<0)return;e.preventDefault();const p=W.humans>1?m:0;if(!e.repeat&&MAP[m][4].includes(e.code)){buf[p]=10;KY.n=0}if(!p){KY.on=true;KY.at=performance.now();if(mouse.on){mouse.on=false;curUI()}}if(!e.repeat||!MAP[m][4].includes(e.code))key[e.code]=1});
 // スペース連打のまま結果やポーズの画面が出たとき、ボタンを勝手に押さないようにする
 let dlgAt=-1e9,dlgKey=-1e9,dlgOk=false;for(const n of['keydown','keyup'])addEventListener(n,e=>{if((e.code==='Space'||e.code==='Enter'||e.code==='NumpadEnter')&&mode==='play'&&(!$('resD').hidden||!$('pzD').hidden)){const n=performance.now();if(e.type==='keydown'){if(!e.repeat){dlgOk=n-dlgAt>900&&n-dlgKey>350}dlgKey=n}if(!dlgOk||e.repeat)e.preventDefault()}},true);
 const keyOff=()=>{for(const k in key)key[k]=0;KY.n=KY.x=KY.y=KY.t=0};addEventListener('blur',keyOff);addEventListener('keyup',e=>{key[e.code]=0});addEventListener('contextmenu',e=>{if(mode==='play')e.preventDefault()});
@@ -149,7 +149,7 @@ gl.addEventListener('pointerdown',e=>{if(mode!=='play'||paused)return;audio();co
  if(locked){const b=document.elementsFromPoint(mouse.x,mouse.y).find(n=>n.tagName==='BUTTON');if(b){b.click();return}}else{mouse.x=e.clientX;mouse.y=e.clientY;if(!t)lockTry()}curUI();if(t||e.button===0||e.button===2)mouse.q={s:(t?tapShoot:e.button===2)?1:-1,x:mouse.x,y:mouse.y,t:10};mouse.hold=mouse.q?mouse.q.s:0;mouse.n=0});
 for(const n of['pointerup','pointercancel','blur'])addEventListener(n,()=>{mouse.hold=0});
 addEventListener('pointerdown',e=>{if(e.pointerType==='touch')touched=true},true);
-function clearInput(i){buf[i]=0;if(!i)mouse.q=null}
+function clearInput(i,hold){buf[i]=0;if(!i)mouse.q=null;if(hold){if(!i)mouse.hold=0;KY.n=KY.t=0;for(const k of MAP)for(const c of k[4])key[c]=0}} // hold: 押しっぱなしもやめさせる(押し直すまで撃たない)
 function human(i,f){if(!i&&mouse.hold&&++mouse.n>22&&!f.cool&&!f.stun&&f.g>=f.s.cost&&!mouse.q){mouse.q={s:mouse.hold,x:mouse.x,y:mouse.y,t:4};mouse.n=8} // 長押しで連射
  let x=0,y=0,fire=false;MAP.forEach((k,m)=>{if(W.humans>1&&m!==i)return;x+=(key[k[1]]|0)-(key[k[0]]|0);y+=(key[k[3]]|0)-(key[k[2]]|0)});
  if(!i){if(x||y){KY.x=x;KY.y=y;KY.t=7}else if(KY.t>0){KY.t--;x=KY.x;y=KY.y}else KY.x=KY.y=0; // 矢印をはなした直後のスペースでも、その向きに出す
