@@ -1,10 +1,10 @@
-// 反復調整: 勝率が50%に近づくよう wt と pw を少しずつ動かし、sim.js に書き戻す
+// 反復調整(終点と戦場の両方で): 勝率が50%に近づくよう wt と pw を少しずつ動かし、sim.js に書き戻す
 const {Worker,isMainThread,workerData,parentPort}=require('worker_threads'),fs=require('fs');
 const src=()=>fs.readFileSync(workerData.f,'utf8')+`
 ;const SND=new Proxy({},{get:()=>()=>{},set:()=>true});function clearInput(){}
 CH.forEach((c,i)=>{c.wt=P[i][0];c.pw=P[i][1]});
 function run(cs,stage,lv){G={stage,stock:3,rate:1,lv,rule:0,kb:1,uc:1,time:2};W=world(cs.map(c=>({c,r:'cpu'})));W.cd=0;while(!W.over&&W.t<24000)step();return W.over?W.order[0].c:null}
-const N=CH.length,w=Array(N).fill(0),n=Array(N).fill(0);for(let k=0;k<K;k++)for(let a=0;a<N;a++)for(let b=0;b<a;b++){if((a+b+k)%2!==part)continue;const q=run(k&2?[a,b]:[b,a],(k>>1)%2,1+k%2);if(q!=null){w[q]++;n[a]++;n[b]++}}
+const N=CH.length,w=Array(N).fill(0),n=Array(N).fill(0);for(let k=0;k<K;k++)for(let a=0;a<N;a++)for(let b=0;b<a;b++){if((a+b+k)%2!==part)continue;const q=run((a*7+b*3)&4?[a,b]:[b,a],((a>>1)+(b>>1)+k)%2,1+((a>>2)+(b>>2)+k)%2);if(q!=null){w[q]++;n[a]++;n[b]++}}
 return{w,n}`;
 if(!isMainThread){parentPort.postMessage(new Function('K','part','P',src())(workerData.K,workerData.part,workerData.P))}
 else(async()=>{const f=process.argv[2],CH=new Function(fs.readFileSync(f,'utf8')+';return CH')();let P=CH.map(c=>[c.wt,c.pw]);const B=P.map(p=>[...p]);

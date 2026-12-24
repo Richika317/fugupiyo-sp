@@ -15,89 +15,89 @@ const R=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),sg
 //       hom:追尾 boo:ブーメラン mine:機雷 grow:大きくなる pg:重力 ray:一直線
 const mk=(n,t,d,o)=>({n,t,d,wt:1,kick:1,up:1,sh:1,pw:1,ram:1,gm:5,rg:1,air:1,cd:14,gr:1,fr:.97,pr:30,def:1,thorn:0,bnc:0,rec:1,cnt:1,way:0,hom:0,boo:0,mine:0,grow:0,cost:1,back:0,split:0,wave:0,acc:0,zap:1,stn:1,drain:0,pull:0,lift:0,prc:0,boom:0,rnd:0,last:0,chg:0,rage:0,orb:0,ucd:1,ghost:0,spout:0,combo:0,refl:0,bolt:0,quake:0,bouncy:0,butt:1,root:1,rdef:1,alt:0,dna:0,wall:0,drop2:0,burst:0,turn:0,hi:0,gulp:0,clear:0,still:0,near:0,lose:0,rlift:0,nk:0,twin:0,echo:0,pg:.012,ray:0,...o});
 const CH=[
- mk('ひよこ','ばんのう','クセがなく、地上でも空中でもほどよくたまる',{pw:1.056,wt:0.968}),
- mk('ふぐ','うんち機雷','うんちがその場に浮いて残る。体当たりされるとトゲで返す',{pw:0.804,mine:1,sh:1.1,thorn:1,wt:0.982,rg:.75,air:.8}),
- mk('アヒル','すばしっこい','反動が強くて速い空中型。体は軽い',{pw:0.985,kick:1.16,wt:0.852,rg:.85,air:1.35}),
- mk('うずら','3方向うんち','1回で3つ飛ばす。1つは弱めで、たまるのが遅い',{cnt:3,way:.3,pw:0.639,pr:21,rg:.55,air:.65,wt:1.049}),
- mk('ペンギン','つるつる','地面でほとんど止まらない地上型。すべって体当たり',{pw:0.926,wt:0.962,fr:.985,kick:1.08,ram:1.12,rg:1.35,air:.65}),
- mk('ハムスター','ほおぶくろ','小さいうんちを8個もためられる',{gm:8,pr:23,pw:0.879,sh:1.15,cd:9,rg:1.15,wt:1.007}),
- mk('ぶた','どでかうんち','巨大でおそいうんち。体がいちばん重く、たまるのは遅い',{pr:46,sh:.68,pw:1.059,wt:1.136,kick:.92,rg:.7,air:.7,cd:20}),
- mk('ねこ','ブーメラン','うんちが戻ってくる。受け止めるとゲージが少したまる',{boo:1,sh:1.35,pw:0.944,rec:.993,wt:0.897,air:1.1}),
- mk('カエル','大ジャンプ','上にとても高く飛べる。空中ではたまりにくい',{up:1.28,pw:1.03,rg:1.6,air:.65,wt:1.076}),
- mk('アザラシ','ボヨン','体当たりがいちばん強い。うんちは弱い',{ram:1.15,pw:0.77,sh:.9,wt:0.919}),
- mk('パンダ','うんち砲弾','重いうんちが山なりに落ちる。威力はとても高い',{pg:.13,pw:1.397,sh:1.05,cd:24,wt:0.924,kick:.96,rg:.8,air:.75,pr:33}),
- mk('フクロウ','追いかけうんち','うんちが相手をゆっくり追いかける。落下もゆっくり',{hom:.03,sh:.75,pw:0.799,gr:.82,rg:.8,air:1.2,wt:0.903}),
- mk('ひつじ','ふくらむうんち','飛ぶほど大きく強くなる。近いと弱い。もこもこで飛びにくい',{pw:1.021,wt:1.044,grow:1,sh:.85,def:.86,rg:.85,air:.85}),
- mk('たぬき','はねるうんち','うんちが板の上で3回はねて進む',{pw:1.083,bnc:3,sh:1.1,wt:0.903}),
- mk('コウモリ','ビームうんち','一直線にものすごく速い。威力は低い。軽い空中型',{ray:1,sh:2.7,pw:0.769,pr:17,pg:0,cd:11,air:1.8,rg:.6,wt:0.976}),
- mk('うさぎ','かいべん','地上なら一瞬で満タン。うんちは小さくて弱い。空中ではたまりにくい',{rg:1.9,air:.8,cd:12,pw:0.783,pr:21,wt:1.11,kick:1.04}),
- mk('いぬ','ダッシュ','反動がとても強い地上型。まっすぐ突っこむ',{wt:0.92,kick:1.2,ram:1.06,rg:1.2,air:.75,pw:0.772}),
- mk('くま','満タンパワー','ゲージがたまっているほど、うんちが強くなる',{pw:0.879,chg:1,wt:0.965,kick:.96}),
- mk('きつね','さいごの一発','ゲージの最後の1個だけ、威力が2倍になる',{pw:1.056,last:1,wt:0.975,rg:1.1}),
- mk('ライオン','逆境','自分の％が高いほど、うんちも体当たりも強くなる',{pw:0.875,rage:1,wt:0.898}),
- mk('トラ','前後うんち','前と後ろに同時に飛ばす。たまるのは少し遅い',{wt:0.817,back:1,pw:0.545,rg:.75,air:.8}),
- mk('コアラ','しがみつき','ふっとんでも急ブレーキがかかる。反動は弱め',{pw:0.881,rec:.98,kick:.92,wt:0.871}),
- mk('さる','きまぐれうんち','大きさも威力も、出してみるまでわからない',{pw:0.954,wt:0.925,rnd:1}),
- mk('ゾウ','はなで打ち上げ','当てると真上に打ち上げる。重くて反動は弱い',{pw:0.824,lift:1,wt:1.072,kick:.92,pr:34}),
- mk('うし','とっしんうんち','ほかのうんちを消しながら進む。体当たりも強め',{pw:0.788,prc:1,ram:1.08,wt:0.947,rg:.85,pr:35}),
- mk('ハリネズミ','全方位うんち','6方向に飛ばす。1つは弱く、たまるのが遅い',{wt:0.969,cnt:6,way:1.047,pw:0.48,pr:18,rg:.5,air:.55,thorn:1}),
- mk('ねずみ','ちょこまか','体が軽く反動が強い。小さいうんちを連射する',{kick:1.24,wt:0.897,pr:17,pw:0.931,cd:7,rg:1.25,air:1.25}),
- mk('リス','マシンガン','とんでもない連射。1発はとても弱い',{cd:4,gm:8,pw:0.643,pr:16,sh:1.35,rg:1.4,air:1.2,wt:1.08}),
- mk('カピバラ','どっしり','板の上にいる間は、攻撃されても飛ばされにくい',{root:.72,wt:1.036,pw:0.962,kick:.95}),
- mk('アライグマ','うんちどろぼう','当てると相手のうんちを1個うばう',{drain:1,pw:0.9,wt:0.989}),
- mk('ナマケモノ','のんびりうんち','落下も弾もとてもゆっくり。でも1発は重い',{wt:0.98,gr:.68,sh:.5,pw:1.166,cd:20,rg:.8}),
- mk('モグラ','もぐるうんち','うんちが板をすり抜ける。下からでもねらえる',{wt:1,ghost:1,sh:.95,pw:0.977}),
- mk('カメ','こうら','攻撃されても飛びにくく、すぐ動ける。動きはにぶい',{pw:0.727,def:.76,stn:.55,wt:0.927,kick:.86,rg:.85}),
- mk('ワニ','ガブガブ5連','せまい範囲に5つ飛ばす。近くで当てると強い',{wt:1.089,cnt:5,way:.13,pw:0.428,pr:17,rg:.6,air:.6,cd:20}),
- mk('きょうりゅう','ばくはつうんち','当たると爆発して、近くの相手もまきこむ',{pw:0.938,boom:1,cd:20,rg:.8,air:.8,wt:1.058,sh:.9}),
- mk('クジラ','しおふき','撃つたびに、頭の上にも1発ふき出す',{spout:1,wt:1.129,kick:.93,pw:0.678,rg:.75}),
- mk('サメ','かそくうんち','はじめは遅く、どんどん速くなる',{pw:0.949,wt:0.928,acc:1,sh:.4,ram:1.1}),
- mk('タコ','ひきよせ','当てた相手を自分のほうへ引っぱる',{pw:1.057,pull:1,wt:1.113}),
- mk('クラゲ','ビリビリ','当てると長くしびれさせる。落下はゆっくり',{zap:1.7,pw:0.839,gr:.78,air:1.2,rg:.8,wt:0.978}),
- mk('カニ','はさみうち','2列ならべて飛ばす。体は重め',{twin:1,pw:0.66,pr:22,rg:.8,wt:0.971}),
- mk('てんとうむし','まわる護衛','うんちが自分のまわりを回って守る。2個まで',{orb:1,pr:24,pw:0.528,wt:1.023,air:1.2}),
- mk('ハチ','さすうんち','小さくて速いうんちが、するどく追いかける',{hom:.05,sh:1.25,pr:15,pw:0.6,air:1.4,rg:.75,wt:0.912}),
- mk('オウム','おうむがえし','少しおくれて、同じ向きにもう1発出る',{echo:1,pw:0.789,air:1.2,rg:.8,wt:0.909}),
- mk('フラミンゴ','くねくねうんち','波のように曲がりながら飛ぶ。よけにくい',{pw:1.047,wave:1,sh:.9,wt:0.993,air:1.1}),
- mk('シカ','ウンキャン名人','ウンキャンが3.5秒に1回使える',{pw:0.911,ucd:.5,wt:0.864,kick:1.04}),
- mk('キリン','ロングパス','高い山なりで、遠くまで投げられる',{pg:.09,sh:1.45,pw:1.059,wt:0.95,cd:18}),
- mk('ラッコ','貝わりうんち','飛んでいる途中で、3つに分かれる',{wt:1.033,split:1,pw:0.819,rg:.85}),
- mk('ドラゴン','ほのおのビーム','太くて速い一直線の弾。1回に2個使う',{ray:1,sh:1.9,pw:1.32,pr:27,pg:0,cost:2,rg:1.2,air:1.25,cd:22,wt:0.963}),
- mk('カンガルー','れんぞくパンチ','続けて当てるほど強くなる。攻撃を受けるとリセット',{wt:0.963,combo:1,pw:0.859,ram:1.05,up:1.1}),
- mk('カバ','はじき返し','ゲージが満タンのとき、当たったうんちをはじき返す',{pw:0.903,refl:1,wt:1.024,kick:.95}),
- mk('ゴリラ','ごうわん','速くて重い1発。次を撃つまでが長い',{pw:1.092,sh:1.45,cd:28,wt:0.933,rg:.85}),
- mk('イノシシ','もうしんげき','横への反動がとても強い。上にはあまり飛べない',{kick:1.16,up:.76,ram:1.03,rg:1.2,wt:0.912,pw:0.837}),
- mk('ラクダ','こぶタンク','うんちを10個もためられる。たまるのは少し遅い',{pw:0.969,gm:10,rg:.8,air:.8,wt:1.012}),
- mk('シマウマ','しろくろ交互','1発おきに、強いうんちと弱いうんちが出る',{pw:0.976,wt:0.962,alt:1}),
- mk('ヤギ','ずつき','自分から体当たりしたとき、自分はあまり飛ばない',{butt:.5,ram:1.03,wt:0.923,pw:0.838}),
- mk('サイ','よろいの体','体当たりされても飛びにくい。体は重い',{pw:0.968,rdef:0.85,wt:0.973,kick:.93,rg:.85}),
- mk('カモノハシ','らせんうんち','2つのうんちが、交差しながら進む',{wt:0.972,cnt:2,dna:1,pw:0.81,pr:23,rg:.8,air:.85}),
- mk('ビーバー','うんちの壁','たてに3つならんだ壁を飛ばす。ゆっくり進む',{wt:0.923,wall:1,sh:0.88,pw:0.719,pr:21,rg:0.75,air:.65}),
- mk('スカンク','もわもわガス','大きくふくらむ、おそいガス。当てると長くしびれる',{wt:0.999,grow:1,sh:0.78,zap:1.35,pw:0.984,rg:.85}),
- mk('アルマジロ','ころころ','止まらず転がり、攻撃されてもすぐ動ける',{pw:0.851,wt:0.869,fr:.99,stn:.65,ram:1.08,rg:1.2,air:.8}),
- mk('ヤマアラシ','はりとばし','細い針を3本、まっすぐ高速で飛ばす',{wt:1.044,cnt:3,way:.13,ray:1,sh:2.2,pw:0.357,pr:14,pg:0,rg:.6,air:.65,thorn:1}),
- mk('ハクチョウ','ゆうがな飛行','ふわりと落ちて、空中でもよくたまる',{pw:1.051,gr:.74,air:1.45,rg:.85,up:1.08,wt:0.959}),
- mk('ニワトリ','たまごポロリ','撃つたびに、真下にも1つ落とす',{wt:1.004,drop2:1,pw:0.873,rg:.8,air:.85}),
- mk('クジャク','はねひろげ','おうぎ形に5つ広げる。1つは弱い',{wt:0.949,cnt:5,way:.32,pw:0.709,pr:18,rg:0.7,air:0.75}),
- mk('ダチョウ','だいばくそう','地面をすべるように速く走る。空中は苦手',{pw:0.844,kick:1.2,fr:.984,rg:1.7,air:0.9,wt:0.901}),
- mk('キツツキ','3れんしゃ','1回で3発を、続けて同じ向きに撃つ',{wt:1.032,burst:2,pw:0.545,pr:19,sh:1.3,rg:.65,air:.7,cd:18}),
- mk('スズメ','すずめのむれ','小さいうんちを4つ、大きく広げる。体はとても軽い',{cnt:4,way:.5,pw:0.708,pr:15,kick:1.12,wt:0.863,air:1.1,rg:0.9}),
- mk('ツバメ','つばめがえし','飛んでいる途中で、相手の方へ急に曲がる',{turn:1,sh:1.2,kick:1.08,wt:0.813,pw:0.774}),
- mk('ワシ','きゅうこうか','相手より高い所から撃つほど強くなる',{pw:1.008,wt:0.994,hi:1,air:1.2,rg:.85}),
- mk('ペリカン','まるのみ','うんちを当てられると、自分のゲージが増える',{pw:0.967,gulp:1.5,def:.92,wt:0.97}),
- mk('カメレオン','すけすけうんち','うんちが透けていて見えにくい',{pw:0.993,wt:0.985,clear:1,sh:1.05}),
- mk('ヘビ','にょろにょろ追尾','くねくね曲がりながら、相手を追いかける',{wt:1.041,wave:1,hom:.024,sh:.9,pw:0.855}),
- mk('イカ','ジェット','空中での反動がとても強い。1発は弱め',{kick:1.24,air:1.4,rg:.8,pw:0.687,wt:0.867}),
- mk('エビ','かまえうち','止まっているときに撃つと、威力が大きく上がる',{wt:1.002,still:1,pw:0.922}),
+ mk('ひよこ','ばんのう','クセがなく、地上でも空中でもほどよくたまる',{pw:1.039,wt:0.959}),
+ mk('ふぐ','うんち機雷','うんちがその場に浮いて残る。体当たりされるとトゲで返す',{pw:0.792,mine:1,sh:1.1,thorn:1,wt:0.973,rg:.75,air:.8}),
+ mk('アヒル','すばしっこい','反動が強くて速い空中型。体は軽い',{pw:0.973,kick:1.16,wt:0.845,rg:.85,air:1.35}),
+ mk('うずら','3方向うんち','1回で3つ飛ばす。1つは弱めで、たまるのが遅い',{cnt:3,way:.3,pw:0.649,pr:21,rg:.55,air:.65,wt:1.061}),
+ mk('ペンギン','つるつる','地面でほとんど止まらない地上型。すべって体当たり',{pw:0.891,wt:0.938,fr:.985,kick:1.08,ram:1.12,rg:1.35,air:.65}),
+ mk('ハムスター','ほおぶくろ','小さいうんちを8個もためられる',{gm:8,pr:23,pw:0.842,sh:1.15,cd:9,rg:1.15,wt:0.979}),
+ mk('ぶた','どでかうんち','巨大でおそいうんち。体がいちばん重く、たまるのは遅い',{pr:46,sh:.68,pw:1.035,wt:1.119,kick:.92,rg:.7,air:.7,cd:20}),
+ mk('ねこ','ブーメラン','うんちが戻ってくる。受け止めるとゲージが少したまる',{boo:1,sh:1.35,pw:0.955,rec:.993,wt:0.905,air:1.1}),
+ mk('カエル','大ジャンプ','上にとても高く飛べる。空中ではたまりにくい',{up:1.28,pw:1.016,rg:1.6,air:.65,wt:1.067}),
+ mk('アザラシ','ボヨン','体当たりがいちばん強い。うんちは弱い',{ram:1.15,pw:0.729,sh:.9,wt:0.886}),
+ mk('パンダ','うんち砲弾','重いうんちが山なりに落ちる。威力はとても高い',{pg:.13,pw:1.408,sh:1.05,cd:24,wt:0.929,kick:.96,rg:.8,air:.75,pr:33}),
+ mk('フクロウ','追いかけうんち','うんちが相手をゆっくり追いかける。落下もゆっくり',{hom:.03,sh:.75,pw:0.816,gr:.82,rg:.8,air:1.2,wt:0.917}),
+ mk('ひつじ','ふくらむうんち','飛ぶほど大きく強くなる。近いと弱い。もこもこで飛びにくい',{pw:0.992,wt:1.024,grow:1,sh:.85,def:.86,rg:.85,air:.85}),
+ mk('たぬき','はねるうんち','うんちが板の上で3回はねて進む',{pw:1.089,bnc:3,sh:1.1,wt:0.907}),
+ mk('コウモリ','ビームうんち','一直線にものすごく速い。威力は低い。軽い空中型',{ray:1,sh:2.7,pw:0.743,pr:17,pg:0,cd:11,air:1.8,rg:.6,wt:0.954}),
+ mk('うさぎ','かいべん','地上なら一瞬で満タン。うんちは小さくて弱い。空中ではたまりにくい',{rg:1.9,air:.8,cd:12,pw:0.761,pr:21,wt:1.089,kick:1.04}),
+ mk('いぬ','ダッシュ','反動がとても強い地上型。まっすぐ突っこむ',{wt:0.881,kick:1.2,ram:1.06,rg:1.2,air:.75,pw:0.722}),
+ mk('くま','満タンパワー','ゲージがたまっているほど、うんちが強くなる',{pw:0.896,chg:1,wt:0.978,kick:.96}),
+ mk('きつね','さいごの一発','ゲージの最後の1個だけ、威力が2倍になる',{pw:0.984,last:1,wt:0.932,rg:1.1}),
+ mk('ライオン','逆境','自分の％が高いほど、うんちも体当たりも強くなる',{pw:0.856,rage:1,wt:0.886}),
+ mk('トラ','前後うんち','前と後ろに同時に飛ばす。たまるのは少し遅い',{wt:0.826,back:1,pw:0.526,rg:.75,air:.8}),
+ mk('コアラ','しがみつき','ふっとんでも急ブレーキがかかる。反動は弱め',{pw:0.903,rec:.98,kick:.92,wt:0.889}),
+ mk('さる','きまぐれうんち','大きさも威力も、出してみるまでわからない',{pw:0.975,wt:0.94,rnd:1}),
+ mk('ゾウ','はなで打ち上げ','当てると真上に打ち上げる。重くて反動は弱い',{pw:0.78,lift:1,wt:1.035,kick:.92,pr:34}),
+ mk('うし','とっしんうんち','ほかのうんちを消しながら進む。体当たりも強め',{pw:0.767,prc:1,ram:1.08,wt:0.93,rg:.85,pr:35}),
+ mk('ハリネズミ','全方位うんち','6方向に飛ばす。1つは弱く、たまるのが遅い',{wt:0.979,cnt:6,way:1.047,pw:0.488,pr:18,rg:.5,air:.55,thorn:1}),
+ mk('ねずみ','ちょこまか','体が軽く反動が強い。小さいうんちを連射する',{kick:1.24,wt:0.869,pr:17,pw:0.886,cd:7,rg:1.25,air:1.25}),
+ mk('リス','マシンガン','とんでもない連射。1発はとても弱い',{cd:4,gm:8,pw:0.603,pr:16,sh:1.35,rg:1.4,air:1.2,wt:1.036}),
+ mk('カピバラ','どっしり','板の上にいる間は、攻撃されても飛ばされにくい',{root:.72,wt:1.016,pw:0.933,kick:.95}),
+ mk('アライグマ','うんちどろぼう','当てると相手のうんちを1個うばう',{drain:1,pw:0.894,wt:0.984}),
+ mk('ナマケモノ','のんびりうんち','落下も弾もとてもゆっくり。でも1発は重い',{wt:0.976,gr:.68,sh:.5,pw:1.158,cd:20,rg:.8}),
+ mk('モグラ','もぐるうんち','うんちが板をすり抜ける。下からでもねらえる',{wt:0.964,ghost:1,sh:.95,pw:0.921}),
+ mk('カメ','こうら','攻撃されても飛びにくく、すぐ動ける。動きはにぶい',{pw:0.711,def:.76,stn:.55,wt:0.914,kick:.86,rg:.85}),
+ mk('ワニ','ガブガブ5連','せまい範囲に5つ飛ばす。近くで当てると強い',{wt:1.128,cnt:5,way:.13,pw:0.451,pr:17,rg:.6,air:.6,cd:20}),
+ mk('きょうりゅう','ばくはつうんち','当たると爆発して、近くの相手もまきこむ',{pw:0.924,boom:1,cd:20,rg:.8,air:.8,wt:1.048,sh:.9}),
+ mk('クジラ','しおふき','撃つたびに、頭の上にも1発ふき出す',{spout:1,wt:1.108,kick:.93,pw:0.658,rg:.75}),
+ mk('サメ','かそくうんち','はじめは遅く、どんどん速くなる',{pw:0.91,wt:0.903,acc:1,sh:.4,ram:1.1}),
+ mk('タコ','ひきよせ','当てた相手を自分のほうへ引っぱる',{pw:1.012,pull:1,wt:1.082}),
+ mk('クラゲ','ビリビリ','当てると長くしびれさせる。落下はゆっくり',{zap:1.7,pw:0.84,gr:.78,air:1.2,rg:.8,wt:0.979}),
+ mk('カニ','はさみうち','2列ならべて飛ばす。体は重め',{twin:1,pw:0.671,pr:22,rg:.8,wt:0.982}),
+ mk('てんとうむし','まわる護衛','うんちが自分のまわりを回って守る。2個まで',{orb:1,pr:24,pw:0.486,wt:0.969,air:1.2}),
+ mk('ハチ','さすうんち','小さくて速いうんちが、するどく追いかける',{hom:.05,sh:1.25,pr:15,pw:0.631,air:1.4,rg:.75,wt:0.944}),
+ mk('オウム','おうむがえし','少しおくれて、同じ向きにもう1発出る',{echo:1,pw:0.794,air:1.2,rg:.8,wt:0.913}),
+ mk('フラミンゴ','くねくねうんち','波のように曲がりながら飛ぶ。よけにくい',{pw:1.039,wave:1,sh:.9,wt:0.988,air:1.1}),
+ mk('シカ','ウンキャン名人','ウンキャンが3.5秒に1回使える',{pw:0.923,ucd:.5,wt:0.872,kick:1.04}),
+ mk('キリン','ロングパス','高い山なりで、遠くまで投げられる',{pg:.09,sh:1.45,pw:1.045,wt:0.943,cd:18}),
+ mk('ラッコ','貝わりうんち','飛んでいる途中で、3つに分かれる',{wt:1.03,split:1,pw:0.815,rg:.85}),
+ mk('ドラゴン','ほのおのビーム','太くて速い一直線の弾。1回に2個使う',{ray:1,sh:1.9,pw:1.347,pr:27,pg:0,cost:2,rg:1.2,air:1.25,cd:22,wt:0.976}),
+ mk('カンガルー','れんぞくパンチ','続けて当てるほど強くなる。攻撃を受けるとリセット',{wt:0.964,combo:1,pw:0.861,ram:1.05,up:1.1}),
+ mk('カバ','はじき返し','ゲージが満タンのとき、当たったうんちをはじき返す',{pw:0.907,refl:1,wt:1.029,kick:.95}),
+ mk('ゴリラ','ごうわん','速くて重い1発。次を撃つまでが長い',{pw:1.146,sh:1.45,cd:28,wt:0.964,rg:.85}),
+ mk('イノシシ','もうしんげき','横への反動がとても強い。上にはあまり飛べない',{kick:1.16,up:.76,ram:1.03,rg:1.2,wt:0.912,pw:0.836}),
+ mk('ラクダ','こぶタンク','うんちを10個もためられる。たまるのは少し遅い',{pw:0.944,gm:10,rg:.8,air:.8,wt:0.995}),
+ mk('シマウマ','しろくろ交互','1発おきに、強いうんちと弱いうんちが出る',{pw:0.958,wt:0.951,alt:1}),
+ mk('ヤギ','ずつき','自分から体当たりしたとき、自分はあまり飛ばない',{butt:.5,ram:1.03,wt:0.908,pw:0.817}),
+ mk('サイ','よろいの体','体当たりされても飛びにくい。体は重い',{pw:0.967,rdef:0.85,wt:0.974,kick:.93,rg:.85}),
+ mk('カモノハシ','らせんうんち','2つのうんちが、交差しながら進む',{wt:0.992,cnt:2,dna:1,pw:0.833,pr:23,rg:.8,air:.85}),
+ mk('ビーバー','うんちの壁','たてに3つならんだ壁を飛ばす。ゆっくり進む',{wt:0.959,wall:1,sh:0.88,pw:0.761,pr:21,rg:0.75,air:.65}),
+ mk('スカンク','もわもわガス','大きくふくらむ、おそいガス。当てると長くしびれる',{wt:0.993,grow:1,sh:0.78,zap:1.35,pw:0.975,rg:.85}),
+ mk('アルマジロ','ころころ','止まらず転がり、攻撃されてもすぐ動ける',{pw:0.812,wt:0.842,fr:.99,stn:.65,ram:1.08,rg:1.2,air:.8}),
+ mk('ヤマアラシ','はりとばし','細い針を3本、まっすぐ高速で飛ばす',{wt:1.049,cnt:3,way:.13,ray:1,sh:2.2,pw:0.36,pr:14,pg:0,rg:.6,air:.65,thorn:1}),
+ mk('ハクチョウ','ゆうがな飛行','ふわりと落ちて、空中でもよくたまる',{pw:1.03,gr:.74,air:1.45,rg:.85,up:1.08,wt:0.946}),
+ mk('ニワトリ','たまごポロリ','撃つたびに、真下にも1つ落とす',{wt:1.002,drop2:1,pw:0.868,rg:.8,air:.85}),
+ mk('クジャク','はねひろげ','おうぎ形に5つ広げる。1つは弱い',{wt:0.958,cnt:5,way:.32,pw:0.718,pr:18,rg:0.7,air:0.75}),
+ mk('ダチョウ','だいばくそう','地面をすべるように速く走る。空中は苦手',{pw:0.855,kick:1.2,fr:.984,rg:1.7,air:0.9,wt:0.91}),
+ mk('キツツキ','3れんしゃ','1回で3発を、続けて同じ向きに撃つ',{wt:1.046,burst:2,pw:0.555,pr:19,sh:1.3,rg:.65,air:.7,cd:18}),
+ mk('スズメ','すずめのむれ','小さいうんちを4つ、大きく広げる。体はとても軽い',{cnt:4,way:.5,pw:0.717,pr:15,kick:1.12,wt:0.871,air:1.1,rg:0.9}),
+ mk('ツバメ','つばめがえし','飛んでいる途中で、相手の方へ急に曲がる',{turn:1,sh:1.2,kick:1.08,wt:0.84,pw:0.811}),
+ mk('ワシ','きゅうこうか','相手より高い所から撃つほど強くなる',{pw:0.985,wt:0.979,hi:1,air:1.2,rg:.85}),
+ mk('ペリカン','まるのみ','うんちを当てられると、自分のゲージが増える',{pw:0.975,gulp:1.5,def:.92,wt:0.975}),
+ mk('カメレオン','すけすけうんち','うんちが透けていて見えにくい',{pw:0.985,wt:0.98,clear:1,sh:1.05}),
+ mk('ヘビ','にょろにょろ追尾','くねくね曲がりながら、相手を追いかける',{wt:1.024,wave:1,hom:.024,sh:.9,pw:0.833}),
+ mk('イカ','ジェット','空中での反動がとても強い。1発は弱め',{kick:1.24,air:1.4,rg:.8,pw:0.676,wt:0.858}),
+ mk('エビ','かまえうち','止まっているときに撃つと、威力が大きく上がる',{wt:0.994,still:1,pw:0.911}),
  mk('ヒトデ','スターリターン','5方向に飛ばし、全部もどってくる。％はたまるが、相手は飛ばない',{wt:0.921,nk:1,cnt:5,way:1.2566,boo:1,sh:1.15,pw:0.304,pr:18,rg:0.45,air:0.5}),
- mk('マンボウ','もろいけど一撃','威力はとても高いが、体が軽くて飛ばされやすい',{pw:1.481,wt:0.842,gr:.82,cd:20,sh:.9}),
- mk('クリオネ','ぱっくり','近くで当てるほど強い。遠くまで飛ぶと、とても弱くなる',{near:1,wt:0.913,pw:0.968,air:1.15}),
- mk('カタツムリ','ねばねば','当てると、相手のうんちを2個けす。動きはにぶい',{pw:1.01,lose:2,kick:.9,sh:.85,def:.92,wt:0.986}),
- mk('カブトムシ','つのなげ','体当たりした相手を、真上に投げ飛ばす',{rlift:1,ram:0.95,wt:0.991,pw:0.791}),
- mk('チョウ','うかぶうんち','うんちが上へうかんでいく。体は軽く空中が得意',{pw:1.123,pg:-.055,air:1.5,rg:.8,gr:.8,wt:0.938}),
+ mk('マンボウ','もろいけど一撃','威力はとても高いが、体が軽くて飛ばされやすい',{pw:1.444,wt:0.83,gr:.82,cd:20,sh:.9}),
+ mk('クリオネ','ぱっくり','近くで当てるほど強い。遠くまで飛ぶと、とても弱くなる',{near:1,wt:0.923,pw:0.984,air:1.15}),
+ mk('カタツムリ','ねばねば','当てると、相手のうんちを2個けす。動きはにぶい',{pw:1.019,lose:2,kick:.9,sh:.85,def:.92,wt:0.992}),
+ mk('カブトムシ','つのなげ','体当たりした相手を、真上に投げ飛ばす',{rlift:1,ram:0.95,wt:1.015,pw:0.818}),
+ mk('チョウ','うかぶうんち','うんちが上へうかんでいく。体は軽く空中が得意',{pw:1.095,pg:-.055,air:1.5,rg:.8,gr:.8,wt:0.923}),
  mk('ユニコーン','天からうんち','2回に1回、相手の頭の上からも1つ落ちてくる（当たっても少ししか飛ばない）',{wt:0.924,bolt:1,pw:0.745,rg:.8,air:.8,cd:18}),
- mk('ナマズ','じしん','勢いよく着地すると、近くの地面にいる相手が飛ぶ',{quake:1,wt:1.019,up:1.08,pw:0.849}),
- mk('ウーパー','ぷるぷる','板に当たると、ボールのように大きくはね返る',{bouncy:.82,wt:0.954,pw:0.988,air:1.2})];
+ mk('ナマズ','じしん','勢いよく着地すると、近くの地面にいる相手が飛ぶ',{quake:1,wt:1.023,up:1.08,pw:0.854}),
+ mk('ウーパー','ぷるぷる','板に当たると、ボールのように大きくはね返る',{bouncy:.82,wt:0.94,pw:0.967,air:1.2})];
 const COL=['#ff4fa3','#1cc4dc','#ff8a1f','#8a5cf0','#46c24e','#f2c500','#4a7dff','#ef4444'];
 // thin = すり抜け床(下から通れて、上に乗れる)。b = 場外の枠
 const thin=(x,y,w)=>({x,y,w,h:22,k:'wood',thin:true});
@@ -236,6 +236,24 @@ function ucanPlan(f,lv){if(f.uc>0||f.hs>0)return Z;const d=willBurst(f);
  // 当てたときの飛ぶ速さから、場外まで届くかを見積もる
  const dx=t.x-f.x,dy=t.y-f.y,k=BASE_KNOCK*(.35+.65*f.s.pw*t.s.def)*(G.rate?.52+t.rate*.0101:1)*G.kb/t.s.wt,room=dx>0?B.r-t.x:t.x-B.l,st=clamp(3+k*2.9,5,80)*t.s.stn;
  if(k*st<room*.95||t.rate<(G.rate?45:0))return Z;const back=f.x-sg(dx)*200;if(!floorAt(back,f.y)&&Math.abs(f.x)>W.sol[0].w)return Z;return{fire:true,ax:dx,ay:dy}}
+// ---------- CPU: キャラごとの得意な戦い方(特技の数字から決める) ----------
+// lo/hi:うんちを撃つ距離 ram:体当たりの好み wt:撃つ間隔 keep:残しておく数 brave:落ち着きにくさ(大きいほど強気)
+const TACS=new WeakMap();
+function tac(s){let q=TACS.get(s);if(q)return q;q={lo:0,hi:560,ram:s.ram**3,wt:clamp(s.cd/14,.45,1.15),keep:0,brave:1};
+ if(s.mine||s.orb)q.hi=230;if(s.cnt>4)q.hi=330;if(s.ray)q.hi=s.cnt>1?620:760;if(s.hom||s.turn)q.hi=700;if(s.wave)q.hi=500;if(s.boo)q.hi=400;if(s.bolt)q.hi=850;
+ if(s.pg>.05)q.hi=Math.min(620,(SHOT*s.sh)**2/s.pg*.92);
+ if(s.near)q.hi=190;if(s.cnt===5&&s.way<.2)q.hi=270;       // 近いほど強い → ふところに入る
+ if(s.grow){q.lo=190;q.hi=620}if(s.acc){q.lo=200;q.hi=760}if(s.split)q.lo=170;if(s.turn)q.lo=150; // 飛ぶほど強い・途中で変わる → 離れて撃つ
+ if(s.butt<1)q.ram*=1.2;if(s.rlift)q.ram*=1.8;if(s.thorn)q.ram*=1.3;if(s.rdef<1)q.ram*=1.5;if(s.fr>.975)q.ram*=1.3;if(s.kick>1.1)q.ram*=1.05;if(s.bouncy)q.ram*=1.4;if(s.orb)q.ram*=1.8;if(s.back)q.ram*=1.4; // 体当たりが得意
+ if(s.root<1||s.near||s.still)q.ram*=.7;if(s.chg||s.refl)q.keep=.75; // ためておくと強い
+ if(s.rage)q.brave=9;if(s.def<.9||s.stn<.8||s.rec<.985)q.brave=1.25;if(s.wt<.86)q.brave=.85;
+ TACS.set(s,q);return q}
+// うんち/体当たりを当てたら倒せそうか(場外まで届くか)
+function canKO(f,t,ram){if(!G.rate||t.inv)return false;const dx=t.x-f.x,mul=(.52+t.rate*.0101)*G.kb/t.s.wt;let k;
+ if(ram)k=9.5*f.s.ram*t.s.rdef*(f.s.thorn?1.2:1)*mul;else{if(f.s.nk)return false;k=BASE_KNOCK*(.35+.65*f.s.pw*t.s.def*(f.s.rage?.8+Math.min(.8,f.rate*.008):1))*mul}
+ const st=clamp(3+k*2.9,5,80)*t.s.stn,up=f.s.lift&&!ram||f.s.rlift&&ram,room=up?t.y-B.t:dx>0?B.r-t.x:t.x-B.l;return k*st*(up?.8:1)>room*.95}
+// 弾の道すじに板がないか
+function clearShot(f,t){for(const s of W.sol)for(let i=1;i<12;i++){const x=f.x+(t.x-f.x)*i/12,y=f.y+(t.y-f.y)*i/12;if(Math.abs(x-s.x)<s.w+6&&y>s.y-6&&y<s.y+s.h+6)return false}return true}
 // CPUの最終確認: 撃った反動で上の線を越えそうなら撃たない
 function think(f){if(f.br>0||f.frz>0)return Z;const c=plan(f);if(c.fire&&c.ay>0&&G.lv){const m=Math.hypot(c.ax,c.ay)||1,v=-c.ay/m*KICK*f.s.kick*f.s.up;if(v<0&&f.y-v*v/(2*G0*f.s.gr)<B.t+45)return Z}return c}
 function plan(f){const lv=W.demo?1:G.lv,a=f.ai;a.cool--;if(f.stun>0)return ucanPlan(f,lv);if(f.cool||a.cool>0||f.g<f.s.cost)return Z;
@@ -254,16 +272,49 @@ function plan(f){const lv=W.demo?1:G.lv,a=f.ai;a.cool--;if(f.stun>0)return ucanP
   if(f.y>s.y-20&&gap<36){tx=s.x+sd*(s.w+90);ty=s.y-90;tt=26}
   const vx=(tx-f.x)/tt,vy=(ty-f.y)/tt-.5*g*tt,ex=vx-f.vx,ey=vy-f.vy,m=Math.hypot(ex,ey);
   if(m>kick*(f.g>2?.62:.95))return go(...aim(tx-f.x,ty-f.y),[24,14,8][lv]);return Z}
- let t=null,bd=1e9;for(const o of W.fs)if(o!==f&&!o.dead&&!o.out){const d=Math.hypot(o.x-f.x,o.y-f.y);if(d<bd){bd=d;t=o}}
+ // 相手えらび: 近い相手。倒せそうな相手がいれば、そちらを優先
+ const s=f.s,q=tac(s),smart=Math.random()<[.45,.85,1][lv];
+ let t=null,bd=1e9;for(const o of W.fs)if(o!==f&&!o.dead&&!o.out){const d=Math.hypot(o.x-f.x,o.y-f.y)-(smart&&(canKO(f,o)||canKO(f,o,1))?260:0);if(d<bd){bd=d;t=o}}
  if(!t||t.inv>20)return Math.abs(f.x-safe.x)>safe.w*.6&&Math.random()<.05?go(-sg(f.x-safe.x)*5,-4):Z;
- const m0=W.sol[0],edge=m0.w-Math.abs(f.x-m0.x);if(f.g<(f.on?1:edge<260?[1,3,4][lv]:[1,2,3][lv]))return Z;
- for(const p of W.ps)if(p.o!==f.i&&Math.random()<[.02,.12,.4][lv]){const rx=f.x-p.x,ry=f.y-p.y,d=Math.hypot(rx,ry);if(d<190&&(rx*p.vx+ry*p.vy)>0&&Math.abs(ry)<60){return Math.random()<.5?go(0,-7):{...go(rx,ry),ax:-rx,ay:-ry}}}
- if(Math.random()>[.03,.075,.17][lv])return Z;
- const ld=f.s.ray?5:12,dx=t.x+t.vx*ld-f.x,dy=t.y+t.vy*ld*.8-f.y,d=Math.hypot(dx,dy)||1,dir=sg(dx)||1;
- const tf=t.on||floorAt(t.x,t.y);
- if(f.on&&tf&&tf!==f.on&&f.g>=3){if(f.on.thin&&tf.y>f.on.y+50)return go(sg(dx)*2,8);a.dest=tf;a.dt=W.t+130;const e=tf.x-f.x;return go(sg(e)*clamp(Math.abs(e)/45,2,8),tf.y<f.y-120?-8:-6.5,8)}
- const far=f.s.mine||f.s.orb?230:f.s.cnt>4?330:f.s.ray?760:560;const room=floorAt(f.x-dir*(f.on?200:240),f.y);
- const wantRam=Math.random()<.42*f.s.ram+(t.on?0:.1);
- if(wantRam&&d<460&&(tf&&m0.w-Math.abs(t.x+t.vx*20-m0.x)>30||d<110)&&f.g>=2){return go(...aim(dx,dy))}
- if(room&&d<far){const n=Math.atan2(dy-(f.s.pg>.05?d*d*f.s.pg/2/(SHOT*f.s.sh)**2:0),dx)+R(-err,err)*.6;a.cool=wait*R(1,1.6);return{fire:true,ax:Math.cos(n),ay:Math.sin(n)}}
+ const m0=W.sol[0],edge=m0.w-Math.abs(f.x-m0.x),koS=smart&&canKO(f,t),koR=smart&&canKO(f,t,1);
+ const ld=s.ray?5:12,dx=t.x+t.vx*ld-f.x,dy=t.y+t.vy*ld*.8-f.y,d=Math.hypot(dx,dy)||1,dir=sg(dx)||1;
+ // 攻めどき: 倒せそう / 相手がしびれている・弾切れ / 連続ヒット中 / 逆境
+ const hunt=koS||koR||smart&&(t.stun>14||t.g<1&&!t.on||s.combo&&f.cb>1||s.rage&&f.rate>70);
+ // 危ない: 次にもらうと倒されそう・弾切れ → 少しのあいだ落ち着く(ずっと逃げはしない)
+ if(smart&&!hunt&&W.t>(a.nx||0)&&(f.rate>75*q.brave&&(canKO(t,f)||canKO(t,f,1))||f.g<1.2&&d<260)){a.calm=W.t+R(50,110);a.nx=a.calm+R(260,460)}
+ if(hunt)a.calm=0;const calm=W.t<(a.calm||0);
+ if(f.g<(f.on?1:hunt||s.last?1:edge<260?[1,3,4][lv]:[1,2,3][lv]))return Z;
+ // 弾への対応: はじき返せる・吸えるなら受ける。弾を消せるなら撃ち返す。ほかは、よけるか撃ち落とす
+ const eat=s.refl&&f.g>=s.gm-.05||s.gulp&&f.rate<90;
+ if(!eat)for(const p of W.ps)if(p.o!==f.i&&Math.random()<[.02,.12,.4][lv]){const rx=f.x-p.x,ry=f.y-p.y,d=Math.hypot(rx,ry);if(d<190&&(rx*p.vx+ry*p.vy)>0&&Math.abs(ry)<60){return Math.random()<(s.prc||s.wall?.1:.5)?go(0,-7):{...go(rx,ry),ax:-rx,ay:-ry}}}
+ if(Math.random()>[.03,.075,.17][lv]*(hunt?1.7:1))return Z;
+ const w=wait*q.wt*(hunt?.6:1),tf=t.on||floorAt(t.x,t.y),los=s.ghost||clearShot(f,t),room=floorAt(f.x-dir*(f.on?200:240),f.y);
+ // うんちを当てる向き。山なり・うかぶ弾は、重力も計算に入れる
+ const shot=()=>{const v=SHOT*s.sh,g1=s.pg;let n=Math.atan2(dy,dx);if(!s.ray&&!s.acc&&!s.mine&&Math.abs(g1)>.02){let e0=1e9;for(let k=6;k<=110;k+=3){const vx=dx/k,vy=dy/k-.5*g1*k,e=Math.abs(Math.hypot(vx,vy)-v)+k*.006;if(e<e0){e0=e;n=Math.atan2(vy,vx)}}}
+  a.cool=w*R(1,1.6);n+=R(-err,err)*(s.hom||s.cnt>2?.8:.6);return{fire:true,ax:Math.cos(n),ay:Math.sin(n)}};
+ // 落ち着く: まん中へもどって、たまるのを待つ。近づかれたら撃って離れる
+ if(calm){if(f.on&&edge<m0.w*.45)return go(-sg(f.x-m0.x)*5,-5);if(d<240&&room&&los)return shot();if(f.g>=s.gm-.5&&room&&los&&d<q.hi)return shot();return Z}
+ if(f.on&&tf&&tf!==f.on&&f.g>=3&&!(s.ghost&&d<q.hi)&&!(s.bolt&&f.bt)){if(f.on.thin&&tf.y>f.on.y+50)return go(sg(dx)*2,8);a.dest=tf;a.dt=W.t+130;const e=tf.x-f.x;return go(sg(e)*clamp(Math.abs(e)/45,2,8),tf.y<f.y-120?-8:-6.5,8)}
+ const ramOK=d<460&&(tf&&m0.w-Math.abs(t.x+t.vx*20-m0.x)>30||d<110)&&f.g>=(hunt?1:2),charge=()=>go(...aim(dx,dy),w);
+ // --- 特技 ---
+ if(smart){
+  if(koR&&!koS&&ramOK)return charge();                                                  // 体当たりなら倒せる
+  if(koS&&los&&(d>=q.lo||d<130)&&d<q.hi&&(room||edge>0&&f.g>=2))return shot();                    // うんちで倒せる
+  if(s.quake&&f.on&&t.on===f.on&&d<420&&Math.random()<.45)return go(dir*clamp((Math.abs(dx)-90)/40,1,6),-6);           // 近くに飛びおりて地震
+  if(s.orb){const n=W.ps.filter(p=>p.o===f.i&&p.l>0).length;if(n<2&&f.g>=2)return d<460&&ramOK?charge():shot();if(ramOK)return charge()} // 護衛をつけて突っこむ
+  if((s.hi||s.drop2)&&f.on&&f.g>=2&&f.y-t.y>-60&&f.y>B.t+330&&Math.random()<(s.hi?.4:.2))return go(dir*(s.drop2?clamp(Math.abs(dx)/40,1,6):1.5),-8); // 上をとる
+  if(s.drop2&&!f.on&&dy>70&&Math.abs(dx)<60&&room)return{...shot(),ax:dir,ay:.15};          // 真上から落とす
+  if(s.spout&&Math.random()<.5&&dy<-70&&Math.abs(dx)<60&&edge>120)return{...shot(),ax:sg(f.x-m0.x)||1,ay:0};  // 頭の上の相手に、しおふき
+  if(s.near&&d>q.hi*.9&&ramOK)return go(...aim(dx-dir*70,dy-20),w);                        // ふところへ
+  if((s.zap>1.5||s.pull)&&t.stun>10&&ramOK)return charge();                                // しびれ・ひきよせから体当たり
+  if(s.back&&d<300&&ramOK&&los&&Math.random()<.5)return charge();                          // 後ろの弾を当てながら突っこむ
+  if(s.alt&&f.al&&f.g>=2&&ramOK&&Math.random()<.6)return charge();                         // 弱い番は移動に使う
+  if(s.last&&!f.on&&f.g<2&&edge>100&&los&&d<q.hi&&room)return shot();                                // 最後の1発はねらって撃つ
+  if(s.nk&&t.rate>70&&ramOK&&Math.random()<.7)return charge();                             // ％をためたら体当たり
+  if(q.keep&&!hunt&&f.on&&f.g<s.gm*q.keep)return Z;                                       // ためてから
+  if(s.still&&f.on&&!hunt&&Math.hypot(f.vx,f.vy)>=1.6&&Math.hypot(f.vx,f.vy)<3.2)return Z;                             // 止まってから
+ }
+ if(Math.random()<(.42*q.ram+(t.on?0:.1)+(smart&&d<q.lo?.12:0))*(smart&&s.nk&&t.rate<50?.8:1)&&ramOK)return charge();
+ if(room&&d<q.hi&&(!smart||los||s.bolt&&f.bt))return shot();
+ if(smart&&f.on&&d>=q.hi&&f.g>=2)return go(...aim(clamp(dx-dir*q.hi*.6,-420,420),0),w);    // 得意な距離まで近づく
  if(f.on)return go(-sg(f.x-safe.x)*3,-7);return Z}
