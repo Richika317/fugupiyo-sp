@@ -38,31 +38,36 @@ function hostSays(h,s){const was=NET.h;NET.h=h;if(h.ph==='play'){if(h.m!==NET.m)
  if(h.ph==='res'&&mode==='play'&&$('resD').hidden){W.order=h.res.map(i=>W.fs[i]).filter(Boolean);if(W.order.length)result()}}
 // ---------- 部屋主 ----------
 function hostStart(){NET.h.sl=slotsNow().map(s=>({...s,c:rnd(s.c)}));NET.h.ph='play';NET.h.m++;NET.h.res=[];G={...cfg};beginMatch(world(NET.h.sl.map(s=>({c:s.c,r:s.p===NET.me?'you':'cpu',p:s.p===NET.me?null:s.p,n:s.n}))));for(const f of W.fs)if(f.peer){const i=NET.inp[f.peer];f.ln=i?i.n:0}pubH();NET.q=0;sendSnap()}
-function remote(f){const i=NET.inp[f.peer];if(!i)return Z;const n=int(i.n,0,1e9);f.k=int(i.k,0,1e9);if(n!==f.ln){f.ln=n;f.nf={ax:num(i.ax,-1,1),ay:num(i.ay,-1,1),t:16}}
- const q=f.nf;if(!q)return Z;if(--q.t<0){f.nf=null;return Z}if(f.br>0||f.frz>0||f.stun>0?f.uc>0||!(f.stun>0):f.cool||f.g<f.s.cost-.12)return Z;f.nf=null;return{fire:true,ax:q.ax,ay:q.ay}}
+function remote(f){const i=NET.inp[f.peer];if(!i)return Z;const n=int(i.n,0,1e9);f.k=int(i.k,0,1e9);if(n!==f.ln){f.ln=n;f.nf={ax:num(i.ax,-1,1),ay:num(i.ay,-1,1),ch:num(i.c,0,1),t:16}}
+ const q=f.nf;if(!q)return Z;if(--q.t<0){f.nf=null;return Z}if(f.br>0||f.frz>0||f.stun>0?f.uc>0||!(f.stun>0):f.cool||f.g<f.s.cost-.12)return Z;f.nf=null;return{fire:true,ax:q.ax,ay:q.ay,ch:q.ch}}
 const bytes=o=>new TextEncoder().encode(JSON.stringify(o)).length;
+// 特技の状態(スミ・羽・はずみ・逆向き・チーズなど)。何もないときは送らない
+const EX=['ink','fl','bb','rv','ch','co','n','sh','hold'],exOut=f=>{const a=EX.map(k=>f[k]);return a.some((v,i)=>i===5?0:v)?[a]:[]};
+const exIn=(f,a)=>EX.forEach((k,i)=>{if(k==='hold'&&f.hu>=0)return;f[k]=Array.isArray(a)?int(a[i],k==='co'?-1:0,400):k==='co'?-1:0});
 function sendSnap(){if(!NET.room)return;const s={m:NET.h.m,q:++NET.q,t:W.t,cd:W.cd,ov:W.over,tl:W.tl,
- f:W.fs.map(f=>[r1(f.x),r1(f.y),r2(f.vx),r2(f.vy),f.on?1:0,r2(f.g),r1(f.rate),f.stock,f.ko,f.out,f.dead?1:0,f.fall,f.hc,f.k,f.hitT,f.stun,Math.min(f.uc,UC),f.inv,f.hs]),
- p:W.ps.slice(-60).map(p=>[p.id,p.o,Math.round(p.x),Math.round(p.y),r1(p.vx),r1(p.vy),p.age,...(W.fs.find(f=>f.i===p.o)?.s.rnd||p.sp?[Math.round(p.r)]:[])]),e:W.ev};
+ f:W.fs.map(f=>[r1(f.x),r1(f.y),r2(f.vx),r2(f.vy),f.on?1:0,r2(f.g),r1(f.rate),f.stock,f.ko,f.out,f.dead?1:0,f.fall,f.hc,f.k,f.hitT,f.stun,Math.min(f.uc,UC),f.inv,f.hs,...exOut(f)]),
+ p:W.ps.slice(-60).map(p=>[p.id,p.o,Math.round(p.x),Math.round(p.y),r1(p.vx),r1(p.vy),p.age,...(p.st||p.sp||W.fs.find(f=>f.i===p.o)?.s.rnd||p.r!==W.fs.find(f=>f.i===p.o)?.s.pr?[Math.round(p.r),...(p.st||p.sp?[p.st||0,p.sp?1:0]:[])]:[])]),e:W.ev};
+ if(W.zn.length)s.z=W.zn.slice(-32).map(z=>[z.id,z.k,z.o,Math.round(z.x),Math.round(z.y),z.l]);
  // 1回に送れるのは4KBまで。はみ出すときは古いうんちから省く
- const room=3700-bytes(NET.h)-bytes({n:cfg.name});for(let n=bytes(s);n>room&&s.p.length;n=bytes(s))s.p.splice(0,Math.ceil((n-room)/34));
+ const room=3700-bytes(NET.h)-bytes({n:cfg.name});for(let n=bytes(s);n>room&&s.p.length;n=bytes(s))s.p.splice(0,Math.ceil((n-room)/34));if(s.z&&bytes(s)>room)delete s.z;
  swallow(NET.room.presence({s}))}
 // ---------- 参加者 ----------
 function guestStart(h){G={...h.g};beginMatch(world(h.sl.map(s=>({c:s.c,r:s.p===NET.me?'you':'cpu',n:s.n}))));W.guest=true;NET.le=-1;NET.hist={};NET.k=0;NET.q=0;NET.seen=performance.now()}
 function applySnap(s){if(!Array.isArray(s.f)||!Array.isArray(s.p)||!Array.isArray(s.e))return;const t=int(s.t,0,1e9);if(Math.abs(t-W.t)>4)W.t=t;W.cd=int(s.cd,0,400);W.tl=int(s.tl,0,18000);const ov=int(s.ov,0,1e6);if(ov&&!W.over){W.over=1;SND.win()}
- s.f.slice(0,8).forEach((a,i)=>{const f=W.fs[i];if(!f||!Array.isArray(a))return;const x=num(a[0],-2e3,2e3),y=num(a[1],-2e3,2e3),vx=num(a[2],-40,40),vy=num(a[3],-40,40),g=num(a[5],0,9);
-  f.rate=num(a[6],0,150);f.stock=int(a[7],0,99);f.ko=int(a[8],0,99);const out=int(a[9],0,200),dead=!!a[10],back=f.out&&!out;f.out=out;f.dead=dead;f.fall=int(a[11],0,99);f.inv=int(a[17],0,300);const hc=int(a[12],0,1e9),hit=hc!==f.hc;f.hc=hc;
+ s.f.slice(0,8).forEach((a,i)=>{const f=W.fs[i];if(!f||!Array.isArray(a))return;const x=num(a[0],-2e3,2e3),y=num(a[1],-2e3,2e3),vx=num(a[2],-40,40),vy=num(a[3],-40,40),g=num(a[5],0,10);
+  f.rate=num(a[6],0,150);f.stock=int(a[7],0,99);f.ko=int(a[8],0,99);const out=int(a[9],0,200),dead=!!a[10],back=f.out&&!out;f.out=out;f.dead=dead;f.fall=int(a[11],0,99);f.inv=int(a[17],0,300);exIn(f,a[19]);const hc=int(a[12],0,1e9),hit=hc!==f.hc;f.hc=hc;
   if(f.hu>=0){const h=NET.hist[int(a[13],0,1e9)];
    if(hit||back||out||dead){Object.assign(f,{x,y,vx,vy,g,on:null,stun:int(a[15],0,99),hs:int(a[18],0,12)});if(G.uc)f.uc=int(a[16],0,UC);f.hitT=int(a[14],0,60);NET.hist={};if(back){f.frz=30;f.vx=f.vy=0;clearInput(f.hu,true)}}
    else if(h){const ex=x-h.x,ey=y-h.y,eu=vx-h.vx,ew=vy-h.vy,eg=g-h.g,q=Math.hypot(ex,ey)>90?1:.22;f.x+=ex*q;f.y+=ey*q;f.vx+=eu*q;f.vy+=ew*q;f.g=clamp(f.g+eg*q,0,f.s.gm);for(const k in NET.hist){const z=NET.hist[k];z.x+=ex*q;z.y+=ey*q;z.vx+=eu*q;z.vy+=ew*q;z.g+=eg*q}}}
   else{f.vx=vx;f.vy=vy;f.g=g;f.stun=int(a[15],0,99);f.hs=int(a[18],0,12);f.uc=G.uc?int(a[16],0,UC):1e9;f.gon=!!a[4];if(Math.abs(vx)>1)f.face=sg(vx);if(hit)f.hitT=int(a[14],0,60);if(back||Math.hypot(x-f.x,y-f.y)>160){f.x=x;f.y=y;f.ex=f.ey=0}else{f.ex=x-f.x;f.ey=y-f.y}}});
  const have=new Map(W.ps.map(p=>[p.id,p])),L=[];for(const a of s.p.slice(0,60)){if(!Array.isArray(a))continue;const id=int(a[0],0,1e9),o=int(a[1],0,7),x=num(a[2],-2e3,2e3),y=num(a[3],-2e3,2e3);let p=have.get(id);const mine=W.fs[o]&&W.fs[o].hu>=0;
   if(!p){const g=mine&&W.ps.find(q=>q.id<0&&!q.used);if(g){g.used=true;p={...g,id}}else{p={id,x,y,a:R(0,6),age:0};if(!mine)SND.fire()}}
-  if(mine){p.x+=(x-p.x)*.15;p.y+=(y-p.y)*.15}else{p.x+=(x-p.x)*.5;p.y+=(y-p.y)*.5}p.o=o;p.vx=num(a[4],-40,40);p.vy=num(a[5],-40,40);p.l=1;p.age=int(a[6],0,1e5);const cs=W.fs[o]?W.fs[o].s:CH[0];p.r=a.length>7?num(a[7],8,60,30):cs.grow?Math.min(50,17+p.age*.5):cs.pr;p.b=cs.bnc;if(a.length>7&&cs.split)p.sp=1;L.push(p)}
+  if(mine){p.x+=(x-p.x)*.15;p.y+=(y-p.y)*.15}else{p.x+=(x-p.x)*.5;p.y+=(y-p.y)*.5}p.o=o;p.vx=num(a[4],-40,40);p.vy=num(a[5],-40,40);p.l=1;p.age=int(a[6],0,1e5);const cs=W.fs[o]?W.fs[o].s:CH[0];p.r=cs.grow?Math.min(50,17+p.age*.5):a.length>7?num(a[7],8,60,30):cs.pr;p.b=cs.bnc;p.st=int(a[8],0,3);p.sp=int(a[9],0,1);L.push(p)}
+ W.zn=(Array.isArray(s.z)?s.z:[]).slice(0,32).filter(Array.isArray).map(z=>({id:int(z[0],0,1e9),k:int(z[1],0,3),o:int(z[2],0,7),x:num(z[3],-2e3,2e3),y:num(z[4],-2e3,2e3),l:int(z[5],0,400)}));
  W.ps=L.concat(W.ps.filter(p=>p.id<0&&!p.used&&p.age<30));
- const first=NET.le<0;for(const e of s.e.slice(0,8)){if(!Array.isArray(e))continue;const id=int(e[0],0,1e9);if(id>NET.le){NET.le=id;if(!first||t<240)EV[int(e[1],0,4)](num(e[2],-2e3,2e3),num(e[3],-2e3,2e3),int(e[4],0,7))}}if(NET.le<0)NET.le=0}
+ const first=NET.le<0;for(const e of s.e.slice(0,8)){if(!Array.isArray(e))continue;const id=int(e[0],0,1e9);if(id>NET.le){NET.le=id;if(!first||t<240)EV[int(e[1],0,EV.length-1)](num(e[2],-2e3,2e3),num(e[3],-2e3,2e3),int(e[4],0,7))}}if(NET.le<0)NET.le=0}
 function guestStep(){W.t++;if(W.cd>0){W.cd--;if(W.cd%26===23&&W.cd>50)SND.cnt();if(W.cd===49)SND.go()}moveSol();
- for(const f of W.fs){if(f.dead||f.out)continue;const hs=f.hs>0;if(hs)f.hs--;if(f.hu>=0){const shot=hs?false:body(f,W.cd>49||W.over?Z:human(f.hu,f));if(f.x<B.l||f.x>B.r||f.y<B.t||f.y>B.b){f.x=clamp(f.x,B.l,B.r);f.y=clamp(f.y,B.t,B.b)}if(shot){NET.n++;NET.ax=r2(f.sx);NET.ay=r2(f.sy)}NET.k++;NET.hist[NET.k]={x:f.x,y:f.y,vx:f.vx,vy:f.vy,g:f.g};delete NET.hist[NET.k-150]}
-  else if(!hs){if(!f.gon)f.vy+=G0*f.s.gr;const ex=(f.ex||0)*.2,ey=(f.ey||0)*.2;f.ex=(f.ex||0)-ex;f.ey=(f.ey||0)-ey;f.x+=f.vx+ex;f.y+=f.vy+ey;f.on=f.gon?1:null;f.sq*=.9;if(f.hitT)f.hitT--;if(f.stun)f.stun--;if(f.uc)f.uc--;f.rot+=f.gon?f.vx/RAD:f.vx*(f.hitT?.05:.012);if(!f.hitT&&(!f.gon||Math.abs(f.vx)<.35)){const w=Math.round(f.rot/6.283)*6.283;f.rot+=(w-f.rot)*.09}}}
- for(const p of W.ps)movePoo(p);W.ps=W.ps.filter(p=>p.l>0);moveFx();if(W.over)W.over++;if(W.tl>0&&W.cd<50&&!W.over)W.tl--;
- if(W.t%3===0&&NET.room&&W.humans)swallow(NET.room.presence({i:{n:NET.n,ax:NET.ax,ay:NET.ay,k:NET.k}}))}
+ for(const f of W.fs){if(f.dead||f.out)continue;const hs=f.hs>0;if(hs)f.hs--;else tick(f);if(f.hu>=0){const shot=hs?false:body(f,W.cd>49||W.over?Z:human(f.hu,f));if(f.x<B.l||f.x>B.r||f.y<B.t||f.y>B.b){f.x=clamp(f.x,B.l,B.r);f.y=clamp(f.y,B.t,B.b)}if(shot){NET.n++;NET.ax=r2(f.sx);NET.ay=r2(f.sy);NET.c=r2(f.bc||0)}NET.k++;NET.hist[NET.k]={x:f.x,y:f.y,vx:f.vx,vy:f.vy,g:f.g};delete NET.hist[NET.k-150]}
+  else if(!hs){if(!f.gon)f.vy+=G0*f.s.gr*(f.fl>0?.45:1);const ex=(f.ex||0)*.2,ey=(f.ey||0)*.2;f.ex=(f.ex||0)-ex;f.ey=(f.ey||0)-ey;f.x+=f.vx+ex;f.y+=f.vy+ey;f.on=f.gon?1:null;f.sq*=.9;if(f.hitT)f.hitT--;if(f.stun)f.stun--;if(f.uc)f.uc--;f.rot+=f.gon?f.vx/RAD:f.vx*(f.hitT?.05:.012);if(!f.hitT&&(!f.gon||Math.abs(f.vx)<.35)){const w=Math.round(f.rot/6.283)*6.283;f.rot+=(w-f.rot)*.09}}}
+ stepZones();for(const p of W.ps)movePoo(p);W.ps=W.ps.filter(p=>p.l>0);moveFx();if(W.over)W.over++;if(W.tl>0&&W.cd<50&&!W.over)W.tl--;
+ if(W.t%3===0&&NET.room&&W.humans)swallow(NET.room.presence({i:{n:NET.n,ax:NET.ax,ay:NET.ay,c:NET.c||0,k:NET.k}}))}
