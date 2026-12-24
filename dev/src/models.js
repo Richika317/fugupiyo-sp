@@ -57,7 +57,7 @@ const MODEL=[
  g=>{ // うさぎ
   ball(g,'#ffffff',0,0,0,27);both(k=>{ball(g,'#ffffff',k*9,38,-1,5.6,17,3.8,-.1,0,-k*.14);ball(g,'#ffb3c4',k*9.2,38,1.8,3.2,13,2.2,-.1,0,-k*.14);ball(g,'#ffffff',k*3.6,-4,25,4.8,4,4)});face(g,{e:.42,h:.14,c:'#7a1f34'});nose(g,'#ff7f96',0,2);limbs(g,'#ffffff',{r:4});feet(g,'#ffffff',6.4);ball(g,'#ffffff',0,-8,-27,6.5)}];
 // ---------- 追加の32匹 ----------  zoo: 体・おなか・耳・口もと・鼻・手足をまとめて作る
-const TALL={15:26,19:20,20:18,34:18,35:24,42:18,44:30,45:26,47:22};
+const TALL={15:26,28:18,19:20,20:18,34:18,35:24,42:18,44:30,45:26,47:22};
 const spike=(g,c,a,b,r,len,R0=28)=>{const[x,y,z]=at(a,b,R0),m=cone(g,c,x,y,z,r,len);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(x,y,z).normalize());return m};
 const spot=(g,c,a,b,s=4,r=26.6)=>{const m=ball(g,c,...at(a,b,r),s,s*.92,1.7);m.lookAt(...at(a,b,90));return m};
 const ring=(g,c,y,w=1.7)=>{const q=Math.sqrt(27*27-y*y),m=new THREE.Mesh(new THREE.TorusGeometry(q-.5,w,8,36),mat(c));m.rotation.x=Math.PI/2;m.position.y=y;g.add(m)};

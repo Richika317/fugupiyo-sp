@@ -42,8 +42,8 @@ function remote(f){const i=NET.inp[f.peer];if(!i)return Z;const n=int(i.n,0,1e9)
  const q=f.nf;if(!q)return Z;if(--q.t<0){f.nf=null;return Z}if(f.br>0||f.frz>0||f.stun>0?f.uc>0||!(f.stun>0):f.cool||f.g<f.s.cost-.12)return Z;f.nf=null;return{fire:true,ax:q.ax,ay:q.ay,ch:q.ch}}
 const bytes=o=>new TextEncoder().encode(JSON.stringify(o)).length;
 // 特技の状態(スミ・羽・はずみ・逆向き・チーズなど)。何もないときは送らない
-const EX=['ink','fl','bb','rv','ch','co','n','sh','hold'],exOut=f=>{const a=EX.map(k=>f[k]);return a.some((v,i)=>i===5?0:v)?[a]:[]};
-const exIn=(f,a)=>EX.forEach((k,i)=>{if(k==='hold'&&f.hu>=0)return;f[k]=Array.isArray(a)?int(a[i],k==='co'?-1:0,400):k==='co'?-1:0});
+const EX=['ink','fl','bb','rv','ch','co','n','sh','hold','stk','so','slp'],exOut=f=>{const a=EX.map(k=>f[k]);return a.some((v,i)=>i===5||i===10?0:v)?[a]:[]};
+const exIn=(f,a)=>EX.forEach((k,i)=>{if(k==='hold'&&f.hu>=0)return;f[k]=Array.isArray(a)?int(a[i],k==='co'?-1:0,600):k==='co'?-1:0});
 function sendSnap(){if(!NET.room)return;const s={m:NET.h.m,q:++NET.q,t:W.t,cd:W.cd,ov:W.over,tl:W.tl,
  f:W.fs.map(f=>[r1(f.x),r1(f.y),r2(f.vx),r2(f.vy),f.on?1:0,r2(f.g),r1(f.rate),f.stock,f.ko,f.out,f.dead?1:0,f.fall,f.hc,f.k,f.hitT,f.stun,Math.min(f.uc,UC),f.inv,f.hs,...exOut(f)]),
  p:W.ps.slice(-60).map(p=>[p.id,p.o,Math.round(p.x),Math.round(p.y),r1(p.vx),r1(p.vy),p.age,...(p.st||p.sp||W.fs.find(f=>f.i===p.o)?.s.rnd||p.r!==W.fs.find(f=>f.i===p.o)?.s.pr?[Math.round(p.r),...(p.st||p.sp?[p.st||0,p.sp?1:0]:[])]:[])]),e:W.ev};
@@ -62,7 +62,7 @@ function applySnap(s){if(!Array.isArray(s.f)||!Array.isArray(s.p)||!Array.isArra
   else{f.vx=vx;f.vy=vy;f.g=g;f.stun=int(a[15],0,99);f.hs=int(a[18],0,12);f.uc=G.uc?int(a[16],0,UC):1e9;f.gon=!!a[4];if(Math.abs(vx)>1)f.face=sg(vx);if(hit)f.hitT=int(a[14],0,60);if(back||Math.hypot(x-f.x,y-f.y)>160){f.x=x;f.y=y;f.ex=f.ey=0}else{f.ex=x-f.x;f.ey=y-f.y}}});
  const have=new Map(W.ps.map(p=>[p.id,p])),L=[];for(const a of s.p.slice(0,60)){if(!Array.isArray(a))continue;const id=int(a[0],0,1e9),o=int(a[1],0,7),x=num(a[2],-2e3,2e3),y=num(a[3],-2e3,2e3);let p=have.get(id);const mine=W.fs[o]&&W.fs[o].hu>=0;
   if(!p){const g=mine&&W.ps.find(q=>q.id<0&&!q.used);if(g){g.used=true;p={...g,id}}else{p={id,x,y,a:R(0,6),age:0};if(!mine)SND.fire()}}
-  if(mine){p.x+=(x-p.x)*.15;p.y+=(y-p.y)*.15}else{p.x+=(x-p.x)*.5;p.y+=(y-p.y)*.5}p.o=o;p.vx=num(a[4],-40,40);p.vy=num(a[5],-40,40);p.l=1;p.age=int(a[6],0,1e5);const cs=W.fs[o]?W.fs[o].s:CH[0];p.r=cs.grow?Math.min(50,17+p.age*.5):a.length>7?num(a[7],8,60,30):cs.pr;p.b=cs.bnc;p.st=int(a[8],0,3);p.sp=int(a[9],0,1);L.push(p)}
+  if(mine){p.x+=(x-p.x)*.15;p.y+=(y-p.y)*.15}else{p.x+=(x-p.x)*.5;p.y+=(y-p.y)*.5}p.o=o;p.vx=num(a[4],-40,40);p.vy=num(a[5],-40,40);p.l=1;p.age=int(a[6],0,1e5);const cs=W.fs[o]?W.fs[o].s:CH[0];p.r=cs.grow?Math.min(50,17+p.age*.5):a.length>7?num(a[7],8,60,30):cs.pr;p.b=cs.bnc;p.st=int(a[8],0,4);p.sp=int(a[9],0,1);L.push(p)}
  W.zn=(Array.isArray(s.z)?s.z:[]).slice(0,32).filter(Array.isArray).map(z=>({id:int(z[0],0,1e9),k:int(z[1],0,3),o:int(z[2],0,7),x:num(z[3],-2e3,2e3),y:num(z[4],-2e3,2e3),l:int(z[5],0,400)}));
  W.ps=L.concat(W.ps.filter(p=>p.id<0&&!p.used&&p.age<30));
  const first=NET.le<0;for(const e of s.e.slice(0,8)){if(!Array.isArray(e))continue;const id=int(e[0],0,1e9);if(id>NET.le){NET.le=id;if(!first||t<240)EV[int(e[1],0,EV.length-1)](num(e[2],-2e3,2e3),num(e[3],-2e3,2e3),int(e[4],0,7))}}if(NET.le<0)NET.le=0}
