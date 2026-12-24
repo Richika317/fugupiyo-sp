@@ -8,7 +8,7 @@ const R=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),sg
 // うんち sh:速さ pw:威力 pr:大きさ cnt:同時に出る数 way:広がり bnc:はねる回数
 //       cost:使う数 back:前後 split:分裂 wave:波 acc:加速 zap:しびれ drain:奪う pull:引き寄せ lift:打ち上げ prc:弾を消して進む boom:爆発 orb:護衛 ghost:板を通る
 //       rnd:気まぐれ last:最後の1発 chg:満タンほど強い rage:％が高いほど強い spout:上にも1発 twin:2列 echo:もう1発 ucd:ウンキャン短縮 stn:動けない時間
-//       bolt:2回に1回、頭上から落とす(ふっとびは2割) quake:着地で地震 bouncy:はねる butt:ずつき root:地面で飛びにくい
+//       bolt:70%の確率で、頭上から落とす(ふっとびは2割) quake:着地で地震 bouncy:はねる butt:ずつき root:地面で飛びにくい
 //       nk:うんちは％だけ(ふっとばさない)
 //       combo:連続で強化 refl:はじき返し rdef:体当たり耐性 alt:交互 dna:交差 wall:壁 drop2:真下にも burst:連射 turn:急カーブ
 //       hi:高所で強い gulp:当てられると回復 clear:透明 still:静止で強い near:近いほど強い lose:相手の弾を消す rlift:体当たりで打ち上げ
@@ -95,7 +95,7 @@ const CH=[
  mk('カタツムリ','ねばねば','当てると、相手のうんちを2個けす。動きはにぶい',{pw:0.969,lose:2,kick:.9,sh:.85,def:.92,wt:0.962}),
  mk('カブトムシ','つのなげ','体当たりした相手を、真上に投げ飛ばす',{rlift:1,ram:0.95,wt:1.015,pw:0.815}),
  mk('チョウ','うかぶうんち','うんちが上へうかんでいく。体は軽く空中が得意',{pw:1.071,pg:-.055,air:1.5,rg:.8,gr:.8,wt:0.910}),
- mk('ユニコーン','天からうんち','2回に1回、相手の頭の上からも1つ落ちてくる（当たっても少ししか飛ばない）',{wt:0.924,bolt:1,pw:0.745,rg:.8,air:.8,cd:18}),
+ mk('ユニコーン','天からうんち','70%の確率で、相手の頭の上からも1つ落ちてくる（当たっても少ししか飛ばない）',{wt:0.924,bolt:1,pw:0.745,rg:.8,air:.8,cd:18}),
  mk('ナマズ','じしん','勢いよく着地すると、近くの地面にいる相手が飛ぶ',{quake:1,wt:1.028,up:1.08,pw:0.861}),
  mk('ウーパー','ぷるぷる','板に当たると、ボールのように大きくはね返る',{bouncy:.82,wt:0.941,pw:0.969,air:1.2})];
 const COL=['#ff4fa3','#1cc4dc','#ff8a1f','#8a5cf0','#46c24e','#f2c500','#4a7dff','#ef4444'];
@@ -139,7 +139,7 @@ function shoot(f,c){const s=f.s;if(f.g<s.cost-(f.peer?.12:0)){if(!quiet()&&f.hu>
  for(let q=0;q<s.cnt;q++)spawnPoo(f,a+(q-(s.cnt-1)/2)*s.way,m,0,0,rr);
  if(s.back)spawnPoo(f,a+Math.PI,m);if(s.spout)spawnPoo(f,-Math.PI/2,m*.8);if(s.twin){const p=W.ps[W.ps.length-1];p.x-=dy*24;p.y+=dx*24;spawnPoo(f,a,m,dy*24,-dx*24)}
  if(s.wall)for(const k of[-1,1])spawnPoo(f,a,m,-dy*46*k,dx*46*k);if(s.drop2)spawnPoo(f,Math.PI/2,m*.75);if(s.echo&&!W.guest)f.ec={t:13,a,n:1};if(s.burst&&!W.guest)f.ec={t:6,a,n:s.burst,m};
- if(s.bolt&&!W.guest&&(f.bt=!f.bt)===false){let t=null,bd=900;for(const o of W.fs)if(o!==f&&!o.dead&&!o.out){const d=Math.hypot(o.x-f.x,o.y-f.y);if(d<bd){bd=d;t=o}}if(t){const p=spawnPoo(f,Math.PI/2,.75);p.x=t.x+t.vx*14;p.y=Math.max(B.t+30,t.y-300);p.vx=0;p.vy=7;p.wk=.2}}
+ if(s.bolt&&!W.guest&&Math.random()<.7){let t=null,bd=900;for(const o of W.fs)if(o!==f&&!o.dead&&!o.out){const d=Math.hypot(o.x-f.x,o.y-f.y);if(d<bd){bd=d;t=o}}if(t){const p=spawnPoo(f,Math.PI/2,.75);p.x=t.x+t.vx*14;p.y=Math.max(B.t+30,t.y-300);p.vx=0;p.vy=7;p.wk=.2}}
  const lim=s.mine?4:s.orb?2:0;if(lim){const L=W.ps.filter(p=>p.o===f.i&&p.l>0);if(L.length>lim)L[0].l=0} // 機雷と護衛は数に上限があり、古いものから消える
  const k=KICK*s.kick;f.vx=-dx*k;f.vy=-dy*k*(dy>0?s.up:1);if(Math.abs(dx)>.2)f.face=-sg(dx);if(f.vy<-.5)f.on=null;if(dy<-.5)f.drop=16;
  for(let i=0;i<7;i++)W.fx.push({k:'dot',x:f.x+dx*30,y:f.y+dy*30,z:R(-12,12),vx:dx*R(0,4)+R(-1.4,1.4),vy:dy*R(0,4)+R(-1.4,1.4),vz:R(-1,1),r:R(8,17),col:'#ffffff',l:1,d:.028,g:0});
@@ -294,7 +294,7 @@ function plan(f){const lv=W.demo?1:G.lv,a=f.ai;a.cool--;if(f.stun>0)return ucanP
   a.cool=w*R(1,1.6);n+=R(-err,err)*(s.hom||s.cnt>2?.8:.6);return{fire:true,ax:Math.cos(n),ay:Math.sin(n)}};
  // 落ち着く: まん中へもどって、たまるのを待つ。近づかれたら撃って離れる
  if(calm){if(f.on&&edge<m0.w*.45)return go(-sg(f.x-m0.x)*5,-5);if(d<240&&room&&los)return shot();if(f.g>=s.gm-.5&&room&&los&&d<q.hi)return shot();return Z}
- if(f.on&&tf&&tf!==f.on&&f.g>=3&&!(s.ghost&&d<q.hi)&&!(s.bolt&&f.bt)){if(f.on.thin&&tf.y>f.on.y+50)return go(sg(dx)*2,8);a.dest=tf;a.dt=W.t+130;const e=tf.x-f.x;return go(sg(e)*clamp(Math.abs(e)/45,2,8),tf.y<f.y-120?-8:-6.5,8)}
+ if(f.on&&tf&&tf!==f.on&&f.g>=3&&!(s.ghost&&d<q.hi)&&!(s.bolt)){if(f.on.thin&&tf.y>f.on.y+50)return go(sg(dx)*2,8);a.dest=tf;a.dt=W.t+130;const e=tf.x-f.x;return go(sg(e)*clamp(Math.abs(e)/45,2,8),tf.y<f.y-120?-8:-6.5,8)}
  // 相性: トゲ・よろい・急ブレーキの相手には体当たりをひかえる。護衛には突っこむ。はじき返しが満タンなら撃たない
  const o=t.s,noShot=smart&&o.refl&&t.g>=o.gm-.05&&!t.stun,foe=!smart?1:(o.orb?3:1)*(o.rec<.985?.6:1)*(o.thorn?.5:1)*(o.rdef<1?.5:1);
  const ramOK=d<460&&(tf&&m0.w-Math.abs(t.x+t.vx*20-m0.x)>30||d<110)&&f.g>=(hunt?1:2),charge=()=>go(...aim(dx,dy),w);
@@ -317,6 +317,6 @@ function plan(f){const lv=W.demo?1:G.lv,a=f.ai;a.cool--;if(f.stun>0)return ucanP
   if(s.still&&f.on&&!hunt&&Math.hypot(f.vx,f.vy)>=1.6&&Math.hypot(f.vx,f.vy)<3.2)return Z;                             // 止まってから
  }
  if(Math.random()<(.24*q.ram*foe+(t.on?0:.1)+(smart&&d<q.lo?.12:0))*(s.nk?2:1)&&ramOK)return charge();
- if(room&&d<q.hi&&!noShot&&(!smart||los||s.bolt&&f.bt))return shot();
+ if(room&&d<q.hi&&!noShot&&(!smart||los||s.bolt))return shot();
  if(smart&&f.on&&d>=q.hi&&f.g>=2)return go(...aim(clamp(dx-dir*q.hi*.6,-420,420),0),w);    // 得意な距離まで近づく
  if(f.on)return go(-sg(f.x-safe.x)*3,-7);return Z}
