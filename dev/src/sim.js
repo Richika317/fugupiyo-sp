@@ -9,10 +9,11 @@ const R=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),sg
 //       cost:使う数 back:前後 split:分裂 wave:波 acc:加速 zap:しびれ drain:奪う pull:引き寄せ lift:打ち上げ prc:弾を消して進む boom:爆発 orb:護衛 ghost:板を通る
 //       rnd:気まぐれ last:最後の1発 chg:満タンほど強い rage:％が高いほど強い spout:上にも1発 twin:2列 echo:もう1発 ucd:ウンキャン短縮 stn:動けない時間
 //       bolt:2回に1回、頭上から落とす(ふっとびは2割) quake:着地で地震 bouncy:はねる butt:ずつき root:地面で飛びにくい
+//       nk:うんちは％だけ(ふっとばさない)
 //       combo:連続で強化 refl:はじき返し rdef:体当たり耐性 alt:交互 dna:交差 wall:壁 drop2:真下にも burst:連射 turn:急カーブ
 //       hi:高所で強い gulp:当てられると回復 clear:透明 still:静止で強い near:近いほど強い lose:相手の弾を消す rlift:体当たりで打ち上げ
 //       hom:追尾 boo:ブーメラン mine:機雷 grow:大きくなる pg:重力 ray:一直線
-const mk=(n,t,d,o)=>({n,t,d,wt:1,kick:1,up:1,sh:1,pw:1,ram:1,gm:5,rg:1,air:1,cd:14,gr:1,fr:.97,pr:30,def:1,thorn:0,bnc:0,rec:1,cnt:1,way:0,hom:0,boo:0,mine:0,grow:0,cost:1,back:0,split:0,wave:0,acc:0,zap:1,stn:1,drain:0,pull:0,lift:0,prc:0,boom:0,rnd:0,last:0,chg:0,rage:0,orb:0,ucd:1,ghost:0,spout:0,combo:0,refl:0,bolt:0,quake:0,bouncy:0,butt:1,root:1,rdef:1,alt:0,dna:0,wall:0,drop2:0,burst:0,turn:0,hi:0,gulp:0,clear:0,still:0,near:0,lose:0,rlift:0,twin:0,echo:0,pg:.012,ray:0,...o});
+const mk=(n,t,d,o)=>({n,t,d,wt:1,kick:1,up:1,sh:1,pw:1,ram:1,gm:5,rg:1,air:1,cd:14,gr:1,fr:.97,pr:30,def:1,thorn:0,bnc:0,rec:1,cnt:1,way:0,hom:0,boo:0,mine:0,grow:0,cost:1,back:0,split:0,wave:0,acc:0,zap:1,stn:1,drain:0,pull:0,lift:0,prc:0,boom:0,rnd:0,last:0,chg:0,rage:0,orb:0,ucd:1,ghost:0,spout:0,combo:0,refl:0,bolt:0,quake:0,bouncy:0,butt:1,root:1,rdef:1,alt:0,dna:0,wall:0,drop2:0,burst:0,turn:0,hi:0,gulp:0,clear:0,still:0,near:0,lose:0,rlift:0,nk:0,twin:0,echo:0,pg:.012,ray:0,...o});
 const CH=[
  mk('ひよこ','ばんのう','クセがなく、地上でも空中でもほどよくたまる',{pw:1.056,wt:0.968}),
  mk('ふぐ','うんち機雷','うんちがその場に浮いて残る。体当たりされるとトゲで返す',{pw:0.804,mine:1,sh:1.1,thorn:1,wt:0.982,rg:.75,air:.8}),
@@ -88,7 +89,7 @@ const CH=[
  mk('ヘビ','にょろにょろ追尾','くねくね曲がりながら、相手を追いかける',{wt:1.041,wave:1,hom:.024,sh:.9,pw:0.855}),
  mk('イカ','ジェット','空中での反動がとても強い。1発は弱め',{kick:1.24,air:1.4,rg:.8,pw:0.687,wt:0.867}),
  mk('エビ','かまえうち','止まっているときに撃つと、威力が大きく上がる',{wt:1.002,still:1,pw:0.922}),
- mk('ヒトデ','スターリターン','5方向に飛ばし、全部もどってくる',{wt:0.921,cnt:5,way:1.2566,boo:1,sh:1.15,pw:0.239,pr:18,rg:0.45,air:0.5}),
+ mk('ヒトデ','スターリターン','5方向に飛ばし、全部もどってくる。％はたまるが、相手は飛ばない',{wt:0.921,nk:1,cnt:5,way:1.2566,boo:1,sh:1.15,pw:0.239,pr:18,rg:0.45,air:0.5}),
  mk('マンボウ','もろいけど一撃','威力はとても高いが、体が軽くて飛ばされやすい',{pw:1.481,wt:0.842,gr:.82,cd:20,sh:.9}),
  mk('クリオネ','ぱっくり','近くで当てるほど強い。遠くまで飛ぶと、とても弱くなる',{near:1,wt:0.913,pw:0.968,air:1.15}),
  mk('カタツムリ','ねばねば','当てると、相手のうんちを2個けす。動きはにぶい',{pw:1.01,lose:2,kick:.9,sh:.85,def:.92,wt:0.986}),
@@ -147,6 +148,8 @@ function setV(f,vx,vy){const m=Math.hypot(vx,vy);if(m>MAXV){vx*=MAXV/m;vy*=MAXV/
 // ％がたまるほど強く飛び(上限100%)、動けない時間も長くなる
 function knock(f,nx,ny,k,by,dmg,zap=1){if(G.rate)f.rate=Math.min(150,Math.round((f.rate+dmg*.56)*10)/10);k*=(G.rate?.52+f.rate*.0101:1)*G.kb/f.s.wt*(f.on?f.s.root:1);f.stun=Math.round(clamp(3+k*2.9,5,80)*zap*f.s.stn);f.hs=k<4?0:Math.round(clamp(2+k*.4,4,9)); // ヒットストップは当たった本人だけ
  setV(f,f.vx*.25+nx*k,f.vy*.25+ny*k);f.hitT=34;f.by=by;f.on=null;f.hc++;f.cb=0}
+// ふっとばさない玉: ％と、ごく短いしびれだけ。相手の速さも足場もそのまま
+function graze(f,by,dmg){if(G.rate)f.rate=Math.min(150,Math.round((f.rate+dmg*.56)*10)/10);f.stun=Math.max(f.stun,Math.round(5*f.s.stn));f.by=by;f.hc++;f.cb=0}
 // ---------- 1体の動き(歩きはない。慣性だけ) ----------
 function body(f,c){if(f.frz>0){/* 復活した直後: その場で止まる。撃てない */f.frz--;f.vx=f.vy=0;if(f.hu>=0)clearInput(f.hu);return false}if(f.cool)f.cool--;if(f.stun)f.stun--;if(f.uc)f.uc--;if(f.inv){if(f.land&&!f.on&&f.land<90)f.land++;else{f.land=0;f.inv--}}if(f.hitT)f.hitT--;f.sq*=.9;if(f.drop)f.drop--;let shot=false;
  const can=f.stun>0&&f.uc<=0;
@@ -203,7 +206,7 @@ function step(){W.t++;if(W.cd>0){W.cd--;if(!W.demo){if(W.cd%26===23&&W.cd>50)SND
    if(f.s.refl&&f.g>=f.s.gm-.05&&!f.stun){f.g=Math.max(0,f.g-2);p.o=f.i;p.id=++W.pid;p.age=0;p.m=1.1;p.vx*=-1.25;p.vy*=-1.25;p.r=f.s.pr;ev(3,p.x,p.y);break}
    const v=Math.hypot(p.vx,p.vy)||1,o=W.fs.find(q=>q.i===p.o);let nx=p.vx/v+dx/(d||1)*.8,ny=p.vy/v+dy/(d||1)*.8-.45;const m=Math.hypot(nx,ny)||1;
    const pw=(o?power(p,o.s)*(o.s.hi?clamp(.8+(f.y-o.y)/330,.75,1.6):1):1)*f.s.def;nx/=m;ny/=m;if(o&&o.s.lift){nx*=.3;ny=-1}if(o&&o.s.pull){const ex=o.x-f.x,ey=o.y-f.y,q=Math.hypot(ex,ey)||1;nx=ex/q;ny=ey/q-.35}
-   knock(f,nx,ny,BASE_KNOCK*(.35+.65*pw)*(p.wk||1),p.o,10*pw,o?o.s.zap:1);if(o){o.cb=(o.cb||0)+1;if(o.s.lose)f.g=Math.max(0,f.g-o.s.lose)}if(f.s.gulp)f.g=Math.min(f.s.gm,f.g+f.s.gulp);if(o&&o.s.drain&&f.g>=1){f.g--;o.g=Math.min(o.s.gm,o.g+1)}p.l=0;if(o&&o.s.boom)blast(p,f);ev(0,f.x,f.y,p.o);break}}
+   if(o&&o.s.nk)graze(f,p.o,10*pw);else knock(f,nx,ny,BASE_KNOCK*(.35+.65*pw)*(p.wk||1),p.o,10*pw,o?o.s.zap:1);if(o){o.cb=(o.cb||0)+1;if(o.s.lose)f.g=Math.max(0,f.g-o.s.lose)}if(f.s.gulp)f.g=Math.min(f.s.gm,f.g+f.s.gulp);if(o&&o.s.drain&&f.g>=1){f.g--;o.g=Math.min(o.s.gm,o.g+1)}p.l=0;if(o&&o.s.boom)blast(p,f);ev(0,f.x,f.y,p.o);break}}
  W.ps=W.ps.filter(p=>p.l>0);ram();moveFx();if(W.over)W.over++;
  if(W.tl>0&&W.cd<50&&!W.over&&--W.tl===0){W.over=1;W.order=[...W.fs].sort((a,b)=>(b.ko-b.fall)-(a.ko-a.fall)||a.fall-b.fall);SND.win()}}
 // 体当たり: 速さがのると爆発して両方飛ぶ。速かったほうは少しだけ飛びにくい
@@ -229,7 +232,7 @@ function willBurst(f,extra=14){let x=f.x,y=f.y,vx=f.vx,vy=f.vy;for(let i=f.stun+
 function ucanPlan(f,lv){if(f.uc>0||f.hs>0)return Z;const d=willBurst(f);
  if(d){if(Math.random()>[.05,.16,.4][lv])return Z;const m=W.sol[0],tx=clamp(f.x*.4,-m.w*.7,m.w*.7),ex=tx-f.x,ey=d==='t'?220:(f.y>-60?-260:-40),q=Math.hypot(ex,ey)||1;return{fire:true,ax:-ex/q,ay:-ey/q}}
  let t=null,bd=1e9;for(const o of W.fs)if(o!==f&&!o.dead&&!o.out&&!o.inv){const q=Math.hypot(o.x-f.x,o.y-f.y);if(q<bd){bd=q;t=o}}
- if(!t||!G.rate&&!lv||bd>[150,210,260][lv]||Math.random()>[.02,.1,.28][lv])return Z;
+ if(!t||f.s.nk||!G.rate&&!lv||bd>[150,210,260][lv]||Math.random()>[.02,.1,.28][lv])return Z;
  // 当てたときの飛ぶ速さから、場外まで届くかを見積もる
  const dx=t.x-f.x,dy=t.y-f.y,k=BASE_KNOCK*(.35+.65*f.s.pw*t.s.def)*(G.rate?.52+t.rate*.0101:1)*G.kb/t.s.wt,room=dx>0?B.r-t.x:t.x-B.l,st=clamp(3+k*2.9,5,80)*t.s.stn;
  if(k*st<room*.95||t.rate<(G.rate?45:0))return Z;const back=f.x-sg(dx)*200;if(!floorAt(back,f.y)&&Math.abs(f.x)>W.sol[0].w)return Z;return{fire:true,ax:dx,ay:dy}}
