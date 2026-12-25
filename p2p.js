@@ -20,7 +20,7 @@ window.P2P=(()=>{
    const s=seen.get(c.peer),pr={...(P.get(c.peer)?.presence||{})};let ch=false;for(const k of ALLOW)if(k in d.k&&!(s[k]>d.n)){s[k]=d.n;pr[k]=d.k[k];ch=true}if(!ch)return;set(c.peer,pr);fire([P.get(c.peer)])}
   const tick=setInterval(()=>{if(!dirty.size)return;const k={};let wait=false;for(const x of dirty)k[x]=mine[x]??null;dirty.clear();n++;
    for(const c of conns.values()){const o={...k};if('s'in o&&(c.dataChannel?.bufferedAmount||0)>24000){delete o.s}if(Object.keys(o).length)put(c,{n,k:o})}},33);
-  const alive=setInterval(()=>{const t=Date.now();for(const[id,c]of[...conns]){put(c,{hb:1});if(t-beat.get(id)>12000)gone(id)}if(p.disconnected&&!p.destroyed)try{p.reconnect()}catch(e){}},2000);
+  const alive=setInterval(()=>{const t=Date.now();for(const[id,c]of[...conns]){put(c,{hb:1});if(t-beat.get(id)>12000)gone(id)}wake()},2000),wake=()=>{if(!dead&&p.disconnected&&!p.destroyed)try{p.reconnect()}catch(e){}};api.wake=wake;
   if(host)p.on('connection',c=>{const full=conns.size>=MAX-1;c.on('open',()=>{if(dead)return;if(full||conns.size>=MAX-1){put(c,{full:1});setTimeout(()=>c.close(),800);return}add(c)})});
   p.on('error',()=>{}); // 部屋ができたあとは、直接の通信が続いていれば案内役のサーバーが切れても平気
   const bye=()=>{if(dead)return;dead=true;clearInterval(tick);clearInterval(alive);for(const c of conns.values())put(c,{bye:1});L.clear();setTimeout(()=>p.destroy(),250)};addEventListener('pagehide',bye);
@@ -30,9 +30,22 @@ window.P2P=(()=>{
   const p=await open(rid());return new Promise((ok,ng)=>{let done=false;const no=why=>{if(done)return;done=true;clearTimeout(t);p.destroy();ng({why})},t=setTimeout(()=>no('部屋主とつながりませんでした。別の回線（Wi-Fiなど）でためすと、つながることがあります。'),15000);
    p.on('error',e=>no(e.type==='peer-unavailable'?`部屋 ${code} は見つかりませんでした。`:BUSY));const c=p.connect(PRE+code,{reliable:false,serialization:'json'});
    c.on('data',d=>{if(done||!d)return;if(d.full){no('この部屋は満員です。');return}if(!d.k)return;done=true;clearTimeout(t);const r=room(p,false);r.add(c);r.got(c,d);ok(r.room)})})}
- return{p2p:true,join,peers:()=>[],presence:()=>Promise.resolve(),onPeers(){}}})();
+ const api={p2p:true,join,peers:()=>[],presence:()=>Promise.resolve(),onPeers(){}};return api})();
 // 部屋の一覧は出せないので、番号か招待リンクで入ってもらう
-let invited=false;roomList=()=>{$('rooms').textContent=invited?'なまえを決めて「入る」を押すと、この部屋に入れます。':'友だちから番号か招待リンクをもらってください。'};
-// 招待リンク ?room=1234
+roomList=()=>{$('rooms').textContent='友だちから番号か招待リンクをもらってください。'};
+// 招待リンク ?room=1234  開いた人は、番号も名前も入れずに、そのまま部屋に入る(名前は部屋の中で変えられる)
 {const link=()=>location.origin+location.pathname+'?room='+NET.code,b=$('copy');b.textContent='招待リンクをコピー';b.onclick=async()=>{try{await navigator.clipboard.writeText(link());b.textContent='コピーしました'}catch(e){prompt('このリンクを送ってください',link())}setTimeout(()=>b.textContent='招待リンクをコピー',1600)};
- const c=new URLSearchParams(location.search).get('room');if(/^\d{4}$/.test(c||'')){invited=true;goOnline();$('cd').value=c;history.replaceState(null,'',location.pathname)}}
+ // LINEなどに直接送る(スマホなど、送る画面が出せるときだけ)
+ if(navigator.share){const s=document.createElement('button');s.id='share';s.className='sun';s.textContent='招待リンクを送る';s.onclick=()=>navigator.share({title:'大乱闘フグぴよブラザーズSP',text:'いっしょに遊ぼう！ このリンクを開くと、部屋に入れます。',url:link()}).catch(()=>{});b.after(s);
+  document.head.append(Object.assign(document.createElement('style'),{textContent:'#copy[hidden]+#share{display:none}'}))}
+ const c=new URLSearchParams(location.search).get('room'),clean=()=>history.replaceState(null,'',location.pathname);
+ if(/^\d{4}$/.test(c||'')){let stop=false;const end=()=>{stop=true};
+  // 自分で操作したら、自動で入るのをやめる。音は、最初のクリックで鳴りはじめる
+  for(const i of['onBack','mkRoom','joinRoom'])$(i).addEventListener('click',end,true);addEventListener('pointerdown',()=>audio(),{once:true});
+  (async()=>{await goOnline();$('cd').value=c;const t0=Date.now();
+   while(!stop&&view==='online'&&!NET.room){await joinRoom(c,false);if(NET.room||stop||view!=='online')break;const m=$('onMsg').textContent;
+    if(/満員|このブラウザ/.test(m))break;if(Date.now()-t0>9e4){$('onMsg').textContent=`部屋 ${c} に入れませんでした。部屋主がゲームを開いているか確かめて、「入る」を押してください。`;break}
+    $('onMsg').textContent=`部屋 ${c} の部屋主を待っています…`;await wait(3000)}
+   clean()})()}
+ // 部屋主がLINEなどから戻ってきたら、すぐに案内役のサーバーへつなぎ直す
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&window.P2P.wake)window.P2P.wake()})}

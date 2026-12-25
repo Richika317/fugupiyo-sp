@@ -8,7 +8,8 @@ with sync_playwright() as p:
         g=c.new_page(); g.on('pageerror',lambda e:er.append(n+str(e))); g.on('response',lambda r:er.append(r.url) if r.status>399 else None); g.goto(U+q,wait_until='domcontentloaded'); g.wait_for_function('typeof menu==="function"&&!!W&&!!window.P2P'); g.evaluate("cfg.name='%s';rd.render=()=>{}"%n); return g
     A=mk('たろう'); A.click('#online'); A.click('#mkRoom'); A.wait_for_function("view==='room'",timeout=20000); code=A.inner_text('#selHead .code'); print('code',code,A.inner_text('#copy'))
     X=mk('まちがい'); X.click('#online'); X.fill('#cd','0001'); X.click('#joinRoom'); X.wait_for_function("$('onMsg').textContent.includes('見つかり')",timeout=20000); print(X.inner_text('#onMsg'))
-    Bp=mk('はなこ','?room='+code); Bp.wait_for_timeout(800); print('招待',Bp.input_value('#cd'),Bp.inner_text('#rooms'),Bp.url); Bp.fill('#nm','はなこ'); Bp.click('#joinRoom'); Bp.wait_for_function("view==='room'",timeout=20000)
+    Bp=mk('はなこ','?room='+code); Bp.wait_for_function("view==='room'",timeout=20000); print('招待リンクだけで入れた',Bp.inner_text('#selHead .code')==code,Bp.url)
+    Bp.click('#panels button'); Bp.fill('#nm2','はなこ2'); Bp.click('#nmX'); A.wait_for_function("$('panels').textContent.includes('はなこ2')",timeout=5000); print('部屋の中で名前を変えた')
     X.fill('#cd',code); X.click('#joinRoom'); X.wait_for_function("view==='room'",timeout=20000); A.wait_for_timeout(700)
     print('A',A.inner_text('#panels').split()); print('B',Bp.inner_text('#panels').split())
     A.click('#go'); Bp.wait_for_function("mode==='play'",timeout=9000); X.wait_for_function("mode==='play'",timeout=9000)
@@ -23,4 +24,9 @@ with sync_playwright() as p:
     for i,g in enumerate(G):
         g.click('#online'); g.fill('#cd',code); g.click('#joinRoom'); g.wait_for_timeout(1200)
     G[-1].wait_for_timeout(2500); print('満員',[(g.evaluate('view'),g.inner_text('#onMsg') if g.evaluate('view')=='online' else '') for g in G])
+    # 部屋主があとから来ても、招待リンクの人は待っていて入れる
+    W1=mk('まちびと','?room=4321'); W1.wait_for_function("$('onMsg').textContent.includes('待っています')",timeout=20000); print(W1.inner_text('#onMsg'))
+    H=mk('おそい主'); H.evaluate("Math.floor=(f=>x=>x>=1000&&x<=9999&&!window.__d?(window.__d=1,4321):f(x))(Math.floor)"); H.click('#online'); H.click('#mkRoom'); H.wait_for_function("view==='room'",timeout=20000); print('主',H.inner_text('#selHead .code')); W1.wait_for_function("view==='room'",timeout=25000); print('待って入れた')
+    W2=mk('もどる人','?room=4322'); W2.wait_for_function("$('onMsg').textContent.includes('待っています')",timeout=20000); W2.click('#onBack'); W2.wait_for_timeout(5000); print('もどると止まる',W2.evaluate('view'),W2.url)
+    F=mk('満員の人','?room='+code); F.wait_for_function("$('onMsg').textContent.includes('満員')",timeout=20000); F.wait_for_timeout(4000); print('満員なら待たない',F.inner_text('#onMsg'))
     A.close(); Bp.wait_for_function("view==='online'",timeout=30000); print(Bp.inner_text('#onMsg')); print(er)
