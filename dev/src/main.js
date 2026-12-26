@@ -133,7 +133,7 @@ function render(){if(mode==='menu'&&!$('sel').hidden)return;crowdWatch();drama()
  if(built!==W)rebuild();
  // カメラ
  const mn=mode==='menu',wide=w>860,top=0,bot=mn?(wide?h*.98:h*.5):h-HM,uh=Math.max(70,bot-top),oy=top+uh/2,vw=mn&&wide?w*.56:w;
- let x0=-300,x1=300,y0=-150,y1=90;if(mode==='menu'){x0=-460;x1=460}for(const f of W.fs)if(!f.dead&&!f.out){x0=Math.min(x0,f.x-150);x1=Math.max(x1,f.x+150);y0=Math.min(y0,f.y-135);y1=Math.max(y1,f.y+90)}
+ let x0=-300,x1=300,y0=-150,y1=90;if(mode==='menu'){x0=-460;x1=460}for(const f of W.fs)if(!f.dead&&!f.out){x0=Math.min(x0,f.x-150);x1=Math.max(x1,f.x+150);y0=Math.min(y0,f.y-135);y1=Math.max(y1,f.y+90+Math.max(0,B.b+22-f.y-90)*clamp((f.y-60)/110,0,1))}
  x0=Math.max(x0,B.l-90);x1=Math.min(x1,B.r+90);y0=Math.max(y0,B.t-80);y1=Math.min(y1,B.b+80);
  const ck=crit&&crit.last&&W.t-crit.t<16?crit:null,win=mode==='play'&&W.over>14&&W.order&&W.order[0]&&!W.order[0].dead&&!W.order[0].out?W.order[0]:null,fo=ck||win;if(fo&&!calm){const q=ck?170:230;x0=fo.x-q*1.5;x1=fo.x+q*1.5;y0=fo.y-q;y1=fo.y+q*.8}
  const c=W.cam,zm=ck?2.5:1.7,ts=(mode==='play'&&W.cd>50&&W.cd<=128&&!calm?1+.4*(W.cd-50)/78:1)*clamp(Math.min(vw/(x1-x0),uh/(y1-y0)),.08,zm),e=W.camInit?ck?.3:.08:1;W.camInit=true;c.s+=(ts-c.s)*e;c.x+=((x0+x1)/2-c.x)*e;c.y+=((y0+y1)/2-c.y)*e;
