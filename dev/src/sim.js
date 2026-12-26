@@ -124,16 +124,16 @@ function world(slots,demo){const st=ST[G.stage];Object.assign(B,st.b);const fs=[
 // ---------- 演出 ----------
 function burst(x,y,n,col,v,o={}){for(let i=0;i<n;i++){const a=R(0,6.283),k=R(.25,1)*v;W.fx.push({k:o.box?'box':'dot',x,y,z:R(-20,20),vx:Math.cos(a)*k,vy:Math.sin(a)*k,vz:R(-1,1)*v*.5,r:R(4,10)*(o.r||1),col,l:1,d:o.d||.026,g:o.g??.1})}}
 const say=(s,x,y,col)=>W.fx.push({k:'txt',s,x,y,z:0,vx:0,vy:-1,vz:0,col,l:1,d:.017,g:0});
-const fxRing=(x,y,col,r,d=.06,o={})=>W.fx.push({k:'ring',x,y,z:0,vx:0,vy:0,vz:0,col,r,l:1,d,g:0,...o}),fxSpark=(x,y,col,r,d=.09)=>W.fx.push({k:'spark',x,y,z:0,vx:0,vy:0,vz:0,col,r,rot:R(-.5,.5),l:1,d,g:0});
+const fxSpark=(x,y,col,r,d=.09)=>W.fx.push({k:'spark',x,y,z:0,vx:0,vy:0,vz:0,col,r,rot:R(-.5,.5),l:1,d,g:0});
 const EV=[
- (x,y,i)=>{W.shake=14;burst(x,y,20,COL[i],9);burst(x,y,8,'#ffffff',6,{r:1.7});W.fx.push({k:'star',x,y,z:0,vx:0,vy:0,vz:0,col:COL[i],r:115,rot:R(0,3),l:1,d:.05,g:0});fxRing(x,y,'#ffffff',135,.075);fxSpark(x,y,COL[i],230);SND.hit()},
- (x,y)=>{W.shake=20;burst(x,y,22,'#ffe14a',10,{box:1});burst(x,y,12,'#ffffff',5,{r:2,g:0});W.fx.push({k:'star',x,y,z:0,vx:0,vy:0,vz:0,col:'#ffe100',r:185,rot:R(0,3),l:1,d:.055,g:0});fxRing(x,y,'#ffffff',210,.06);fxRing(x,y,'#ff9d2e',300,.045);fxSpark(x,y,'#ffd400',420,.07);SND.ram()},
- (x,y,i)=>{W.shake=40;W.flash={c:COL[i],t:W.t};fxRing(x,y,COL[i],620,.028);fxRing(x,y,'#ffffff',400,.035);W.fx.push({k:'pillar',x,y,z:0,vx:0,vy:0,vz:0,a:Math.atan2(-120-y,-x),col:COL[i],l:1,d:.016,g:0});if(y<=B.t+5){const f=W.fs.find(f=>f.i===i);if(f)W.fx.push({k:(x&3)===0?'scr':'fly',x,y,z:0,vx:0,vy:0,vz:0,i,c:f.c,l:1,d:.0125,g:0})}const sea=y>=B.b-5;for(const c of[COL[i],'#ffe14a','#ffffff','#e8344a'])burst(x,y,20,c,18,{box:1,r:1.4,d:.011,g:.16});W.fx.push({k:'beam',x,y,z:0,vx:0,vy:0,vz:0,a:Math.atan2(-120-y,-x),col:COL[i],l:1,d:.012,g:0});if(sea)burst(x,y+30,26,'#dff6ff',13,{r:1.8,g:.3,d:.02});SND.ko()},
+ (x,y,i)=>{W.shake=14;burst(x,y,20,COL[i],9);burst(x,y,8,'#ffffff',6,{r:1.7});W.fx.push({k:'star',x,y,z:0,vx:0,vy:0,vz:0,col:COL[i],r:115,rot:R(0,3),l:1,d:.05,g:0});fxSpark(x,y,COL[i],230);SND.hit()},
+ (x,y)=>{W.shake=20;burst(x,y,22,'#ffe14a',10,{box:1});burst(x,y,12,'#ffffff',5,{r:2,g:0});W.fx.push({k:'star',x,y,z:0,vx:0,vy:0,vz:0,col:'#ffe100',r:185,rot:R(0,3),l:1,d:.055,g:0});fxSpark(x,y,'#ffd400',420,.07);SND.ram()},
+ (x,y,i)=>{W.shake=40;W.flash={c:COL[i],t:W.t};W.fx.push({k:'pillar',x,y,z:0,vx:0,vy:0,vz:0,a:Math.atan2(-120-y,-x),col:COL[i],l:1,d:.016,g:0});if(y<=B.t+5){const f=W.fs.find(f=>f.i===i);if(f)W.fx.push({k:(x&3)===0?'scr':'fly',x,y,z:0,vx:0,vy:0,vz:0,i,c:f.c,l:1,d:.0125,g:0})}const sea=y>=B.b-5;for(const c of[COL[i],'#ffe14a','#ffffff','#e8344a'])burst(x,y,20,c,18,{box:1,r:1.4,d:.011,g:.16});W.fx.push({k:'beam',x,y,z:0,vx:0,vy:0,vz:0,a:Math.atan2(-120-y,-x),col:COL[i],l:1,d:.012,g:0});if(sea)burst(x,y+30,26,'#dff6ff',13,{r:1.8,g:.3,d:.02});SND.ko()},
  (x,y)=>{burst(x,y,16,'#ffffff',6,{r:1.4,g:0});SND.pop()},
- (x,y,i)=>{burst(x,y,18,'#ffd21f',9);W.fx.push({k:'star',x,y,z:0,vx:0,vy:0,vz:0,col:'#ffb700',r:95,rot:R(0,3),l:1,d:.05,g:0});fxRing(x,y,'#ffd21f',190,.05);say('ウンキャン！',x,y-64,'#ffd21f');SND.ucan()},
+ (x,y,i)=>{burst(x,y,18,'#ffd21f',9);W.fx.push({k:'star',x,y,z:0,vx:0,vy:0,vz:0,col:'#ffb700',r:95,rot:R(0,3),l:1,d:.05,g:0});say('ウンキャン！',x,y-64,'#ffd21f');SND.ucan()},
  (x,y,i)=>{const f=W.fs.find(q=>q.i===i);if(f)W.fx.push({k:'bar',x:f.x,y:f.y,x2:x,y2:y,z:0,vx:0,vy:0,vz:0,w:4,h:10,col:'#ff7f9f',l:1,d:.09,g:0});SND.pop()}, // ベロ
  (x,y,i)=>{const f=W.fs.find(q=>q.i===i);if(f)W.fx.push({k:'bar',x:f.x,y:f.y,x2:x,y2:y,z:0,vx:0,vy:0,vz:0,w:9,h:17,col:'#f6c945',l:1,d:.07,g:0})}, // 首
- (x,y,i)=>{W.shake=26;for(const c of['#ffe14a','#ff7a2f','#ffffff'])burst(x,y,18,c,15,{r:1.7,d:.02});W.fx.push({k:'star',x,y,z:0,vx:0,vy:0,vz:0,col:'#ff7a2f',r:270,rot:R(0,3),l:1,d:.04,g:0});fxRing(x,y,'#ffffff',330,.05);fxRing(x,y,'#ff7a2f',480,.036);SND.ram()}, // 大ばくはつ
+ (x,y,i)=>{W.shake=26;for(const c of['#ffe14a','#ff7a2f','#ffffff'])burst(x,y,18,c,15,{r:1.7,d:.02});W.fx.push({k:'star',x,y,z:0,vx:0,vy:0,vz:0,col:'#ff7a2f',r:270,rot:R(0,3),l:1,d:.04,g:0});SND.ram()}, // 大ばくはつ
  (x,y)=>{burst(x,y,18,'#aab4c4',9,{box:1,r:1.4,d:.018});SND.pop()}]; // よろい
 function ev(k,x,y,i=0){x=Math.round(x);y=Math.round(y);if(!W.demo)EV[k](x,y,i);else EVQ(k,x,y,i);
  W.ev.push([++W.eid,k,x,y,i,W.t]);if(W.ev.length>7)W.ev.shift()}
