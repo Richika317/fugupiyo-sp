@@ -125,7 +125,7 @@ let crit=null,slow=0,tw=-1;
 function drama(){if(mode!=='play'||paused||tw===W.t)return;tw=W.t;const al=W.fs.filter(f=>!f.dead);
  for(const f of W.fs){if(f.dead||f.out){f.cs=0;continue}const v=Math.hypot(f.vx,f.vy),n=f.stun;
   // ふっとんでいるあいだの煙
-  if(n>0&&v>7&&!f.hs&&W.fx.length<300){W.fx.push({k:'dot',x:f.x-f.vx*.8+R(-7,7),y:f.y-f.vy*.8+R(-7,7),z:R(-26,-10),vx:f.vx*.06,vy:f.vy*.06-.3,vz:0,r:R(9,15),col:W.t%3?'#ffffff':COL[f.i],l:1,d:.034,g:0});if(W.t%5===0)W.fx.push({k:'ring',x:f.x,y:f.y,z:0,vx:0,vy:0,vz:0,col:'#ffffff',r:62,l:.8,d:.06,g:0})}
+  if(n>0&&v>7&&!f.hs&&W.fx.length<300){W.fx.push({k:'dot',x:f.x-f.vx*.8+R(-7,7),y:f.y-f.vy*.8+R(-7,7),z:R(-26,-10),vx:f.vx*.06,vy:f.vy*.06-.3,vz:0,r:R(9,15),col:W.t%3?'#ffffff':COL[f.i],l:1,d:.034,g:0});}
   // 場外まで飛ぶ一撃。最後の1人なら、決定打として大きく見せる
   if(n>(f.cs||0)+8&&!W.over&&willBurst(f,0)){const last=!G.rule&&al.length===2&&f.stock<=1;crit={x:f.x,y:f.y,t:W.t,last,i:f.i};if(last&&!NET.room&&!calm)slow=30}f.cs=n}}
 function crowdWatch(){if(mode!=='play'||W.over||paused)return;for(const f of W.fs){const n=f.stun>0&&!f.out&&!f.dead?f.stun:0;if(n>(f.cw||0)+8&&willBurst(f,0))SND.oh();f.cw=n}}
