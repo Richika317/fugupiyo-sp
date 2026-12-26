@@ -104,7 +104,7 @@ function wear(f,g,on){const e=g.userData.ex,t=W.t;if(e.kids){const T=e.tr;if(on)
  e.cheese.visible=f.ch>0;e.cheese.rotation.z=f.rot;if(e.fl.visible=f.fl>0)orb(e.fl,36,8,.05,1);if(e.rv.visible=f.rv>0)orb(e.rv,34,24,-.14);if(e.bb.visible=f.bb>0)e.bb.rotation.y=t*.08;e.inkd.visible=f.ink>0;
  if(e.stk.visible=f.stk>0)e.stk.children.forEach((k,i)=>{k.visible=i<f.stk;k.children[0].material=mat(COL[f.so],{roughness:.32,emissive:COL[f.so],emissiveIntensity:.28})});if(e.mikan){e.mikan.visible=f.n>0;e.mikan.children.forEach((k,i)=>k.visible=(i>>1)<f.n);e.mikan.rotation.z=0}
  if(e.prc){e.prc.visible=f.bi>0;e.prc.scale.setScalar(39)}
- if(e.refl){e.refl.visible=f.rf>70||f.rf>0&&t%10<5;e.refl.scale.setScalar(42+Math.sin(t*.2)*1.5)}
+ if(e.refl){e.refl.visible=f.rf>0;e.refl.scale.setScalar(42+Math.sin(t*.2)*1.5)}
  if(e.nap){const q=f.slp/NAP,z=5+q*25+Math.sin(t*.07)*(1+q*2);e.nap.visible=f.slp>12;e.nap.scale.setScalar(z);e.nap.position.set(f.face*(12+z*.8),2+z*.5,26)}
  if(e.armor)e.armor.visible=f.n>0;if(e.shell){const u=g.userData.m;e.shell.visible=!!f.sh;u.scale.multiplyScalar(f.sh?.8:1)}
  if(e.hold){const h=f.hold>1?(f.hold-1)/60:0;e.hold.visible=h>0;const z=12+h*36+(h>=1?Math.sin(t*.6)*3:0);e.hold.scale.setScalar(z);e.hold.position.set(f.face*(26+z*.75),-6+z*.35,14);e.hold.rotation.z=f.rot}}

@@ -68,7 +68,7 @@ const CH=[
  mk('ラッコ','貝わりうんち','飛んでいる途中で、3つに分かれる',{wt:1.053,split:1,pw:0.842,rg:.85}),
  mk('ドラゴン','ほのおのビーム','太くて速い一直線の弾。1回に2個使う',{ray:1,sh:1.9,pw:1.283,pr:27,pg:0,cost:2,rg:1.2,air:1.25,cd:22,wt:0.950}),
  mk('カンガルー','れんぞくパンチ','続けて当てるほど強くなる。攻撃を受けるとリセット',{wt:0.973,combo:1,pw:0.872,ram:1.05,up:1.1}),
- mk('カバ','はじき返し','うんちが満タンになると、5秒のあいだ、当たったうんちを全部はじき返す',{pw:0.715,refl:1,wt:0.881,kick:.95}),
+ mk('カバ','はじき返し','うんちが満タンになった瞬間から0.3秒だけ、当たったうんちを全部はじき返す',{pw:0.715,refl:1,wt:0.881,kick:.95}),
  mk('ゴリラ','ためうんち','ボタンを長く押すほど、うんちが大きく強くなる。はなすと出る。最大だと、ほかのうんちに消されない',{pw:1.293,sh:1.45,cd:28,wt:1.054,rg:.85,hold:1}),
  mk('イノシシ','大ばくそう','体当たりを当てるたびに速くなる。3回当てると、次の1回が大ばくそう',{kick:1.16,up:.76,ram:1.03,rg:1.2,wt:0.881,pw:0.788,rush:1}),
  mk('ラクダ','ぜんぶ発射','地上でうんちがすごく速くたまる。10個たまると、全部まとめて出る',{pw:1.010,gm:10,rg:2.6,air:.8,wt:1.047,all:1}),
@@ -207,7 +207,7 @@ function stepZones(){for(const z of W.zn){z.l--;if(z.k===3){let g=false;for(cons
  W.zn=W.zn.filter(z=>z.l>0)}
 // 毎フレームの変化(残り時間、体の大きさ、こうら)
 function tick(f){if(W.cd<50)f.lt++;if(f.ink>0&&!W.guest&&++f.it>=300){f.it=240;f.ink--} // スミは、うんちを5秒くらわなければ、1秒に1個ずつ消える
- if(f.s.refl){const m=f.g>=f.s.gm-.05;if(m&&!f.fu)f.rf=300;f.fu=m} // カバ: 満タンになった瞬間から5秒、はじき返す
+ if(f.s.refl){const m=f.g>=f.s.gm-.05;if(m&&!f.fu)f.rf=18;f.fu=m} // カバ: 満タンになった瞬間から0.3秒、はじき返す
  for(const k of['bi','rf','pl','fl','bb','rv','ch','rt'])if(f[k]>0)f[k]--;if(f.nt>0&&--f.nt===0&&f.s.rush)f.n=0;f.idle++;if(f.stt>0&&--f.stt===0)f.stk=0;const s=f.s;if(s.nap&&W.cd<50)f.slp=Math.min(NAP,f.slp+1); // 撃たないでいる時間でたまる(動いていても、空中でもよい)。3秒で満タン
 
  let t=1;if(s.big)t=1+2*Math.min(1,f.lt/BIGT);else if(s.puff)t=1+.5*clamp((f.g-3)/5,0,1);else if(s.snow)t=1+.4*clamp((Math.hypot(f.vx,f.vy)-5)/9,0,1);f.sz+=(t-f.sz)*(t>f.sz?.12:.05);
