@@ -53,7 +53,7 @@ const CH=[
  mk('モグラ','もぐるうんち','うんちが地面をすり抜ける。下からでもねらえる',{wt:0.953,ghost:1,sh:.95,pw:0.904}),
  mk('カメ','こうらにこもる','少しのあいだ撃たないと、こうらに入る。ぶつかった相手をはね返す',{pw:0.671,def:.76,stn:.55,wt:0.882,kick:.86,rg:.85,shell:1}),
  mk('ワニ','ガブガブ5連','せまい範囲に5つ飛ばす。近くで当てると強い',{wt:1.114,cnt:5,way:.13,pw:0.440,pr:17,rg:.6,air:.6,cd:20}),
- mk('きょうりゅう','ばくはつうんち','当たると爆発して、近くの相手もまきこむ',{pw:0.929,boom:1,cd:20,rg:.8,air:.8,wt:1.055,sh:.9}),
+ mk('きょうりゅう','ばくはつうんち','地面か相手に当たると大爆発。広い範囲の相手をまとめて攻撃する',{pw:0.929,boom:1,cd:20,rg:.8,air:.8,wt:1.055,sh:.9}),
  mk('クジラ','しおふき','撃つたびに、頭の上にも1発ふき出す',{spout:1,wt:1.164,kick:.93,pw:0.704,rg:.75}),
  mk('サメ','かそくうんち','うんちがはじめはとても遅く、20秒でものすごく速くなる。ミスするともどる',{pw:0.852,wt:0.869,acc:1,sh:1,ram:1.1}),
  mk('タコ','ひきよせ','当てた相手を自分のほうへ引っぱる。そのあいだに体当たりすると、1.3倍ふっとぶ',{pw:0.982,pull:1,wt:1.064}),
@@ -251,10 +251,10 @@ function movePoo(p){const o=ownerOf(p),s0=o?o.s:CH[0],age=p.age;
   if(top&&s0.bury){p.st=1;p.age=0;p.y=s.y-3;p.vx=p.vy=0;const L=W.ps.filter(q=>q.o===p.o&&q.st===1&&q.l>0);if(L.length>4)L[0].l=0;return}
   if(top&&s0.nut){p.st=3;p.age=0;p.y=s.y-3;p.vx=p.vy=0;const L=W.ps.filter(q=>q.o===p.o&&q.st===3&&q.l>0);if(L.length>4)L[0].l=0;return}
   if(top&&s0.roll){p.st=2;p.y=s.y-p.r*.62;p.vx=(sg(p.vx)||1)*clamp(Math.abs(p.vx),3.4,6);p.vy=0;return}
-  if(p.b>0&&p.vy>0&&p.y<s.y+14){p.b--;p.vy=-Math.max(4.5,p.vy*.8);p.y=s.y-12}else{p.l=0;burst(p.x,Math.min(p.y,s.y),7,COL[p.o],3);if(s0.boom&&!W.guest)blast(p,null)}}}
+  if(p.b>0&&p.vy>0&&p.y<s.y+14){p.b--;p.vy=-Math.max(4.5,p.vy*.8);p.y=s.y-12}else{p.l=0;burst(p.x,Math.min(p.y,s.y),7,COL[p.o],3);if(s0.boom&&!W.guest)blast(p)}}}
 function moveFx(){for(const p of W.fx){if(p.f){p.x2+=p.f.x-p.x;p.y2+=p.f.y-p.y;p.x=p.f.x;p.y=p.f.y}p.x+=p.vx;p.y+=p.vy;p.z+=p.vz;p.vy+=p.g;p.l-=p.d}W.fx=W.fx.filter(p=>p.l>0);if(W.fx.length>380)W.fx.splice(0,W.fx.length-380)}
 // 爆発: まわりの相手も飛ばす
-function blast(p,skip){const o=ownerOf(p);ev(0,p.x,p.y,p.o);for(const f of W.fs)if(f!==skip&&f.i!==p.o&&!f.dead&&!f.out&&!f.inv){const dx=f.x-p.x,dy=f.y-p.y,d=Math.hypot(dx,dy)||1;if(d<125)knock(f,dx/d,dy/d-.3,BASE_KNOCK*.75*o.s.pw,p.o,7*o.s.pw)}}
+function blast(p){const o=ownerOf(p),w=(o?o.s.pw:1)*(p.m||1);ev(7,p.x,p.y,p.o);blastAt(p.x,p.y,150,BASE_KNOCK*(.35+.65*w)*1.05,10*w,p.o)}
 const Z={fire:false,ax:0,ay:0};
 function control(f){if(W.cd>49||W.over)return Z;if(f.hu>=0)return human(f.hu,f);if(f.peer)return remote(f);return think(f)}
 function step(){W.t++;if(W.cd>0){W.cd--;if(!W.demo){if(W.cd%26===23&&W.cd>50&&W.cd<128)SND.cnt();if(W.cd===49)SND.go()}}
@@ -278,7 +278,8 @@ function step(){W.t++;if(W.cd>0){W.cd--;if(!W.demo){if(W.cd%26===23&&W.cd>50&&W.
    const pw=(o?power(p,o.s)*(o.s.hi?clamp(.8+(f.y-o.y)/330,.75,1.6):1):1)*f.s.def*(f.sh?.6:1)*(p.st===2?.75:1);nx/=m;ny/=m;if(o&&o.s.lift){nx*=.3;ny=-1}if(o&&o.s.pull){const ex=o.x-f.x,ey=o.y-f.y,q=Math.hypot(ex,ey)||1;nx=ex/q;ny=ey/q-.35}
    if(o&&o.s.stick){inkUp(f,o);graze(f,p.o,10*pw);f.so=p.o;f.stt=720;if(++f.stk>=3){f.stk=0;ev(7,f.x,f.y,p.o);blastAt(f.x-nx*30,f.y-ny*30+8,110,BASE_KNOCK*(.5+.95*pw),13*pw,p.o)}p.l=0;ev(3,p.x,p.y);break} // くっつく
    if(o&&o.s.mikan&&p.st!==4&&++o.n>=3){o.n=0;const q=spawnPoo(o,Math.PI/2,2,0,0,54);q.x=f.x+nx*40;q.y=Math.max(B.t+60,f.y-340);q.vx=0;q.vy=0;q.st=4;q.tg=f.i;q.wait=1} // 巨大みかん
-   if(o&&o.s.nk)graze(f,p.o,10*pw);else knock(f,nx,ny,BASE_KNOCK*(.35+.65*pw)*(p.wk||1)*(p.kx||1),p.o,p.st===4?0:10*pw,o?o.s.zap:1);if(o){inkUp(f,o);if(o.s.pull){f.pl=50;f.po=o.i}if(o.s.cheese){f.ch=180;f.co=o.i}o.cb=(o.cb||0)+1;if(o.s.lose)f.g=Math.max(0,f.g-o.s.lose)}if(f.s.gulp)f.g=Math.min(f.s.gm,f.g+f.s.gulp);if(o&&o.s.drain&&f.g>=1){f.g--;o.g=Math.min(o.s.gm,o.g+1)}p.l=0;if(o&&o.s.boom)blast(p,f);ev(0,f.x,f.y,p.o);break}}
+   if(o&&o.s.boom){inkUp(f,o);p.l=0;blast(p);break} // きょうりゅう: 当たった相手もふくめて、爆発の範囲で攻撃する
+   if(o&&o.s.nk)graze(f,p.o,10*pw);else knock(f,nx,ny,BASE_KNOCK*(.35+.65*pw)*(p.wk||1)*(p.kx||1),p.o,p.st===4?0:10*pw,o?o.s.zap:1);if(o){inkUp(f,o);if(o.s.pull){f.pl=50;f.po=o.i}if(o.s.cheese){f.ch=180;f.co=o.i}o.cb=(o.cb||0)+1;if(o.s.lose)f.g=Math.max(0,f.g-o.s.lose)}if(f.s.gulp)f.g=Math.min(f.s.gm,f.g+f.s.gulp);if(o&&o.s.drain&&f.g>=1){f.g--;o.g=Math.min(o.s.gm,o.g+1)}p.l=0;ev(0,f.x,f.y,p.o);break}}
  W.ps=W.ps.filter(p=>p.l>0);ram();moveFx();if(W.over)W.over++;
  if(W.tl>0&&W.cd<50&&!W.over&&--W.tl===0){W.over=1;W.order=[...W.fs].sort((a,b)=>(b.ko-b.fall)-(a.ko-a.fall)||a.fall-b.fall);SND.win()}}
 // 体当たり: 速さがのると爆発して両方飛ぶ。速かったほうは少しだけ飛びにくい
