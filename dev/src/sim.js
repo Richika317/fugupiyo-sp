@@ -283,7 +283,7 @@ function step(){W.t++;if(W.cd>0){W.cd--;if(!W.demo){if(W.cd%26===23&&W.cd>50&&W.
    if(o&&o.s.stick){inkUp(f,o);graze(f,p.o,10*pw);f.so=p.o;f.stt=720;if(++f.stk>=3){f.stk=0;ev(7,f.x,f.y,p.o);blastAt(f.x-nx*30,f.y-ny*30+8,110,BASE_KNOCK*(.5+.95*pw),13*pw,p.o)}p.l=0;ev(3,p.x,p.y);break} // くっつく
    if(o&&o.s.mikan&&p.st!==4&&++o.n>=3){o.n=0;const q=spawnPoo(o,Math.PI/2,2,0,0,54);q.x=f.x+nx*40;q.y=Math.max(B.t+60,f.y-340);q.vx=0;q.vy=0;q.st=4;q.tg=f.i;q.wait=1} // 巨大みかん
    if(o&&o.s.boom){inkUp(f,o);p.l=0;blast(p);break} // きょうりゅう: 当たった相手もふくめて、爆発の範囲で攻撃する
-   if(o&&o.s.nk)graze(f,p.o,10*pw);else knock(f,nx,ny,BASE_KNOCK*(.35+.65*pw)*(p.wk||1)*(p.kx||1),p.o,p.st===4?0:10*pw,o?o.s.zap:1);if(o){inkUp(f,o);if(o.s.pull){f.pl=50;f.po=o.i}if(o.s.cheese){f.ch=180;f.co=o.i}o.cb=(o.cb||0)+1;if(o.s.lose)f.g=Math.max(0,f.g-o.s.lose)}if(f.s.gulp)f.g=Math.min(f.s.gm,f.g+f.s.gulp);if(o&&o.s.drain&&f.g>=1){f.g--;o.g=Math.min(o.s.gm,o.g+1)}p.l=0;ev(0,f.x,f.y,p.o);break}}
+   if(o&&o.s.nk)graze(f,p.o,10*pw);else knock(f,nx,ny,BASE_KNOCK*(.35+.65*pw)*(p.wk||1)*(p.kx||1),p.o,p.st===4?0:10*pw,o?o.s.zap:1);if(o){inkUp(f,o);if(o.s.pull){f.pl=50;f.po=o.i}if(o.s.cheese&&!(f.ch>0)){f.ch=180;f.co=o.i}o.cb=(o.cb||0)+1;if(o.s.lose)f.g=Math.max(0,f.g-o.s.lose)}if(f.s.gulp)f.g=Math.min(f.s.gm,f.g+f.s.gulp);if(o&&o.s.drain&&f.g>=1){f.g--;o.g=Math.min(o.s.gm,o.g+1)}p.l=0;ev(0,f.x,f.y,p.o);break}}
  W.ps=W.ps.filter(p=>p.l>0);ram();moveFx();if(W.over)W.over++;
  if(W.tl>0&&W.cd<50&&!W.over&&--W.tl===0){W.over=1;W.order=[...W.fs].sort((a,b)=>(b.ko-b.fall)-(a.ko-a.fall)||a.fall-b.fall);SND.win()}}
 // 体当たり: 速さがのると爆発して両方飛ぶ。速かったほうは少しだけ飛びにくい
