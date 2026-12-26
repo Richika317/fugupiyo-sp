@@ -263,7 +263,7 @@ addEventListener('pointerdown',e=>{if(e.pointerType==='touch')touched=true},true
 function clearInput(i,hold){buf[i]=0;if(!i)mouse.q=PAD.q=null;if(hold){if(!i)mouse.hold=PAD.hold=0;KY.n=KY.t=0;for(const k of MAP)for(const c of k[4])key[c]=0}} // hold: 押しっぱなしもやめさせる(押し直すまで撃たない)
 // ためうんち(ゴリラ): うんちのボタンを押しているあいだ大きくなり、はなすと出る
 function holdShot(f){if(f.stun>0){f.hold=0;return null}const kd=MAP.some(k=>k[4].some(c=>key[c]));
- if(PAD.q){f.hq=PAD.q.s;PAD.q=null;f.hold=f.hold||1;f.hr=0;f.hk=2}else if(mouse.q){f.hq=mouse.q.s;mouse.q=null;f.hold=f.hold||1;f.hr=f.hk=0}else if(buf[0]){buf[0]=0;f.hold=f.hold||1;f.hr=0;f.hk=1}
+ if(PAD.q&&PAD.q.s<0){f.hq=PAD.q.s;PAD.q=null;f.hold=f.hold||1;f.hr=0;f.hk=2}else if(mouse.q&&mouse.q.s<0){f.hq=mouse.q.s;mouse.q=null;f.hold=f.hold||1;f.hr=f.hk=0}else if(buf[0]){buf[0]=0;f.hold=f.hold||1;f.hr=0;f.hk=1}
  if(!f.hold)return null;if(f.hk===2?PAD.hold===f.hq:f.hk?kd:mouse.hold===f.hq){f.hold=Math.min(61,f.hold+1);f.hr=0;return Z}
  if(f.cool||f.g<f.s.cost){if(++f.hr>20)f.hold=0;return Z} // まだ撃てないときは、少しだけ待つ
  const ch=(f.hold-1)/60;let ax,ay;if(f.hk){const q=f.hk===2?f.hq:cfg.kd?1:-1,x=KY.x,y=KY.y;ax=x*q;ay=x||y?y*q:1}else{const[wx,wy]=toW(mouse.x,mouse.y);ax=wx-f.x;ay=wy-f.y;if(Math.hypot(ax,ay)<14){ax=0;ay=1}else{ax*=f.hq;ay*=f.hq}}return{fire:true,ax,ay,ch}}
@@ -299,8 +299,8 @@ function padPoll(){let P=null;try{for(const p of navigator.getGamepads?navigator
     else if(E(9)){const b=sc.id==='sel'?$('go'):sc.id==='pzD'?$('resume'):sc.id==='resD'?$('again'):null;if(b&&seen_(b))b.click()}}}}
  for(let n=0;n<16;n++)PAD.was[n]=d(n)}
 addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&Math.abs(e.movementX)+Math.abs(e.movementY)>3&&document.body.classList.contains('pad')){document.body.classList.remove('pad');if(PAD.el)PAD.el.classList.remove('padon');PAD.el=null}});
-function human(i,f){if(!i&&PAD.hold&&!f.s.hold&&++PAD.n>22&&!f.cool&&!f.stun&&f.g>=f.s.cost&&!PAD.q){PAD.q={s:PAD.hold,t:4};PAD.n=8}
- if(!i&&mouse.hold&&!f.s.hold&&++mouse.n>22&&!f.cool&&!f.stun&&f.g>=f.s.cost&&!mouse.q){mouse.q={s:mouse.hold,x:mouse.x,y:mouse.y,t:4};mouse.n=8} // 長押しで連射
+function human(i,f){if(!i&&PAD.hold&&!(f.s.hold&&PAD.hold<0)&&++PAD.n>22&&!f.cool&&!f.stun&&f.g>=f.s.cost&&!PAD.q){PAD.q={s:PAD.hold,t:4};PAD.n=8}
+ if(!i&&mouse.hold&&!(f.s.hold&&mouse.hold<0)&&++mouse.n>22&&!f.cool&&!f.stun&&f.g>=f.s.cost&&!mouse.q){mouse.q={s:mouse.hold,x:mouse.x,y:mouse.y,t:4};mouse.n=8} // 長押しで連射
  let x=0,y=0,fire=false;MAP.forEach((k,m)=>{if(W.humans>1&&m!==i)return;x+=(key[k[1]]|0)-(key[k[0]]|0);y+=(key[k[3]]|0)-(key[k[2]]|0)});
  if(!i&&(PAD.x||PAD.y)){x=PAD.x;y=PAD.y}
  if(!i){if(x||y){KY.x=x;KY.y=y;KY.t=7}else if(KY.t>0){KY.t--;x=KY.x;y=KY.y}else KY.x=KY.y=0; // 矢印をはなした直後のスペースでも、その向きに出す
