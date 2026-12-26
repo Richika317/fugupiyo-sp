@@ -120,7 +120,7 @@ function fighter(i,c,x,demo){return{i,c,s:CH[c],hu:-1,peer:null,nm:'',x,y:-RAD-9
 function world(slots,demo){const st=ST[G.stage];Object.assign(B,st.b);const fs=[];let h=0;
  const on=slots.filter(s=>s.r!=='off').length,mw=st.mk()[0].w*.86;
  slots.forEach((s,i)=>{if(s.r==='off')return;const f=fighter(i,s.c,on>4?-mw+2*mw*fs.length/(on-1):st.sp[fs.length],demo);if(s.r==='you')f.hu=h++;f.peer=s.p||null;f.nm=s.n||'';fs.push(f)});
- return{fs,zn:[],zid:0,ps:[],fx:[],ev:[],eid:0,pid:0,sol:st.mk(),t:0,demo,humans:h,cd:demo?0:128,over:0,tl:!demo&&G.rule?G.time*3600:0,order:[],shake:0,guest:false,cam:{x:0,y:-120,s:.5}}}
+ return{fs,zn:[],zid:0,ps:[],fx:[],ev:[],eid:0,pid:0,sol:st.mk(),t:0,demo,humans:h,cd:demo?0:206,over:0,tl:!demo&&G.rule?G.time*3600:0,order:[],shake:0,guest:false,cam:{x:0,y:-120,s:.5}}}
 // ---------- 演出 ----------
 function burst(x,y,n,col,v,o={}){for(let i=0;i<n;i++){const a=R(0,6.283),k=R(.25,1)*v;W.fx.push({k:o.box?'box':'dot',x,y,z:R(-20,20),vx:Math.cos(a)*k,vy:Math.sin(a)*k,vz:R(-1,1)*v*.5,r:R(4,10)*(o.r||1),col,l:1,d:o.d||.026,g:o.g??.1})}}
 const say=(s,x,y,col)=>W.fx.push({k:'txt',s,x,y,z:0,vx:0,vy:-1,vz:0,col,l:1,d:.017,g:0});
@@ -238,7 +238,7 @@ function moveFx(){for(const p of W.fx){p.x+=p.vx;p.y+=p.vy;p.z+=p.vz;p.vy+=p.g;p
 function blast(p,skip){const o=ownerOf(p);ev(0,p.x,p.y,p.o);for(const f of W.fs)if(f!==skip&&f.i!==p.o&&!f.dead&&!f.out&&!f.inv){const dx=f.x-p.x,dy=f.y-p.y,d=Math.hypot(dx,dy)||1;if(d<125)knock(f,dx/d,dy/d-.3,BASE_KNOCK*.75*o.s.pw,p.o,7*o.s.pw)}}
 const Z={fire:false,ax:0,ay:0};
 function control(f){if(W.cd>49||W.over)return Z;if(f.hu>=0)return human(f.hu,f);if(f.peer)return remote(f);return think(f)}
-function step(){W.t++;if(W.cd>0){W.cd--;if(!W.demo){if(W.cd%26===23&&W.cd>50)SND.cnt();if(W.cd===49)SND.go()}}
+function step(){W.t++;if(W.cd>0){W.cd--;if(!W.demo){if(W.cd%26===23&&W.cd>50&&W.cd<128)SND.cnt();if(W.cd===49)SND.go()}}
  moveSol();
  for(const f of W.fs){if(f.dead)continue;if(f.ec&&--f.ec.t<=0){if(!f.out)spawnPoo(f,f.ec.a,f.ec.m||.8);if(--f.ec.n>0)f.ec.t=6;else f.ec=null}
   if(f.out>0){if(--f.out===0){const q=W.sol[0];f.x=q.x+R(-80,80);f.y=-400;f.vx=f.vy=f.rot=0;f.stun=f.hs=0;f.inv=120;f.land=1;f.frz=30;f.br=0;f.on=null;f.hitT=0;f.n=f.s.duck?3:f.s.armor?1:0;f.nt=f.ink=f.fl=f.bb=f.rv=f.ch=f.rt=f.hold=f.idle=f.stk=f.stt=f.slp=0;f.sz=1;if(f.hu>=0)clearInput(f.hu,true);f.g=f.s.gm;f.rate=G.rate?0:100;f.by=-1;f.hc++}continue}

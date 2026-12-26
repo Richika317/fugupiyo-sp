@@ -66,7 +66,7 @@ function applySnap(s){if(!Array.isArray(s.f)||!Array.isArray(s.p)||!Array.isArra
  W.zn=(Array.isArray(s.z)?s.z:[]).slice(0,32).filter(Array.isArray).map(z=>({id:int(z[0],0,1e9),k:int(z[1],0,3),o:int(z[2],0,7),x:num(z[3],-2e3,2e3),y:num(z[4],-2e3,2e3),l:int(z[5],0,400)}));
  W.ps=L.concat(W.ps.filter(p=>p.id<0&&!p.used&&p.age<30));
  const first=NET.le<0;for(const e of s.e.slice(0,8)){if(!Array.isArray(e))continue;const id=int(e[0],0,1e9);if(id>NET.le){NET.le=id;if(!first||t<240)EV[int(e[1],0,EV.length-1)](num(e[2],-2e3,2e3),num(e[3],-2e3,2e3),int(e[4],0,7))}}if(NET.le<0)NET.le=0}
-function guestStep(){W.t++;if(W.cd>0){W.cd--;if(W.cd%26===23&&W.cd>50)SND.cnt();if(W.cd===49)SND.go()}moveSol();
+function guestStep(){W.t++;if(W.cd>0){W.cd--;if(W.cd%26===23&&W.cd>50&&W.cd<128)SND.cnt();if(W.cd===49)SND.go()}moveSol();
  for(const f of W.fs){if(f.dead||f.out)continue;const hs=f.hs>0;if(hs)f.hs--;else tick(f);if(f.hu>=0){const shot=hs?false:body(f,W.cd>49||W.over?Z:human(f.hu,f));if(f.x<B.l||f.x>B.r||f.y<B.t||f.y>B.b){f.x=clamp(f.x,B.l,B.r);f.y=clamp(f.y,B.t,B.b)}if(shot){NET.n++;NET.ax=r2(f.sx);NET.ay=r2(f.sy);NET.c=r2(f.bc||0)}NET.k++;NET.hist[NET.k]={x:f.x,y:f.y,vx:f.vx,vy:f.vy,g:f.g};delete NET.hist[NET.k-150]}
   else if(!hs){if(!f.gon)f.vy+=G0*f.s.gr*(f.fl>0?.45:1);const ex=(f.ex||0)*.2,ey=(f.ey||0)*.2;f.ex=(f.ex||0)-ex;f.ey=(f.ey||0)-ey;f.x+=f.vx+ex;f.y+=f.vy+ey;f.on=f.gon?1:null;f.sq*=.9;if(f.hitT)f.hitT--;if(f.stun)f.stun--;if(f.uc)f.uc--;f.rot+=f.gon?f.vx/RAD:f.vx*(f.hitT?.05:.012);if(!f.hitT&&(!f.gon||Math.abs(f.vx)<.35)){const w=Math.round(f.rot/6.283)*6.283;f.rot+=(w-f.rot)*.09}}}
  stepZones();for(const p of W.ps)movePoo(p);W.ps=W.ps.filter(p=>p.l>0);moveFx();if(W.over)W.over++;if(W.tl>0&&W.cd<50&&!W.over)W.tl--;
