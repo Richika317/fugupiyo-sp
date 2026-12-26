@@ -57,7 +57,7 @@ const MODEL=[
  g=>{ // うさぎ
   ball(g,'#ffffff',0,0,0,27);both(k=>{ball(g,'#ffffff',k*9,38,-1,5.6,17,3.8,-.1,0,-k*.14);ball(g,'#ffb3c4',k*9.2,38,1.8,3.2,13,2.2,-.1,0,-k*.14);ball(g,'#ffffff',k*3.6,-4,25,4.8,4,4)});face(g,{e:.42,h:.14,c:'#7a1f34'});nose(g,'#ff7f96',0,2);limbs(g,'#ffffff',{r:4});feet(g,'#ffffff',6.4);ball(g,'#ffffff',0,-8,-27,6.5)}];
 // ---------- 追加の32匹 ----------  zoo: 体・おなか・耳・口もと・鼻・手足をまとめて作る
-const TALL={15:26,28:18,19:20,20:18,34:18,35:24,42:18,44:30,45:26,47:22};
+const TALL={83:20,15:26,28:18,19:20,20:18,34:18,35:24,42:18,44:30,45:26,47:22};
 const spike=(g,c,a,b,r,len,R0=28)=>{const[x,y,z]=at(a,b,R0),m=cone(g,c,x,y,z,r,len);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(x,y,z).normalize());return m};
 const spot=(g,c,a,b,s=4,r=26.6)=>{const m=ball(g,c,...at(a,b,r),s,s*.92,1.7);m.lookAt(...at(a,b,90));return m};
 const ring=(g,c,y,w=1.7)=>{const q=Math.sqrt(27*27-y*y),m=new THREE.Mesh(new THREE.TorusGeometry(q-.5,w,8,36),mat(c));m.rotation.x=Math.PI/2;m.position.y=y;g.add(m)};
@@ -146,7 +146,11 @@ Object.assign(TALL,{80:26,81:16,82:18});
 MODEL.push(
  g=>{zoo(g,{b:'#ffffff',l:'#fdf3ff',ear:['point','#ffffff','#ffc4dc',12],arm:'#ffffff',ft:'#ffd23a',fs:5,eye:{h:.16,c:'#4a2a7a',cheek:'#ff9fd0'}});cone(g,'#ffd23a',0,33,13,4.4,23,.35);ball(g,'#ffe6f2',0,-6,22,10,7.4,8);both(k=>ball(g,'#d98ab0',k*3.4,-5,29.6,1.1,1.5,.8));const C=['#ff7f9f','#ffb24a','#ffe45c','#7fdc8a','#6fb8ff','#b98aff'];C.forEach((c,i)=>{ball(g,c,(i%2?3:-3),28-i*i*.9,1-i*6.4,6.4,7,6);ball(g,c,0,-2+i*2.4,-30-i*3.2,6.4-i*.5)})}, // ユニコーン
  g=>{zoo(g,{b:'#4a5563',l:'#d9dfe4',arm:'#39434f',ao:{r:3,l:9},eye:{e:.56,h:.24,s:3}});const m=new THREE.Mesh(new THREE.TorusGeometry(13,2.6,10,26,2.3),mat('#7a8794'));m.position.set(0,-14,21);m.rotation.z=.42;g.add(m);both(k=>{for(let i=0;i<9;i++)ball(g,'#2c343d',k*(13+i*2.9),-3+Math.sin(i*.55)*7,24-i*.9,1.5);for(let i=0;i<5;i++)ball(g,'#2c343d',k*(7+i*1.6),-15-i*1.7,24+i*.6,1.2)});ball(g,'#39434f',0,-4,-34,3,12,10);cone(g,'#39434f',0,30,-8,7,12,-.5,0,0,.3)}, // ナマズ
- g=>{zoo(g,{b:'#ffc2d4',l:'#ffe6ee',arm:'#ffb0c6',ft:'#ffb0c6',eye:{e:.54,h:.1,s:3.6,cheek:'#ff8fae'}});both(k=>{for(let i=0;i<3;i++){const a=.35+i*.5;for(let j=0;j<5;j++)ball(g,j%2?'#ff6f94':'#ff8fae',k*(24+Math.cos(a-.3)*j*4.2),9+Math.sin(a-.3)*(8+j*4.4)-i*3,-3,3.4-j*.35)}});const m=new THREE.Mesh(new THREE.TorusGeometry(9,1,8,22,2.3),mat('#c2557a'));m.position.set(0,4,25);m.rotation.z=3.56;g.add(m);ball(g,'#ffb0c6',0,-6,-34,3,10,12)}); // ウーパー
+ g=>{zoo(g,{b:'#ffc2d4',l:'#ffe6ee',arm:'#ffb0c6',ft:'#ffb0c6',eye:{e:.54,h:.1,s:3.6,cheek:'#ff8fae'}});both(k=>{for(let i=0;i<3;i++){const a=.35+i*.5;for(let j=0;j<5;j++)ball(g,j%2?'#ff6f94':'#ff8fae',k*(24+Math.cos(a-.3)*j*4.2),9+Math.sin(a-.3)*(8+j*4.4)-i*3,-3,3.4-j*.35)}});const m=new THREE.Mesh(new THREE.TorusGeometry(9,1,8,22,2.3),mat('#c2557a'));m.position.set(0,4,25);m.rotation.z=3.56;g.add(m);ball(g,'#ffb0c6',0,-6,-34,3,10,12)}, // ウーパー
+ g=>{zoo(g,{b:'#8a5230',l:'#c08a5c',arm:'#7a4526',ft:'#e8d6b8',eye:{e:.46,h:.2}});for(let i=0;i<11;i++){const a=i/11*6.283;ball(g,i%2?'#6b3a1f':'#7a4526',Math.cos(a)*25.5,-9-i%2*3,Math.sin(a)*25.5,8,11,6,0,-a)}
+  ball(g,'#6b3a1f',0,25,-1,15,10,14);ball(g,'#7a4526',-6,29,5,7,7,7);ball(g,'#7a4526',6,29,5,7,7,7);ball(g,'#6b3a1f',0,33,2,6,6,6);
+  both(k=>{ball(g,'#7a4526',k*28,7,-3,9,12,3.6,0,k*.35);ball(g,'#d9a27e',k*28.4,6,-.6,5.6,8,2.4,0,k*.35);[[9,-9,27,3.6],[13,-14,31,3.4],[16.5,-17,35.5,3.1],[18.5,-16.5,40,2.7],[18.5,-13,43.5,2.2],[17.4,-9.4,45.2,1.6]].forEach(([x,y,z,q])=>ball(g,'#fffaf0',k*x,y,z,q))});
+  [[0,-1,29,6.4],[0,-6,33.5,5.8],[0,-11,36,5.2],[0,-16,38,4.7],[0,-19,42,4.3]].forEach(q=>ball(g,'#8a5230',...q))}); // マンモス
 // 1匹は数十個の部品でできているので、動かない部分をまとめて1つの形にしておく(色は頂点に持たせる)。描画が軽くなる
 const BAKE=[],BM={};
 function merge(root,skip){const L={},inv=root.matrixWorld.clone().invert(),M=new THREE.Matrix4(),N=new THREE.Matrix3(),v=new THREE.Vector3();

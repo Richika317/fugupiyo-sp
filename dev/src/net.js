@@ -48,7 +48,7 @@ function remote(f){const i=NET.inp[f.peer];if(!i)return Z;const n=int(i.n,0,1e9)
  const q=f.nf;if(!q)return Z;if(--q.t<0){f.nf=null;return Z}if(f.br>0||f.frz>0||f.stun>0?f.uc>0||!(f.stun>0):f.cool||f.g<f.s.cost-.12)return Z;f.nf=null;return{fire:true,ax:q.ax,ay:q.ay,ch:q.ch}}
 const bytes=o=>new TextEncoder().encode(JSON.stringify(o)).length;
 // 特技の状態(スミ・羽・はずみ・逆向き・チーズなど)。何もないときは送らない
-const EX=['ink','fl','bb','rv','ch','co','n','sh','hold','stk','so','slp'],exOut=f=>{const a=EX.map(k=>f[k]);return a.some((v,i)=>i===5||i===10?0:v)?[a]:[]};
+const EX=['ink','fl','bb','rv','ch','co','n','sh','hold','stk','so','slp','rf'],exOut=f=>{const a=EX.map(k=>f[k]);return a.some((v,i)=>i===5||i===10?0:v)?[a]:[]};
 const exIn=(f,a)=>EX.forEach((k,i)=>{if(k==='hold'&&f.hu>=0)return;f[k]=Array.isArray(a)?int(a[i],k==='co'?-1:0,600):k==='co'?-1:0});
 function sendSnap(){if(!NET.room)return;const s={m:NET.h.m,q:++NET.q,t:W.t,cd:W.cd,ov:W.over,tl:W.tl,
  f:W.fs.map(f=>[r1(f.x),r1(f.y),r2(f.vx),r2(f.vy),f.on?1:0,r2(f.g),r1(f.rate),f.stock,f.ko,f.out,f.dead?1:0,f.fall,f.hc,f.k,f.hitT,f.stun,Math.min(f.uc,UC),f.inv,f.hs,...exOut(f)]),
@@ -61,14 +61,14 @@ function sendSnap(){if(!NET.room)return;const s={m:NET.h.m,q:++NET.q,t:W.t,cd:W.
 function guestStart(h){G={...h.g};beginMatch(world(h.sl.map(s=>({c:s.c,r:s.p===NET.me?'you':'cpu',n:s.n}))));W.guest=true;NET.le=-1;NET.hist={};NET.k=0;NET.q=0;NET.seen=performance.now()}
 function applySnap(s){if(!Array.isArray(s.f)||!Array.isArray(s.p)||!Array.isArray(s.e))return;const t=int(s.t,0,1e9);if(Math.abs(t-W.t)>4)W.t=t;W.cd=int(s.cd,0,400);W.tl=int(s.tl,0,18000);const ov=int(s.ov,0,1e6);if(ov&&!W.over){W.over=1;SND.win()}
  s.f.slice(0,8).forEach((a,i)=>{const f=W.fs[i];if(!f||!Array.isArray(a))return;const x=num(a[0],-2e3,2e3),y=num(a[1],-2e3,2e3),vx=num(a[2],-40,40),vy=num(a[3],-40,40),g=num(a[5],0,10);
-  f.rate=num(a[6],0,150);f.stock=int(a[7],0,99);f.ko=int(a[8],0,99);const out=int(a[9],0,200),dead=!!a[10],back=f.out&&!out;f.out=out;f.dead=dead;f.fall=int(a[11],0,99);f.inv=int(a[17],0,300);exIn(f,a[19]);const hc=int(a[12],0,1e9),hit=hc!==f.hc;f.hc=hc;
+  f.rate=num(a[6],0,150);f.stock=int(a[7],0,99);f.ko=int(a[8],0,99);const out=int(a[9],0,200),dead=!!a[10],back=f.out&&!out;if(back)f.lt=0;f.out=out;f.dead=dead;f.fall=int(a[11],0,99);f.inv=int(a[17],0,300);exIn(f,a[19]);const hc=int(a[12],0,1e9),hit=hc!==f.hc;f.hc=hc;
   if(f.hu>=0){const h=NET.hist[int(a[13],0,1e9)];
    if(hit||back||out||dead){Object.assign(f,{x,y,vx,vy,g,on:null,stun:int(a[15],0,99),hs:int(a[18],0,12)});if(G.uc)f.uc=int(a[16],0,UC);f.hitT=int(a[14],0,60);NET.hist={};if(back){f.frz=30;f.vx=f.vy=0;clearInput(f.hu,true)}}
    else if(h){const ex=x-h.x,ey=y-h.y,eu=vx-h.vx,ew=vy-h.vy,eg=g-h.g,q=Math.hypot(ex,ey)>90?1:.22;f.x+=ex*q;f.y+=ey*q;f.vx+=eu*q;f.vy+=ew*q;f.g=clamp(f.g+eg*q,0,f.s.gm);for(const k in NET.hist){const z=NET.hist[k];z.x+=ex*q;z.y+=ey*q;z.vx+=eu*q;z.vy+=ew*q;z.g+=eg*q}}}
   else{f.vx=vx;f.vy=vy;f.g=g;f.stun=int(a[15],0,99);f.hs=int(a[18],0,12);f.uc=G.uc?int(a[16],0,UC):1e9;f.gon=!!a[4];if(Math.abs(vx)>1)f.face=sg(vx);if(hit)f.hitT=int(a[14],0,60);if(back||Math.hypot(x-f.x,y-f.y)>160){f.x=x;f.y=y;f.ex=f.ey=0}else{f.ex=x-f.x;f.ey=y-f.y}}});
  const have=new Map(W.ps.map(p=>[p.id,p])),L=[];for(const a of s.p.slice(0,60)){if(!Array.isArray(a))continue;const id=int(a[0],0,1e9),o=int(a[1],0,7),x=num(a[2],-2e3,2e3),y=num(a[3],-2e3,2e3);let p=have.get(id);const mine=W.fs[o]&&W.fs[o].hu>=0;
   if(!p){const g=mine&&W.ps.find(q=>q.id<0&&!q.used);if(g){g.used=true;p={...g,id}}else{p={id,x,y,a:R(0,6),age:0};if(!mine)SND.fire()}}
-  if(mine){p.x+=(x-p.x)*.15;p.y+=(y-p.y)*.15}else{p.x+=(x-p.x)*.5;p.y+=(y-p.y)*.5}p.o=o;p.vx=num(a[4],-40,40);p.vy=num(a[5],-40,40);p.l=1;p.age=int(a[6],0,1e5);const cs=W.fs[o]?W.fs[o].s:CH[0];p.r=cs.grow?Math.min(50,17+p.age*.5):a.length>7?num(a[7],8,60,30):cs.pr;p.b=cs.bnc;p.st=int(a[8],0,4);p.sp=int(a[9],0,1);L.push(p)}
+  if(mine){p.x+=(x-p.x)*.15;p.y+=(y-p.y)*.15}else{p.x+=(x-p.x)*.5;p.y+=(y-p.y)*.5}p.o=o;p.vx=num(a[4],-40,40);p.vy=num(a[5],-40,40);p.l=1;p.age=int(a[6],0,1e5);const cs=W.fs[o]?W.fs[o].s:CH[0];p.r=cs.grow?Math.min(50,17+p.age*.5):a.length>7?num(a[7],8,90,30):cs.pr;p.b=cs.bnc;p.st=int(a[8],0,5);p.sp=int(a[9],0,1);L.push(p)}
  W.zn=(Array.isArray(s.z)?s.z:[]).slice(0,32).filter(Array.isArray).map(z=>({id:int(z[0],0,1e9),k:int(z[1],0,3),o:int(z[2],0,7),x:num(z[3],-2e3,2e3),y:num(z[4],-2e3,2e3),l:int(z[5],0,400)}));
  W.ps=L.concat(W.ps.filter(p=>p.id<0&&!p.used&&p.age<30));
  const first=NET.le<0;for(const e of s.e.slice(0,8)){if(!Array.isArray(e))continue;const id=int(e[0],0,1e9);if(id>NET.le){NET.le=id;if(!first||t<240)EV[int(e[1],0,EV.length-1)](num(e[2],-2e3,2e3),num(e[3],-2e3,2e3),int(e[4],0,7))}}if(NET.le<0)NET.le=0}
