@@ -171,7 +171,9 @@ MODEL.push(
   const h=new THREE.Vector3(0,.55,1).normalize(),q=(k,s,c)=>{const m=put(g,CONE,c,h.x,17+h.y*k,19+h.z*k,s,7.5,s);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),h)};for(let i=0;i<8;i++)q(6+i*4.6,5.6-i*.62,i%2?'#ffd98a':'#fff6df');
   ball(g,'#7a9fbb',0,-4,-30,7,6,9);both(k=>ball(g,'#7a9fbb',k*9,-1,-39,9.5,2.6,6,0,-k*.5,k*.25));ball(g,'#4d6c84',0,-6,27.4,3.6,1.3,1)}, // イッカク
  g=>{zoo(g,{b:'#f2bd55',l:'#fff6df',ear:['round','#f2bd55','#5a3a1c',6.6],muz:'#fff6df',nose:[INK],arm:'#f2bd55',ao:{l:11,d:7},ft:'#fff6df',eye:{e:.4,h:.2}});for(const[a,b]of[[0,1.1],[.55,.95],[-.55,.95],[1.15,.55],[-1.15,.55],[1.3,.05],[-1.3,.05],[1.7,.8],[-1.7,.8],[2,.25],[-2,.25],[2.6,.7],[-2.6,.7],[3.1,.3],[1.75,-.35],[-1.75,-.35],[2.5,-.1],[-2.5,-.1]])spot(g,'#3a2616',a,b,3.2,27);
-  both(k=>{put(g,CYL,'#3a2616',k*6.4,-1,26.6,1,10,1,.2,0,k*.28)});tail(g,'#f2bd55',[[0,-8,-29,4.4],[0,-5,-35,4.2,'#3a2616'],[0,0,-40,4],[0,6,-43,3.8,'#3a2616'],[0,12,-44,4.4,'#fff6df']])}); // チーター
+  both(k=>{put(g,CYL,'#3a2616',k*6.4,-1,26.6,1,10,1,.2,0,k*.28)});tail(g,'#f2bd55',[[0,-8,-29,4.4],[0,-5,-35,4.2,'#3a2616'],[0,0,-40,4],[0,6,-43,3.8,'#3a2616'],[0,12,-44,4.4,'#fff6df']])}, // チーター
+ g=>{zoo(g,{b:'#9aa3b5',ft:'#e8646a',fs:5.4,eye:{e:.44,h:.26,s:4}});bellyP(g,'#b9c0cf',20,-9);both(k=>{const[x,y,z]=at(k*.44,.26,25.3);ball(g,'#ff9a3a',x,y,z,6,6.6,1.6,0,k*.44,0)});for(let i=0;i<14;i++){const a=i/14*6.283;ball(g,i%2?'#3fae86':'#8a5cc4',Math.sin(a)*25.6,-4-i%2*4,Math.cos(a)*25.6,6.4,5.4,3,0,a)}
+  beak(g,'#4a4452',.8,1);both(k=>ball(g,'#ffffff',k*1.8,4.6,29.4,2.4,1.8,2.2));wings(g,'#7f889c',.85);for(const k of[-1,0,1])ball(g,'#6c7488',k*5,-7,-33,3.6,2.6,12,.3,k*.22,0)}); // ハト
 // 1匹は数十個の部品でできているので、動かない部分をまとめて1つの形にしておく(色は頂点に持たせる)。描画が軽くなる
 const BAKE=[],BM={};
 function merge(root,skip){const L={},inv=root.matrixWorld.clone().invert(),M=new THREE.Matrix4(),N=new THREE.Matrix3(),v=new THREE.Vector3();
