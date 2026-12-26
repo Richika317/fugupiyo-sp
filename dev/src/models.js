@@ -167,8 +167,34 @@ function tex(w,h,f,rep){const c=document.createElement('canvas');c.width=w;c.hei
 const TX={
  wood:()=>tex(512,256,(g,w,h)=>{g.fillStyle='#dda662';g.fillRect(0,0,w,h);for(let i=0;i<46;i++){g.strokeStyle=i%3?'#c98d49':'#edc084';g.lineWidth=1+i%4;const y=i*h/46;g.beginPath();g.moveTo(0,y);g.bezierCurveTo(w*.3,y-9*Math.sin(i),w*.6,y+10*Math.cos(i*1.7),w,y);g.stroke()}})};
 const TC={},T_=k=>TC[k]||(TC[k]=TX[k]());
-function stageMesh(s){const g=new THREE.Group();g.position.set(s.x,-s.y,0);const S=o=>new THREE.MeshStandardMaterial({roughness:.45,...o});
- const m=S({map:T_('wood')}),dk=S({map:T_('wood'),color:'#b98a5e'}),z=s.thin?125:270,box=(w,h,d,y,mt)=>{const a=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mt);a.position.y=y;a.castShadow=a.receiveShadow=true;g.add(a)};
- if(s.thin)box(s.w*2,s.h,z,-s.h/2,m);else{const t=s.h*.36;box(s.w*2,t,z,-t/2,m);box(s.w*2-10,s.h-t,z-12,-t-(s.h-t)/2,dk);for(const k of[-.72,0,.72]){const c=new THREE.Mesh(CYL,S({color:'#6b4424'}));c.scale.set(9,3,9);c.rotation.x=Math.PI/2;c.position.set(k*s.w,-t/2,z/2+1);g.add(c)}}
+// 足場。下をくぐれるように、当たり判定(幅 s.w、厚さ s.h)より下には何もつけない
+Object.assign(TX,{
+ // 終点: 暗い金属の床。うすい線と、まん中の紋章
+ deck:()=>tex(2048,1024,(g,w,h)=>{const q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,'#5d6596');q.addColorStop(1,'#7f89bb');g.fillStyle=q;g.fillRect(0,0,w,h);for(let y=0;y<4;y++)for(let x=0;x<12;x++){g.fillStyle=(x*7+y*5)%3?'#ffffff08':'#0b0d181c';g.fillRect(x*w/12+3,y*h/4+3,w/12-6,h/4-6)}
+  g.strokeStyle='#39406b';g.lineWidth=5;for(let x=1;x<12;x++){g.beginPath();g.moveTo(x*w/12,0);g.lineTo(x*w/12,h);g.stroke()}for(let y=1;y<4;y++){g.beginPath();g.moveTo(0,y*h/4);g.lineTo(w,y*h/4);g.stroke()}
+  g.save();g.translate(w/2,h/2);g.scale(1,1.42);for(const[r,l,c]of[[300,16,'#a9f0ff'],[262,5,'#a9f0ffb0'],[120,8,'#d9c8ff']]){g.strokeStyle=c;g.lineWidth=l;g.beginPath();g.arc(0,0,r,0,7);g.stroke()}g.strokeStyle='#d9c8ff';g.lineWidth=9;for(let i=0;i<8;i++){const a=i*Math.PI/4;g.beginPath();g.moveTo(Math.cos(a)*138,Math.sin(a)*138);g.lineTo(Math.cos(a)*(i%2?205:250),Math.sin(a)*(i%2?205:250));g.stroke()}g.restore();
+  g.strokeStyle='#a9f0ff';g.lineWidth=12;g.strokeRect(26,34,w-52,h-68)}),
+ hull:()=>tex(1024,256,(g,w,h)=>{const q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,'#5a6195');q.addColorStop(1,'#2b2f55');g.fillStyle=q;g.fillRect(0,0,w,h);g.strokeStyle='#1c1f3d';g.lineWidth=4;for(let i=0;i<=8;i++){g.beginPath();g.moveTo(i*w/8,0);g.lineTo(i*w/8+(i<4?26:i>4?-26:0),h);g.stroke()}g.strokeStyle='#ffffff22';g.lineWidth=2;g.beginPath();g.moveTo(0,h*.55);g.lineTo(w,h*.55);g.stroke()}),
+ // 戦場: 石だたみと石積み
+ pave:()=>tex(1024,512,(g,w,h)=>{g.fillStyle='#a1988a';g.fillRect(0,0,w,h);for(let y=0;y<5;y++)for(let x=-1;x<9;x++){const X=(x+(y%2)*.5)*w/8,v=(x*13+y*29+40)%5;g.fillStyle=['#cfc6b3','#c4baa5','#d8d0bf','#bdb39f','#cbc1ab'][v];g.fillRect(X+4,y*h/5+4,w/8-8,h/5-8);g.fillStyle='#ffffff30';g.fillRect(X+4,y*h/5+4,w/8-8,6);g.fillStyle='#5b8a4a55';if(v===1)g.fillRect(X+4,(y+1)*h/5-16,w/11,10)}}),
+ brick:()=>tex(1024,256,(g,w,h)=>{g.fillStyle='#6e6659';g.fillRect(0,0,w,h);for(let y=0;y<3;y++)for(let x=-1;x<9;x++){const X=(x+(y%2)*.5)*w/8,v=(x*7+y*11+30)%4;g.fillStyle=['#b0a591','#a59a86','#bab09c','#9b907d'][v];g.fillRect(X+3,y*h/3+3,w/8-6,h/3-6);g.fillStyle='#ffffff26';g.fillRect(X+3,y*h/3+3,w/8-6,5);g.fillStyle='#00000022';g.fillRect(X+3,(y+1)*h/3-10,w/8-6,7)}})});
+function stageMesh(s){const g=new THREE.Group();g.position.set(s.x,-s.y,0);const S=o=>new THREE.MeshStandardMaterial({roughness:.5,...o}),G_=(c,k=1.1)=>S({color:c,emissive:c,emissiveIntensity:k,roughness:.3}),put=(geo,m,x,y,z,sh=1)=>{const a=new THREE.Mesh(geo,m);a.position.set(x,y,z);a.castShadow=a.receiveShadow=!!sh;g.add(a);return a},box=(w,h,d,x,y,z,m,sh)=>put(new THREE.BoxGeometry(w,h,d),m,x,y,z,sh);
+ // 台形の柱(上の幅a、下の幅b、高さh、奥行きd)
+ const wedge=(a,b,h,d,y,z,m)=>{const p=new THREE.Shape();p.moveTo(-a,0);p.lineTo(a,0);p.lineTo(b,-h);p.lineTo(-b,-h);const e=new THREE.ExtrudeGeometry(p,{depth:d,bevelEnabled:false}),u=e.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,(u.getX(i)+a)/(2*a),1+u.getY(i)/h);return put(e,m,0,y,z-d/2,0)};
+ const slab=(w,h,d,sd,tp)=>{box(w,h,d,0,-h/2,0,sd);const q=put(new THREE.PlaneGeometry(w,d),tp,0,.4,0,0);q.rotation.x=-Math.PI/2;q.receiveShadow=true};
+ const W2=s.w,Z=s.thin?125:270;
+ if(!G.stage){ // 終点
+  const top=S({map:T_('deck'),color:'#8f95c4',roughness:.4}),side=S({color:'#343a68',roughness:.35}),hull=S({map:T_('hull'),roughness:.4}),cy=G_('#2bb8e6',.6),vi=G_('#7a45e0',.5);
+  slab(W2*2,20,Z,side,top);box(W2*2-4,5,Z+3,0,-24,0,cy,0);wedge(W2-4,W2*.97,s.h-28,Z-10,-27,0,hull);
+  for(const k of[-1,1]){const a=box(7,s.h-34,4,k*W2*.6,-30-(s.h-34)/2,Z/2-3,vi,0);a.rotation.z=-k*.16}box(W2*.5,5,4,0,-s.h*.62,Z/2-3,cy,0);
+ }else if(s.thin){ // 戦場のうすい足場
+  const st=S({map:T_('pave'),color:'#b3aa9c',roughness:.9}),br=S({color:'#8f8573',roughness:.85}),go=S({color:'#e2b04a',metalness:.25,roughness:.35});
+  slab(W2*2,s.h-5,Z,br,st);box(W2*2+2,5,Z+3,0,-s.h+2.5,0,go,0);
+ }else{ // 戦場
+  const st=S({map:T_('pave'),color:'#b3aa9c',roughness:.9}),bk=S({map:T_('brick'),color:'#b5ac9e',roughness:.9}),sd=S({color:'#857b6a',roughness:.9}),go=S({color:'#e2b04a',metalness:.25,roughness:.35}),gr=S({color:'#6f9f4d',roughness:1});
+  slab(W2*2,22,Z,sd,st);box(W2*2+3,6,Z+4,0,-25,0,go,0);box(W2*2-10,s.h-28,Z-12,0,-28-(s.h-28)/2,0,bk);
+  for(const k of[-.8,-.27,.27,.8])box(26,s.h-28,6,k*W2,-28-(s.h-28)/2,Z/2-4,sd,0);
+  for(const[x,w]of[[-.93,34],[-.5,20],[.42,24],[.95,30]]){const q=put(SPS,gr,x*W2,-29,Z/2-1,0);q.scale.set(w,9,5)}
+ }
  g.rotation.x=.1;
  return g}

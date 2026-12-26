@@ -1,20 +1,16 @@
-import sys
 from playwright.sync_api import sync_playwright
 from PIL import Image
 with sync_playwright() as p:
-    b=p.chromium.launch(args=['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist']);c=b.new_context(viewport={'width':960,'height':540});c.route('**/fonts.g*/**',lambda r:r.abort());g=c.new_page();er=[];g.on('pageerror',lambda e:er.append(str(e)));g.on('console',lambda m:er.append(m.text[:600]) if m.type in('error','warning') and 'GPU stall' not in m.text and 'ERR_' not in m.text else None);g.goto('http://localhost:8124/',wait_until='domcontentloaded');g.wait_for_function('typeof menu==="function"&&!!W')
-    im=[]
-    def s():g.screenshot(path='/tmp/q.png');im.append(Image.open('/tmp/q.png').convert('RGB'))
-    J="([st,t])=>{window.__env0=1;cfg.lock=false;cfg.gq=1;cfg.stage=st;cfg.slots=[{c:0,r:'you'},{c:36,r:'cpu'},{c:20,r:'cpu'},{c:78,r:'cpu'}];start();paused=true;W.cd=0;W.fs.forEach((f,i)=>{f.rate=[12,67,118,150][i];f.x=-240+i*160;f.y=-27;f.inv=0});W.t=t;for(let i=0;i<13;i++)render();0}"
-    for st,t in((0,300),(0,1300),(0,2300),(1,300),(1,1200),(1,2100),(1,3000)):g.evaluate(J,[st,t]);g.wait_for_timeout(300);s()
-    F="(js)=>{const st=n=>{for(let i=0;i<n;i++){step();render()}};window.th0=window.th0||think;think=()=>Z;paused=false;eval(js);paused=true;think=th0;0}"
-    g.evaluate(J,[0,300]);g.evaluate(F,"W.fs[1].x=W.fs[2].x-60;W.fs[1].vx=15;st(4)");s()
-    g.evaluate(F,"st(14)");s()
-    g.evaluate(J,[1,300]);g.evaluate(F,"W.fs[3].x=B.r+3;W.fs[3].y=-300;st(8)");s()
-    g.evaluate(J,[0,300]);g.evaluate(F,"W.fs[3].x=101;W.fs[3].y=B.t-3;st(24)");s();g.evaluate(F,"st(38)");s()
-    g.evaluate(J,[0,300]);g.evaluate(F,"W.fs[3].x=100;W.fs[3].y=B.t-3;st(12)");s()
-    g.evaluate(J,[0,300]);g.evaluate(F,"W.fs[2].dead=W.fs[3].dead=true;W.fs[1].stock=1;W.fs[1].rate=150;st(20);knock(W.fs[1],.9,-.4,14,0,10);st(5)");s();g.evaluate(F,"st(5)");s();g.evaluate(F,"st(16)");s()
-    print(er[:5])
-o=Image.new('RGB',(1920,1350))
-for i,q in enumerate(im):o.paste(q.resize((480,270)),(i%4*480,i//4*270))
-o.save('/home/claude/t/sky.png')
+    b=p.chromium.launch(args=['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist']);g=b.new_page(viewport={'width':1280,'height':720});g.route('**/fonts.g*/**',lambda r:r.abort());er=[];g.on('pageerror',lambda e:er.append(str(e)));g.on('console',lambda m:er.append(m.text[:500]) if m.type in('error','warning') and 'GPU stall' not in m.text and 'ERR_' not in m.text else None);g.goto('http://localhost:8124/',wait_until='domcontentloaded');g.wait_for_function('typeof menu==="function"&&!!W')
+    g.evaluate("$('wipe').style.display='none'")
+    o=Image.new('RGB',(1920,1080));k=0
+    for st,v in((0,0),(0,1),(1,0),(1,1),(1,2),(1,3)):
+        g.evaluate("([st,v])=>{window.__sky=v;cfg.lock=false;cfg.gq=1;cfg.stage=st;cfg.slots=[{c:0,r:'you'},{c:36,r:'cpu'},{c:20,r:'cpu'},{c:78,r:'cpu'}];start();paused=true;W.cd=0;W.fs.forEach((f,i)=>{f.rate=[12,67,118,150][i];f.x=[-300,-60,180,360][i];f.y=[-27,-260,-27,-180][i];f.inv=0});W.t=200;W.camInit=false;for(let i=0;i<9;i++)render();0}",[st,v]);g.wait_for_timeout(300);g.screenshot(path='/home/claude/t/c%d.png'%k);o.paste(Image.open('/home/claude/t/c%d.png'%k).convert('RGB').resize((640,360)),(k%3*640,k//3*360));k+=1
+    for st in(0,1):
+        g.evaluate("(st)=>{window.__sky=0;cfg.stage=st;start();paused=true;W.cd=0;W.fs.forEach((f,i)=>{f.x=[-700,-120,140,720][i];f.y=[-300,-27,-27,200][i];f.inv=0});W.t=200;W.camInit=false;for(let i=0;i<9;i++)render();0}",st);g.wait_for_timeout(700);g.screenshot(path='/home/claude/t/w%d.png'%st)
+    print(er)
+o.crop((0,0,1920,720)).save('/home/claude/t/calm.png')
+
+o=Image.new('RGB',(1920,1080))
+for i,f in enumerate(['c0','c1','c2','c5','w0','w1']):o.paste(Image.open('/home/claude/t/%s.png'%f).convert('RGB').resize((960,540)) if i>3 else Image.open('/home/claude/t/%s.png'%f).convert('RGB').resize((480,270)),((i-4)*960,270) if i>3 else (i*480,0))
+o.crop((0,0,1920,810)).save('/home/claude/t/calm2.png')
