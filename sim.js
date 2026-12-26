@@ -100,7 +100,7 @@ const CH=[
  mk('カブトムシ','つのなげ','体当たりした相手を真上に投げ飛ばす。自分は、相手の半分の時間で先に動ける',{rlift:1,ram:0.95,wt:0.846,pw:0.616}),
  mk('チョウ','まどわしの粉','撃つと粉が残る。さわった相手は、しばらく逆の向きに撃ってしまう',{pw:0.988,pg:-.055,air:1.5,rg:.8,gr:.8,wt:0.916,powder:1}),
  mk('ユニコーン','天からうんち','70%の確率で、相手の頭の上からも1つ落ちてくる（当たっても少ししか飛ばない）',{wt:0.924,bolt:1,pw:0.745,rg:.8,air:.8,cd:18}),
- mk('ナマズ','じしん','勢いよく着地すると、近くの地面にいる相手が飛ぶ',{quake:1,wt:1.039,up:1.08,pw:0.875}),
+ mk('ナマズ','じしん','勢いよく着地すると地震がおきて、地面にいる相手を全員、遠くにいてもふっとばす',{quake:1,wt:1.039,up:1.08,pw:0.875}),
  mk('ウーパー','ぷるぷる','地面に当たると、ボールのように大きくはね返る',{bouncy:.82,wt:0.967,pw:1.008,air:1.2}),
  mk('マンモス','どんどん成長','30秒かけて、体が3倍に大きく、重さが2倍になる。うんちはたまりにくい。ミスするともどる',{big:1,ram:.7,wt:1.32,pw:0.386,rg:.4,air:.4})];
 const COL=['#ff4fa3','#1cc4dc','#ff8a1f','#8a5cf0','#46c24e','#f2c500','#4a7dff','#ef4444'];
@@ -190,7 +190,7 @@ function body(f,c){const r_=rad(f);if(f.rv>0&&!f.peer&&c.fire)c={...c,ax:-c.ax,a
  for(const s of W.sol){if(s.thin&&(f.drop||f.vy<0||(was!==s&&py0>s.y-r_+3)||Math.abs(f.x-s.x)>s.w+8))continue;const px=clamp(f.x,s.x-s.w,s.x+s.w),py=clamp(f.y,s.y,s.y+s.h),dx=f.x-px,dy=f.y-py,d=Math.hypot(dx,dy);
   if(d>=r_+(was===s&&f.vy>=0?3:0))continue;
   if(f.y<=s.y&&Math.abs(dx)<r_*.6){if(f.vy>=(s.dy||0)-.5){f.y=s.y-r_*(Math.abs(dx)>0?Math.sqrt(1-(dx/r_)**2):1);
-    if(f.vy>2.4){if(f.s.quake&&f.vy>4.6&&!W.guest&&!f.stun){W.shake=Math.max(W.shake,12);burst(f.x-60,s.y,6,'#d8b98a',4);burst(f.x+60,s.y,6,'#d8b98a',4);for(const o of W.fs)if(o!==f&&!o.dead&&!o.out&&!o.inv&&o.on===s&&Math.abs(o.x-f.x)<210){knock(o,sg(o.x-f.x)*.45,-.9,BASE_KNOCK*.72,f.i,6);ev(3,o.x,o.y)}}
+    if(f.vy>2.4){if(f.s.quake&&f.vy>4.6&&!W.guest&&!f.stun){W.shake=Math.max(W.shake,12);burst(f.x-60,s.y,6,'#d8b98a',4);burst(f.x+60,s.y,6,'#d8b98a',4);for(const o of W.fs)if(o!==f&&!o.dead&&!o.out&&!o.inv&&o.on){knock(o,sg(o.x-f.x)*.45,-.9,BASE_KNOCK*.72,f.i,6);ev(3,o.x,o.y)}}
      if(f.vy>4){f.sq=.7;burst(f.x,s.y,4,'#ffffff',2,{g:0})}if(f.bb>0){f.vy=-Math.max(clamp(f.vy*1.3,8.8,12),f.vy*.92);f.vx*=1.08;if(!W.guest&&G.rate)f.rate=Math.min(150,f.rate+1)}else{f.vy*=-(f.s.bouncy||.34);if(f.s.hop)f.bo=60}}else{f.vy=0;f.on=s}
     f.vx*=f.s.fr;if(dx)f.vx+=sg(dx)*.12}}
   else if(!s.thin&&d<.01){ // 速すぎて板の中に入ったら、いちばん近い面から外へ出す
