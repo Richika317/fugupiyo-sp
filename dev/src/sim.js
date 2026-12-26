@@ -2,7 +2,7 @@
 // ===== キャラ・ステージ・物理・CPU =====  座標は y が下向き、1フレーム = 1/60秒
 // 元ネタの動画から測った値: 重力 約0.2、反動 約7(遊びやすさのため9に強化)、体当たりで両者が約11で飛ぶ、空中の減速ほぼなし
 const rad=f=>RAD*f.sz;
-const FART={every:180,life:150,r:130},RVT=48,BIGT=1800,NAP=180,G0=.155,KICK=9,SHOT=8,BASE_KNOCK=10.5,RAD=27,MAXV=24;
+const MINI=[50,8],FART={every:180,life:150,r:130},RVT=48,BIGT=1800,NAP=180,G0=.155,KICK=9,SHOT=8,BASE_KNOCK=10.5,RAD=27,MAXV=24;
 const R=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),sg=Math.sign;
 // 能力  wt:重さ kick:反動 up:上への反動 ram:体当たり def:うんち耐性 gr:落下 fr:すべり rec:空中ブレーキ thorn:トゲ
 //       gm:ためられる数 rg:地上でたまる速さ air:空中でたまる速さ cd:連射間隔
@@ -17,7 +17,7 @@ const R=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),sg
 //       combo:連続で強化 refl:はじき返し rdef:体当たり耐性 alt:交互 dna:交差 wall:壁 drop2:真下にも burst:連射 turn:急カーブ
 //       hi:高所で強い gulp:当てられると回復 clear:透明 still:静止で強い near:近いほど強い lose:相手の弾を消す rlift:体当たりで打ち上げ
 //       hom:追尾 boo:ブーメラン mine:機雷 grow:大きくなる pg:重力 ray:一直線
-const mk=(n,t,d,o)=>({n,t,d,wt:1,kick:1,up:1,sh:1,pw:1,ram:1,gm:5,rg:1,air:1,cd:14,gr:1,fr:.97,pr:30,def:1,thorn:0,bnc:0,rec:1,cnt:1,way:0,hom:0,boo:0,mine:0,grow:0,cost:1,back:0,split:0,wave:0,acc:0,zap:1,stn:1,drain:0,pull:0,lift:0,prc:0,boom:0,rnd:0,last:0,chg:0,rage:0,orb:0,ucd:1,ghost:0,spout:0,combo:0,refl:0,bolt:0,quake:0,bouncy:0,butt:1,root:1,rdef:1,alt:0,dna:0,wall:0,drop2:0,burst:0,turn:0,hi:0,gulp:0,clear:0,still:0,near:0,lose:0,rlift:0,nk:0,duck:0,bury:0,cheese:0,rush:0,hold:0,all:0,armor:0,ink:0,feather:0,dust:0,side:1,hop:0,heal:0,fart:0,down:0,puff:0,tongue:0,juggle:0,roll:0,nut:0,shell:0,shock:0,neck:0,bat:0,snow:0,bomb:0,big:0,powder:0,stick:0,mikan:0,nap:0,twin:0,echo:0,pg:.012,ray:0,...o});
+const mk=(n,t,d,o)=>({n,t,d,wt:1,kick:1,up:1,sh:1,pw:1,ram:1,gm:5,rg:1,air:1,cd:14,gr:1,fr:.97,pr:30,def:1,thorn:0,bnc:0,rec:1,cnt:1,way:0,hom:0,boo:0,mine:0,grow:0,cost:1,back:0,split:0,wave:0,acc:0,zap:1,stn:1,drain:0,pull:0,lift:0,prc:0,boom:0,rnd:0,last:0,chg:0,rage:0,orb:0,ucd:1,ghost:0,spout:0,combo:0,refl:0,bolt:0,quake:0,bouncy:0,butt:1,root:1,rdef:1,alt:0,dna:0,wall:0,drop2:0,burst:0,turn:0,hi:0,gulp:0,clear:0,still:0,near:0,lose:0,rlift:0,nk:0,duck:0,bury:0,cheese:0,rush:0,hold:0,all:0,armor:0,ink:0,feather:0,dust:0,side:1,hop:0,heal:0,mini:0,fart:0,down:0,puff:0,tongue:0,juggle:0,roll:0,nut:0,shell:0,shock:0,neck:0,bat:0,snow:0,bomb:0,big:0,powder:0,stick:0,mikan:0,nap:0,twin:0,echo:0,pg:.012,ray:0,...o});
 const CH=[
  mk('ひよこ','ばんのう','クセがなく、地上でも空中でもほどよくたまる',{pw:1.033,wt:0.957}),
  mk('ふぐ','うんち機雷','うんちがその場に浮いて残る。体当たりされるとトゲで返す',{pw:0.854,mine:1,sh:1.1,thorn:1,wt:1.025,rg:.75,air:.8}),
@@ -102,7 +102,8 @@ const CH=[
  mk('ユニコーン','天からうんち','70%の確率で、相手の頭の上からも1つ落ちてくる（当たっても少ししか飛ばない）',{wt:0.924,bolt:1,pw:0.745,rg:.8,air:.8,cd:18}),
  mk('ナマズ','じしん','勢いよく着地すると地震がおきて、地面にいる相手を全員、遠くにいてもふっとばす',{quake:1,wt:1.039,up:1.08,pw:0.875}),
  mk('ウーパー','さいせい','うんちを撃ってから3秒、次を撃たずにいると、％が8回復する',{heal:8,wt:0.967,pw:1.008,air:1.2}),
- mk('マンモス','どんどん成長','30秒かけて、体が3倍に大きく、重さが2倍になる。うんちはたまりにくい。ミスするともどる',{big:1,ram:.7,wt:1.32,pw:0.386,rg:.4,air:.4})];
+ mk('マンモス','どんどん成長','30秒かけて、体が3倍に大きく、重さが2倍になる。うんちはたまりにくい。ミスするともどる',{big:1,ram:.7,wt:1.32,pw:0.386,rg:.4,air:.4}),
+ mk('アリ','子分アリ','小さい子分が2匹ついてきて、自分と同じ向きに小さいうんちを撃つ',{mini:1,wt:.9,pw:.7,pr:26,kick:1.05,rg:1.05,air:1.05})];
 const COL=['#ff4fa3','#1cc4dc','#ff8a1f','#8a5cf0','#46c24e','#f2c500','#4a7dff','#ef4444'];
 // thin = すり抜け床(下から通れて、上に乗れる)。b = 場外の枠
 const thin=(x,y,w)=>({x,y,w,h:22,k:'wood',thin:true});
@@ -156,6 +157,7 @@ function shoot(f,c){const s=f.s;if(f.g<s.cost-(f.peer?.12:0)){if(!quiet()&&f.hu>
  if(s.tongue&&f.n){for(let q=0;q<f.n;q++)spawnPoo(f,a+(q%2?-1:1)*.17*(1+(q>>1)),1.15);f.n=0}
  if(s.feather)zone(3,f,f.x,f.y,330,3);if(s.powder)zone(2,f,f.x,f.y,170,3);
  for(let q=0;q<s.cnt;q++)spawnPoo(f,a+(q-(s.cnt-1)/2)*s.way,m,0,0,rr);if(s.hold&&c.ch>.97)W.ps[W.ps.length-1].pc=1; // ゴリラ: 最大までためると、ほかのうんちや砂の壁に消されない
+ if(s.mini)for(const k of[-1,1]){const p=spawnPoo(f,a,m*.45,0,0,15);p.x=f.x+k*MINI[0]+dx*16;p.y=f.y+MINI[1]+dy*16} // アリ: 子分も同じ向きに撃つ
  if(s.back)spawnPoo(f,a+Math.PI,m);if(s.spout)spawnPoo(f,-Math.PI/2,m*.8);if(s.twin){const p=W.ps[W.ps.length-1];p.x-=dy*24;p.y+=dx*24;spawnPoo(f,a,m,dy*24,-dx*24)}
  if(s.wall)for(const k of[-1,1])spawnPoo(f,a,m,-dy*46*k,dx*46*k);if(s.drop2)spawnPoo(f,Math.PI/2,m*.75);if(s.echo&&!W.guest)f.ec={t:13,a,n:1};if(s.burst&&!W.guest)f.ec={t:6,a,n:s.burst,m};
  if(s.bolt&&!W.guest&&Math.random()<.7){let t=null,bd=900;for(const o of W.fs)if(o!==f&&!o.dead&&!o.out){const d=Math.hypot(o.x-f.x,o.y-f.y);if(d<bd){bd=d;t=o}}if(t){const p=spawnPoo(f,Math.PI/2,.75);p.x=t.x+t.vx*14;p.y=Math.max(B.t+30,t.y-300);p.vx=0;p.vy=7;p.wk=.2}}
