@@ -165,17 +165,29 @@ function text(s,x,y,sz,fill,ln=6,al='center'){cx.font=`400 ${sz}px ${FONT}`;cx.t
 const small=(s,x,y,sz,al='left')=>{cx.font=`800 ${sz}px "M PLUS Rounded 1c",sans-serif`;cx.textAlign=al;cx.textBaseline='middle';cx.fillStyle='#fff';cx.fillText(s,x,y)};
 function tag(f){return f.nm?f.nm:f.hu>=0?(f.hu+1)+'P':'CPU'}
 const rateCol=v=>{const P=[[0,255,255,255],[20,255,250,205],[45,255,232,90],[75,255,176,32],[100,255,112,40],[125,250,58,48],[150,255,30,80]];let i=0;while(i<P.length-2&&v>P[i+1][0])i++;const t=clamp((v-P[i][0])/(P[i+1][0]-P[i][0]),0,1);return'rgb('+[1,2,3].map(k=>Math.round(P[i][k]+(P[i+1][k]-P[i][k])*t)).join()+')'};
-// ％プレート: 左に顔、右に大きな数字と小さな小数、下に名前の帯、上に残機
+// ％プレート: 左に顔(頭が板からとび出す)、右にななめの大きな数字、下に名前、上に残機
 function quad(a,b,c,d,fill){cx.beginPath();cx.moveTo(...a);cx.lineTo(...b);cx.lineTo(...c);cx.lineTo(...d);cx.closePath();if(fill){cx.fillStyle=fill;cx.fill()}}
+const lgr=(x0,y0,x1,y1,...st)=>{const g=cx.createLinearGradient(x0,y0,x1,y1);st.forEach((c,i)=>g.addColorStop(i/(st.length-1),c));return g};
 function plate(f,x,y,z){f.pp=f.rate>(f.pr??0)+.05?Math.min(1,.45+(f.rate-f.pr)*.06):Math.max(0,(f.pp||0)-.07);f.pr=f.out?0:f.rate; // ％がふえた瞬間、数字がはねる
- const im=FACE[f.c],hit=f.hitT>18,ok=f.uc<=0;cx.save();cx.translate(x,y);cx.scale(z,z);cx.globalAlpha=f.dead?.45:1;
- quad([14,0],[218,0],[204,86],[0,86],hit?'#5a1626f2':'#0b1230e8');cx.save();quad([14,0],[90,0],[76,86],[0,86],COL[f.i]);cx.clip();if(im.complete)cx.drawImage(im,-8,-10,108,108);cx.restore();
- quad([80,62],[208,62],[204,86],[76,86],COL[f.i]);cx.fillStyle='#0b1230';cx.font='800 17px "M PLUS Rounded 1c",sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(f.nm&&NET.room?f.nm:f.hu>=0?'きみ':f.s.n,141,74.5,116);
- quad([14,0],[218,0],[204,86],[0,86]);cx.lineWidth=3;cx.strokeStyle='#fff';cx.stroke();
- if(f.dead)text('アウト',146,32,30,'#c9cfdb',6);else{const v=f.out?0:f.rate,a=Math.floor(v),d=Math.floor(v*10+.01)%10,c=f.pp>.62?'#fff':G.rate?rateCol(v):'#fff',q=calm?0:Math.max(0,f.hitT-14)*.32,jx=R(-1,1)*q,jy=R(-1,1)*q,sz=(a>99?47:60)*(1+(f.pp||0)*.42);
-  text(a,168+jx,32+jy,sz,c,8,'right');text('.'+d,167+jx,45+jy,24,c,6,'left');text('%',188+jx,26+jy,20,c,5,'left')}
- if(G.rule)text((f.ko-f.fall>0?'+':'')+(f.ko-f.fall),190,-13,28,'#fff',7);else if(!f.dead){for(let k=0;k<f.stock;k++)if(im.complete){const X=104+k*24;cx.beginPath();cx.arc(X,-13,11.5,0,6.3);cx.fillStyle=COL[f.i];cx.fill();cx.lineWidth=2.5;cx.strokeStyle='#fff';cx.stroke();cx.drawImage(im,X-13,-26.5,26,26)}}
- if(G.uc&&!f.dead){const X=22,Y=-6,q=1-clamp(f.uc/(UC*f.s.ucd),0,1);cx.beginPath();cx.arc(X,Y,18,0,6.3);cx.fillStyle=ok?'#fff6c9':'#59637d';cx.fill();cx.lineWidth=3;cx.strokeStyle='#0b1230';cx.stroke();pooI(X,Y,10.5,ok?'#ffb700':'#aab2c6');if(!ok){cx.beginPath();cx.arc(X,Y,18,-1.571,-1.571+q*6.283);cx.lineWidth=5;cx.strokeStyle='#ffd21f';cx.stroke()}if(f.hu>=0)text(ok?'ウンキャンOK':Math.ceil(f.uc/60)+'秒',X-16,Y-30,16,ok?'#ffd21f':'#fff',5,'left')}
+ const im=FACE[f.c],hit=f.hitT>18,ok=f.uc<=0,C=COL[f.i],q=calm?0:Math.max(0,f.hitT-14)*.32,jx=R(-1,1)*q,jy=R(-1,1)*q;cx.save();cx.translate(x,y);cx.scale(z,z);cx.globalAlpha=f.dead?.5:1;
+ // 板。右へ行くほどうすくして、ステージをかくさない
+ quad([24,14],[224,14],[206,86],[6,86],hit?lgr(20,0,224,0,'#7a1230f5','#c0203cb0'):lgr(20,0,224,0,'#070b1cf5','#0b1230d8','#0b123078'));
+ if(G.rate&&!f.dead&&!f.out&&f.rate>=100)quad([24,14],[224,14],[206,86],[6,86],lgr(70,86,70,14,'#ff1e4699','#ff1e4600'));
+ quad([100,64],[212,64],[206.5,86],[94.5,86],lgr(94,0,212,0,C,C+'30'));quad([8,83],[207,83],[206,87],[7,87],lgr(8,0,207,0,'#ffffff','#ffffff20'));
+ // 顔
+ quad([20,14],[102,14],[84,86],[2,86],C);quad([20,14],[102,14],[84,86],[2,86],lgr(20,14,70,86,'#ffffff70','#ffffff00','#00000060'));
+ cx.save();cx.beginPath();cx.moveTo(-14,-30);cx.lineTo(112,-30);cx.lineTo(102,14);cx.lineTo(84,86);cx.lineTo(2,86);cx.closePath();cx.clip();if(im.complete)cx.drawImage(im,-7+jx,-21+jy,116,116);cx.restore();
+ quad([102,14],[106,14],[88,86],[84,86],'#fff');
+ // 名前
+ cx.font='800 15px "M PLUS Rounded 1c",sans-serif';cx.textAlign='left';cx.textBaseline='middle';cx.lineJoin='round';cx.lineWidth=4;cx.strokeStyle='#070b1c';{const s=f.nm&&NET.room?f.nm:f.hu>=0?'きみ':f.s.n;cx.strokeText(s,104,74,98);cx.fillStyle='#fff';cx.fillText(s,104,74,98)}
+ // 数字
+ if(f.dead)text('アウト',156,40,28,'#c9cfdb',6);else{const v=f.out?0:f.rate,a=Math.floor(v),d=Math.floor(v*10+.01)%10,c=f.pp>.62?'#fff':G.rate?rateCol(v):'#fff',sz=(a>99?45:57)*(1+(f.pp||0)*.42);
+  cx.save();cx.translate(172+jx,42+jy);cx.transform(1,0,-.2,1,0,0);const g=lgr(0,-26,0,24,'#ffffff',c,c==='rgb(255,255,255)'||c==='#fff'?'#b9c6e6':c);
+  for(const[s,X,Y,S,L,al]of[[a,0,0,sz,10,'right'],['.'+d,-1,11,24,7,'left'],['%',20,11,20,6,'left']]){cx.font=`400 ${S}px ${FONT}`;cx.textAlign=al;cx.lineWidth=L;cx.strokeStyle='#050816';cx.strokeText(s,X,Y);cx.fillStyle=g;cx.fillText(s,X,Y)}cx.restore()}
+ // 残機
+ if(G.rule)text((f.ko-f.fall>0?'+':'')+(f.ko-f.fall),190,0,26,'#fff',7);else if(!f.dead){const many=f.stock>5;for(let k=0;k<(many?1:f.stock);k++)if(im.complete){const X=120+k*22;cx.beginPath();cx.arc(X,-1,10.5,0,6.3);cx.fillStyle=C;cx.fill();cx.lineWidth=2;cx.strokeStyle='#fff';cx.stroke();cx.drawImage(im,X-12,-13.5,24,24)}if(many)text('×'+f.stock,136,0,20,'#fff',5,'left')}
+ // ウンキャンのたまりぐあい
+ if(G.uc&&!f.dead){const X=8,Y=72,p=1-clamp(f.uc/(UC*f.s.ucd),0,1);cx.beginPath();cx.arc(X,Y,17,0,6.3);cx.fillStyle=ok?'#fff6c9':'#2b3553';cx.fill();cx.lineWidth=6;cx.strokeStyle='#070b1c';cx.stroke();cx.beginPath();cx.arc(X,Y,17,-1.571,-1.571+(ok?1:p)*6.283);cx.lineWidth=3.5;cx.strokeStyle=ok?'#ffd21f':'#fff';cx.stroke();pooI(X,Y+1,9.5,ok?'#ffb700':'#8a94b0');if(f.hu>=0&&!ok)text(Math.ceil(f.uc/60),X,Y,19,'#fff',5)}
  cx.restore()}
 function pooI(x,y,r,c){cx.save();cx.translate(x,y);cx.scale(r,r);cx.fillStyle=c;cx.strokeStyle='#14234b';cx.lineWidth=.28;cx.lineJoin='round';for(const[a,b,w,h]of[[0,.55,1,.42],[0,.02,.7,.38]]){cx.beginPath();cx.ellipse(a,b,w,h,0,0,6.3);cx.fill();cx.stroke()}cx.beginPath();cx.moveTo(-.44,-.28);cx.quadraticCurveTo(-.2,-.62,.16,-1.1);cx.quadraticCurveTo(.3,-.6,.44,-.28);cx.closePath();cx.fill();cx.stroke();cx.restore()}
 function starI(x,y,r){cx.beginPath();for(let i=0;i<10;i++){const a=i*.6283-1.571,q=i%2?r*.45:r;cx[i?'lineTo':'moveTo'](x+Math.cos(a)*q,y+Math.sin(a)*q)}cx.closePath();cx.fillStyle='#ffe14a';cx.strokeStyle='#14234b';cx.lineWidth=2;cx.stroke();cx.fill()}
