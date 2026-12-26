@@ -19,7 +19,7 @@ with sync_playwright() as p:
     Bp.fill('#cd','0000'); Bp.click('#joinRoom'); Bp.wait_for_timeout(6500); print('bad:',Bp.inner_text('#onMsg'))
     Bp.fill('#cd',code); Bp.click('#joinRoom'); Bp.wait_for_function("view==='room'",timeout=9000); Bp.wait_for_timeout(300); Bp.click('[aria-label=カエル]'); Bp.wait_for_timeout(300); A.click('text=8匹まで'); A.wait_for_timeout(900)
     print('A slots',A.inner_text('#panels').split()); print('B slots',Bp.inner_text('#panels').split(), Bp.inner_text('#selMsg'))
-    A.set_viewport_size({'width':900,'height':640}); A.screenshot(path='/home/claude/t/r1.png'); A.click('#go'); Bp.wait_for_function("mode==='play'",timeout=9000); print('B me',Bp.evaluate("[W.guest,W.humans,W.fs.map(f=>[f.nm,f.c,f.hu])]"))
+    A.set_viewport_size({'width':900,'height':640}); A.screenshot(path='/home/claude/t/r1.png'); A.click('#go'); A.wait_for_timeout(1500); print('1人だけでは始まらない',A.evaluate('mode')=='menu'); Bp.click('#go'); Bp.wait_for_function("mode==='play'",timeout=9000); print('B me',Bp.evaluate("[W.guest,W.humans,W.fs.map(f=>[f.nm,f.c,f.hu])]"))
     A.wait_for_function('W.cd<45',timeout=90000); Bp.wait_for_function('W.cd<45',timeout=90000)
     A.evaluate('G.stock=1;W.fs.forEach(f=>f.stock=1)')
     for i in range(4):

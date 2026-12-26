@@ -18,7 +18,7 @@ with sync_playwright() as p:
         q.on('pageerror',lambda e,n=n:er.append(n+str(e))); q.goto('http://localhost:8123/index.html',wait_until='domcontentloaded'); q.wait_for_function('typeof menu==="function"&&!!W'); q.evaluate("cfg.name='%s';cfg.lock=false;rd.render=()=>{}"%n); q.click('#online'); q.wait_for_timeout(500)
     A.click('#mkRoom'); A.wait_for_selector('.code',timeout=9000); code=A.inner_text('#selHead .code'); B.fill('#cd',code); B.click('#joinRoom'); B.wait_for_function("view==='room'",timeout=9000); B.wait_for_timeout(500); B.click('[aria-label=ゴリラ]'); B.wait_for_timeout(400); A.click('text=8匹まで'); A.wait_for_timeout(900)
     A.evaluate("window.w0=world;world=(s,d)=>{const N=['ペンギン','ゴリラ','アヒル','リス','いぬ','チョウ','ダチョウ','ハクチョウ'].map(n=>CH.findIndex(c=>c.n===n));if(!d)s.forEach((q,i)=>{if(i!==1){q.c=N[i];NET.h.sl[i]&&(NET.h.sl[i].c=N[i])}});return w0(s,d)};0")
-    A.click('#go'); B.wait_for_function("mode==='play'",timeout=9000); A.wait_for_function('W.cd<45',timeout=90000); B.wait_for_function('W.cd<45',timeout=90000)
+    A.click('#go'); B.click('#go'); B.wait_for_function("mode==='play'",timeout=9000); A.wait_for_function('W.cd<45',timeout=90000); B.wait_for_function('W.cd<45',timeout=90000)
     print('キャラ一致',A.evaluate('W.fs.map(f=>f.s.n).join()')==B.evaluate('W.fs.map(f=>f.s.n).join()'))
     B.evaluate("W.fs.forEach(f=>f.stock=9);window.M=[0,0];window.sh0=shoot;0"); A.evaluate("W.fs.forEach(f=>f.stock=9);window.H=[];window.s0=shoot;shoot=(f,c)=>{const r=s0(f,c);if(f.peer)H.push(+(c.ch||0).toFixed(2));return r};0")
     A.evaluate('window.th=think;think=()=>Z;W.ps=[];0'); B.wait_for_timeout(2500)

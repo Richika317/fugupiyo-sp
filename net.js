@@ -15,17 +15,23 @@ async function joinRoom(code,host){const msg=t=>$('onMsg').textContent=t;if(NET.
  for(let tr=0;tr<4;tr++){const c=host?String(Math.floor(R(1000,9999))):code;let r;try{r=await(ns.p2p?ns.join(c,host):ns.join('fugu-'+c))}catch(e){if(host&&e&&e.taken)continue;if(e&&e.why){msg(e.why);return}msg('部屋に入れませんでした。少し待ってからもう一度ためしてください。');return}
   let hp;for(let i=0;i<(host?6:28)&&!hp;i++){await wait(180);hp=hostPeer(r)}
   if(host&&hp){swallow(r.leave());continue}if(!host&&!hp){swallow(r.leave());msg(`部屋 ${c} は見つかりませんでした。`);return}
-  Object.assign(NET,{room:r,host,code:c,hp:hp?hp.peer:null,m:-1,h:null,order:[],inp:{},gone:{},s:null,sig:'',hs:''});msg('');
-  swallow(r.presence({u:{n:cfg.name,c:cfg.slots[0].c}}));
+  Object.assign(NET,{room:r,host,code:c,hp:hp?hp.peer:null,m:-1,h:null,order:[],inp:{},gone:{},s:null,sig:'',hs:'',rd:0});msg('');
+  sendU();
   if(host)NET.h={ph:'lobby',m:0};else NET.h=readH(hp.presence.h);
   setView('room');r.onPeers(onPeers,()=>leaveRoom('部屋との通信が切れました。'));if(host)pubH();roomUI();return}
  msg('部屋を立てられませんでした。もう一度ためしてください。')}finally{NET.busy=false}}
+// 準備完了: 「何試合目の準備ができたか」を送る。試合が進むと番号がずれるので、次の試合では自動で取り消しになる
+const sendU=()=>swallow(NET.room.presence({u:{n:cfg.name,c:cfg.slots[0].c,r:NET.rd}})),isReady=()=>!!NET.h&&NET.rd===NET.h.m+1;
+function setReady(on){if(!NET.room||!NET.h||on===isReady())return;NET.rd=on?NET.h.m+1:0;sendU();if(NET.host)pubH();NET.sig='';roomUI()}
+// 部屋にいる人(CPU以外)が全員そろったら、部屋主が試合を始める。最後の人の「OK」が見えるように少しだけ待つ
+const allReady=()=>{if(!NET.room||!NET.host||NET.h.ph!=='lobby'||mode!=='menu'||view!=='room')return false;const s=slotsNow();return s.length>1&&s.every(x=>!x.p||x.r)};
+function tryStart(){if(!allReady()){clearTimeout(NET.st);NET.st=0;return}if(!NET.st)NET.st=setTimeout(()=>{NET.st=0;if(allReady()){SND.big();hostStart()}},700)}
 function leaveRoom(why){if(!NET.room)return;const r=NET.room;NET.room=null;swallow(r.leave());if(NET.ns)swallow(NET.ns.presence({open:null}));NET.host=false;$('note').hidden=true;menu('online');$('onMsg').textContent=why||'';roomList()}
 function members(){const ps=NET.room.peers(),L=ps.filter(p=>p.presence&&p.presence.u),ids=L.map(p=>p.peer);NET.order=NET.order.filter(i=>ids.includes(i));const me=ps.find(p=>p.sameTab);if(me)NET.me=me.peer;
  if(NET.host&&me&&!NET.order.includes(me.peer))NET.order.unshift(me.peer);for(const i of ids)if(!NET.order.includes(i))NET.order.push(i);
  return NET.order.map(i=>L.find(p=>p.peer===i)).filter(Boolean)}
-function slotsNow(){const s=members().slice(0,8).map(p=>({p:p.peer,c:int(p.presence.u.c,-1,CH.length-1),n:str(p.presence.u.n,10)||'ななし'}));while(s.length<cfg.fill)s.push({p:null,c:-1,n:'CPU'});return s}
-function readH(h){if(!h||typeof h!=='object')return null;const g=h.g||{};return{ph:['lobby','play','res'].includes(h.ph)?h.ph:'lobby',m:int(h.m,0,1e9),g:{stage:int(g.stage,0,ST.length-1),rule:int(g.rule,0,1),stock:int(g.stock,1,5),time:int(g.time,1,5),rate:int(g.rate,0,1),kb:num(g.kb,.5,2,1),uc:int(g.uc,0,1),lv:int(g.lv,0,2)},fill:int(h.fill,0,8),sl:(Array.isArray(h.sl)?h.sl:[]).slice(0,8).map(s=>({p:typeof(s&&s.p)==='string'?s.p:null,c:int(s&&s.c,-1,CH.length-1),n:str(s&&s.n,10)})),res:(Array.isArray(h.res)?h.res:[]).slice(0,8).map(x=>int(x,0,7))}}
+function slotsNow(){const s=members().slice(0,8).map(p=>({p:p.peer,c:int(p.presence.u.c,-1,CH.length-1),n:str(p.presence.u.n,10)||'ななし',r:NET.h&&int(p.presence.u.r,0,1e9)===NET.h.m+1?1:undefined}));while(s.length<cfg.fill)s.push({p:null,c:-1,n:'CPU'});return s}
+function readH(h){if(!h||typeof h!=='object')return null;const g=h.g||{};return{ph:['lobby','play','res'].includes(h.ph)?h.ph:'lobby',m:int(h.m,0,1e9),g:{stage:int(g.stage,0,ST.length-1),rule:int(g.rule,0,1),stock:int(g.stock,1,5),time:int(g.time,1,5),rate:int(g.rate,0,1),kb:num(g.kb,.5,2,1),uc:int(g.uc,0,1),lv:int(g.lv,0,2)},fill:int(h.fill,0,8),sl:(Array.isArray(h.sl)?h.sl:[]).slice(0,8).map(s=>({p:typeof(s&&s.p)==='string'?s.p:null,c:int(s&&s.c,-1,CH.length-1),n:str(s&&s.n,10),r:s&&s.r===1?1:undefined})),res:(Array.isArray(h.res)?h.res:[]).slice(0,8).map(x=>int(x,0,7))}}
 function pubH(){if(!NET.host||!NET.room)return;const h=NET.h;if(h.ph==='lobby')h.sl=slotsNow();h.g=rules();h.fill=cfg.fill;const j=JSON.stringify(h);if(j===NET.hs)return;NET.hs=j;swallow(NET.room.presence({h:JSON.parse(j)}));
  swallow(NET.ns.presence({open:{code:NET.code,n:cfg.name,c:Math.min(8,members().length)}}))}
 function onPeers(c){if(!NET.room)return;members();
@@ -37,7 +43,7 @@ function hostSays(h,s){const was=NET.h;NET.h=h;if(h.ph==='play'){if(h.m!==NET.m)
  if(mode==='play'&&s&&s.m===h.m&&s.q!==NET.q){NET.q=s.q;NET.seen=performance.now();applySnap(s)}
  if(h.ph==='res'&&mode==='play'&&$('resD').hidden){W.order=h.res.map(i=>W.fs[i]).filter(Boolean);if(W.order.length)result()}}
 // ---------- 部屋主 ----------
-function hostStart(){NET.h.sl=slotsNow().map(s=>({...s,c:rnd(s.c)}));NET.h.ph='play';NET.h.m++;NET.h.res=[];G={...cfg};beginMatch(world(NET.h.sl.map(s=>({c:s.c,r:s.p===NET.me?'you':'cpu',p:s.p===NET.me?null:s.p,n:s.n}))));for(const f of W.fs)if(f.peer){const i=NET.inp[f.peer];f.ln=i?i.n:0}pubH();NET.q=0;sendSnap()}
+function hostStart(){NET.h.sl=slotsNow().map(s=>({...s,c:rnd(s.c),r:undefined}));NET.h.ph='play';NET.h.m++;NET.h.res=[];G={...cfg};beginMatch(world(NET.h.sl.map(s=>({c:s.c,r:s.p===NET.me?'you':'cpu',p:s.p===NET.me?null:s.p,n:s.n}))));for(const f of W.fs)if(f.peer){const i=NET.inp[f.peer];f.ln=i?i.n:0}pubH();NET.q=0;sendSnap()}
 function remote(f){const i=NET.inp[f.peer];if(!i)return Z;const n=int(i.n,0,1e9);f.k=int(i.k,0,1e9);if(n!==f.ln){f.ln=n;f.nf={ax:num(i.ax,-1,1),ay:num(i.ay,-1,1),ch:num(i.c,0,1),t:16}}
  const q=f.nf;if(!q)return Z;if(--q.t<0){f.nf=null;return Z}if(f.br>0||f.frz>0||f.stun>0?f.uc>0||!(f.stun>0):f.cool||f.g<f.s.cost-.12)return Z;f.nf=null;return{fire:true,ax:q.ax,ay:q.ay,ch:q.ch}}
 const bytes=o=>new TextEncoder().encode(JSON.stringify(o)).length;

@@ -12,7 +12,14 @@ with sync_playwright() as p:
     Bp.click('#panels button'); Bp.fill('#nm2','はなこ2'); Bp.click('#nmX'); A.wait_for_function("$('panels').textContent.includes('はなこ2')",timeout=5000); print('部屋の中で名前を変えた')
     X.fill('#cd',code); X.click('#joinRoom'); X.wait_for_function("view==='room'",timeout=20000); A.wait_for_timeout(700)
     print('A',A.inner_text('#panels').split()); print('B',Bp.inner_text('#panels').split())
-    A.click('#go'); Bp.wait_for_function("mode==='play'",timeout=9000); X.wait_for_function("mode==='play'",timeout=9000)
+    ph=lambda:(A.evaluate('mode'),[g.inner_text('#go') for g in(A,Bp,X)],A.locator('#panels .ok').count())
+    A.click('#go'); Bp.click('#go'); A.wait_for_timeout(1500); print('2人だけ完了',ph())
+    Bp.click('#go'); X.click('#go'); A.wait_for_timeout(1500); print('取り消し',ph()); X.click('[aria-label=カエル]'); A.wait_for_timeout(500); print('キャラを変えると取り消し',ph()); X.click('#go')
+    if __import__('os').environ.get('SHOT'):
+        A.wait_for_timeout(500)
+        for g,n,w,h in((A,'pc',1280,720),(Bp,'pc2',1280,720),(X,'sp',390,800)): g.set_viewport_size({'width':w,'height':h}); g.wait_for_timeout(900); g.screenshot(path='/tmp/rdy-%s.png'%n)
+        for g in(A,Bp,X): g.set_viewport_size({'width':520,'height':400})
+    Bp.click('#go'); Bp.wait_for_function("mode==='play'",timeout=9000); X.wait_for_function("mode==='play'",timeout=9000)
     for g in(A,Bp,X): g.wait_for_function('W.cd<45',timeout=90000)
     for i in range(3):
         Bp.evaluate("mouse.q={s:1,x:innerWidth/2,y:innerHeight-20,t:10}"); Bp.wait_for_timeout(800); q="[...W.fs.map(f=>[f.x,f.y].map(Math.round)),W.t]"; print('sync',A.evaluate(q),Bp.evaluate(q),X.evaluate(q))
