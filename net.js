@@ -48,7 +48,7 @@ function remote(f){const i=NET.inp[f.peer];if(!i)return Z;const n=int(i.n,0,1e9)
  const q=f.nf;if(!q)return Z;if(--q.t<0){f.nf=null;return Z}if(f.br>0||f.frz>0||f.stun>0?f.uc>0||!(f.stun>0):f.cool||f.g<f.s.cost-.12)return Z;f.nf=null;return{fire:true,ax:q.ax,ay:q.ay,ch:q.ch}}
 const bytes=o=>new TextEncoder().encode(JSON.stringify(o)).length;
 // 特技の状態(スミ・羽・はずみ・逆向き・チーズなど)。何もないときは送らない
-const EX=['ink','fl','bb','rv','ch','co','n','sh','hold','stk','so','slp','rf','bi','tb'],exOut=f=>{const a=EX.map(k=>f[k]);return a.some((v,i)=>i===5||i===10?0:v)?[a]:[]};
+const EX=['ink','fl','bb','rv','ch','co','n','sh','hold','stk','so','slp','rf','bi','tb','tz','di'],exOut=f=>{const a=EX.map(k=>f[k]);return a.some((v,i)=>i===5||i===10?0:v)?[a]:[]};
 const exIn=(f,a)=>EX.forEach((k,i)=>{if(k==='hold'&&f.hu>=0)return;f[k]=Array.isArray(a)?int(a[i],k==='co'?-1:0,600):k==='co'?-1:0});
 function sendSnap(){if(!NET.room)return;const s={m:NET.h.m,q:++NET.q,t:W.t,cd:W.cd,ov:W.over,tl:W.tl,
  f:W.fs.map(f=>[r1(f.x),r1(f.y),r2(f.vx),r2(f.vy),f.on?1:0,r2(f.g),r1(f.rate),f.stock,f.ko,f.out,f.dead?1:0,f.fall,f.hc,f.k,f.hitT,f.stun,Math.min(f.uc,UC),f.inv,f.hs,...exOut(f)]),
