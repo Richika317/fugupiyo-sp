@@ -2,7 +2,7 @@
 // ===== キャラ・ステージ・物理・CPU =====  座標は y が下向き、1フレーム = 1/60秒
 // 元ネタの動画から測った値: 重力 約0.2、反動 約7(遊びやすさのため9に強化)、体当たりで両者が約11で飛ぶ、空中の減速ほぼなし
 const rad=f=>RAD*f.sz;
-const RVT=48,BIGT=1800,NAP=180,G0=.155,KICK=9,SHOT=8,BASE_KNOCK=10.5,RAD=27,MAXV=24;
+const FART={every:180,life:150,r:130},RVT=48,BIGT=1800,NAP=180,G0=.155,KICK=9,SHOT=8,BASE_KNOCK=10.5,RAD=27,MAXV=24;
 const R=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),sg=Math.sign;
 // 能力  wt:重さ kick:反動 up:上への反動 ram:体当たり def:うんち耐性 gr:落下 fr:すべり rec:空中ブレーキ thorn:トゲ
 //       gm:ためられる数 rg:地上でたまる速さ air:空中でたまる速さ cd:連射間隔
@@ -17,7 +17,7 @@ const R=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),sg
 //       combo:連続で強化 refl:はじき返し rdef:体当たり耐性 alt:交互 dna:交差 wall:壁 drop2:真下にも burst:連射 turn:急カーブ
 //       hi:高所で強い gulp:当てられると回復 clear:透明 still:静止で強い near:近いほど強い lose:相手の弾を消す rlift:体当たりで打ち上げ
 //       hom:追尾 boo:ブーメラン mine:機雷 grow:大きくなる pg:重力 ray:一直線
-const mk=(n,t,d,o)=>({n,t,d,wt:1,kick:1,up:1,sh:1,pw:1,ram:1,gm:5,rg:1,air:1,cd:14,gr:1,fr:.97,pr:30,def:1,thorn:0,bnc:0,rec:1,cnt:1,way:0,hom:0,boo:0,mine:0,grow:0,cost:1,back:0,split:0,wave:0,acc:0,zap:1,stn:1,drain:0,pull:0,lift:0,prc:0,boom:0,rnd:0,last:0,chg:0,rage:0,orb:0,ucd:1,ghost:0,spout:0,combo:0,refl:0,bolt:0,quake:0,bouncy:0,butt:1,root:1,rdef:1,alt:0,dna:0,wall:0,drop2:0,burst:0,turn:0,hi:0,gulp:0,clear:0,still:0,near:0,lose:0,rlift:0,nk:0,duck:0,bury:0,cheese:0,rush:0,hold:0,all:0,armor:0,ink:0,feather:0,dust:0,side:1,puff:0,tongue:0,juggle:0,roll:0,nut:0,shell:0,shock:0,neck:0,bat:0,snow:0,bomb:0,big:0,powder:0,stick:0,mikan:0,nap:0,twin:0,echo:0,pg:.012,ray:0,...o});
+const mk=(n,t,d,o)=>({n,t,d,wt:1,kick:1,up:1,sh:1,pw:1,ram:1,gm:5,rg:1,air:1,cd:14,gr:1,fr:.97,pr:30,def:1,thorn:0,bnc:0,rec:1,cnt:1,way:0,hom:0,boo:0,mine:0,grow:0,cost:1,back:0,split:0,wave:0,acc:0,zap:1,stn:1,drain:0,pull:0,lift:0,prc:0,boom:0,rnd:0,last:0,chg:0,rage:0,orb:0,ucd:1,ghost:0,spout:0,combo:0,refl:0,bolt:0,quake:0,bouncy:0,butt:1,root:1,rdef:1,alt:0,dna:0,wall:0,drop2:0,burst:0,turn:0,hi:0,gulp:0,clear:0,still:0,near:0,lose:0,rlift:0,nk:0,duck:0,bury:0,cheese:0,rush:0,hold:0,all:0,armor:0,ink:0,feather:0,dust:0,side:1,fart:0,puff:0,tongue:0,juggle:0,roll:0,nut:0,shell:0,shock:0,neck:0,bat:0,snow:0,bomb:0,big:0,powder:0,stick:0,mikan:0,nap:0,twin:0,echo:0,pg:.012,ray:0,...o});
 const CH=[
  mk('ひよこ','ばんのう','クセがなく、地上でも空中でもほどよくたまる',{pw:1.033,wt:0.957}),
  mk('ふぐ','うんち機雷','うんちがその場に浮いて残る。体当たりされるとトゲで返す',{pw:0.854,mine:1,sh:1.1,thorn:1,wt:1.025,rg:.75,air:.8}),
@@ -77,7 +77,7 @@ const CH=[
  mk('サイ','よろい','よろいで、受ける攻撃が2割弱くなる。自分の％が50をこえると、はがれる',{pw:0.905,rdef:1,wt:0.937,kick:.93,rg:.85,armor:1}),
  mk('カモノハシ','らせんうんち','2つのうんちが、交差しながら進む',{wt:0.989,cnt:2,dna:1,pw:0.827,pr:23,rg:.8,air:.85}),
  mk('ビーバー','うんちの壁','たてに3つならんだ壁を飛ばす。ゆっくり進む',{wt:0.941,wall:1,sh:0.88,pw:0.734,pr:21,rg:0.75,air:.65}),
- mk('スカンク','もわもわガス','大きくふくらむ、おそいガス。当てると長くしびれる',{wt:1.014,grow:1,sh:0.78,zap:1.35,pw:1.006,rg:.85}),
+ mk('スカンク','おなら','3秒ごとにおならをする。おならの中にいる相手は、どんどん％がたまる。うんちは、当てると長くしびれる',{wt:1.014,grow:1,sh:0.78,zap:1.35,pw:1.006,rg:.85,fart:1}),
  mk('アルマジロ','雪だるま','速くころがるほど、体が大きく、体当たりが強くなる',{pw:0.722,wt:0.929,fr:.99,stn:.8,ram:.95,rg:1.2,air:.8,snow:1}),
  mk('ヤマアラシ','はりとばし','細い針を3本、まっすぐ高速で飛ばす',{wt:1.090,cnt:3,way:.13,ray:1,sh:2.2,pw:0.382,pr:14,pg:0,rg:.6,air:.65,thorn:1}),
  mk('ハクチョウ','ふわふわの羽','撃つと羽が落ちる。さわった相手は体が軽くなり、ふわふわ浮いて、遠くへふっとぶ',{pw:0.932,gr:.74,air:1.45,rg:.85,up:1.08,wt:0.887,feather:1}),
@@ -203,15 +203,16 @@ function zone(k,f,x,y,l,cap){if(W.guest)return;W.zn.push({id:++W.zid,k,o:f.i,x,y
 function stepZones(){for(const z of W.zn){z.l--;if(z.k===3){let g=false;for(const s of W.sol)if(Math.abs(z.x-s.x)<s.w&&z.y>=s.y-12&&z.y<s.y+10)g=true;if(!g){z.y+=1.3;z.x+=Math.sin(z.l*.07)*1.6}}
   if(W.guest||z.l<=0)continue;
   if(z.k===1){for(const p of W.ps)if(p.o!==z.o&&p.l>0&&!p.st&&!p.pc&&Math.abs(p.x-z.x)<22+p.r*.5&&p.y<z.y+6&&p.y>z.y-100){p.l=0;z.l-=45;ev(3,p.x,p.y)}}
-  else if(z.k>1)for(const f of W.fs){if(f.i===z.o||f.dead||f.out||f.inv)continue;const d=Math.hypot(f.x-z.x,f.y-z.y);if(z.k===2&&d<rad(f)+34&&f.rv<20){f.rv=RVT;z.l=Math.min(z.l,12)}else if(z.k===3&&d<rad(f)+22){f.fl=220;z.l=0;ev(3,z.x,z.y)}}}
+  else if(z.k>1)for(const f of W.fs){if(f.i===z.o||f.dead||f.out||f.inv)continue;const d=Math.hypot(f.x-z.x,f.y-z.y);if(z.k===4){if(d<FART.r+rad(f)*.4&&z.l%6===0&&G.rate&&W.cd<50){f.rate=Math.min(150,Math.round((f.rate+1.2)*10)/10);f.by=z.o}}else if(z.k===2&&d<rad(f)+34&&f.rv<20){f.rv=RVT;z.l=Math.min(z.l,12)}else if(z.k===3&&d<rad(f)+22){f.fl=220;z.l=0;ev(3,z.x,z.y)}}}
  W.zn=W.zn.filter(z=>z.l>0)}
 // 毎フレームの変化(残り時間、体の大きさ、こうら)
-function tick(f){f.lt++;if(f.ink>0&&!W.guest&&++f.it>=300){f.it=240;f.ink--} // スミは、うんちを5秒くらわなければ、1秒に1個ずつ消える
+function tick(f){if(W.cd<50)f.lt++;if(f.ink>0&&!W.guest&&++f.it>=300){f.it=240;f.ink--} // スミは、うんちを5秒くらわなければ、1秒に1個ずつ消える
  if(f.s.refl){const m=f.g>=f.s.gm-.05;if(m&&!f.fu)f.rf=300;f.fu=m} // カバ: 満タンになった瞬間から5秒、はじき返す
  for(const k of['bi','rf','pl','fl','bb','rv','ch','rt'])if(f[k]>0)f[k]--;if(f.nt>0&&--f.nt===0&&f.s.rush)f.n=0;f.idle++;if(f.stt>0&&--f.stt===0)f.stk=0;const s=f.s;if(s.nap&&W.cd<50)f.slp=Math.min(NAP,f.slp+1); // 撃たないでいる時間でたまる(動いていても、空中でもよい)。3秒で満タン
 
  let t=1;if(s.big)t=1+2*Math.min(1,f.lt/BIGT);else if(s.puff)t=1+.5*clamp((f.g-3)/5,0,1);else if(s.snow)t=1+.4*clamp((Math.hypot(f.vx,f.vy)-5)/9,0,1);f.sz+=(t-f.sz)*(t>f.sz?.12:.05);
  f.sh=s.shell&&f.idle>75&&!f.stun?1:0;if(W.guest)return;
+ if(s.fart&&W.cd<50&&f.lt%FART.every===0){zone(4,f,f.x,f.y,FART.life,2);ev(3,f.x,f.y+20)} // スカンクのおなら
  if(f.on&&s.dust&&Math.abs(f.vx)>3.5&&Math.abs(f.x-f.lx)>75){f.lx=f.x;zone(1,f,f.x,f.y+RAD,170,4)}
  if(s.tongue&&!f.stun&&!f.nt){const p=W.ps.find(p=>p.o!==f.i&&p.l>0&&!p.pc&&Math.hypot(p.x-f.x,p.y-f.y)<145);if(p){p.l=0;f.n=Math.min(3,f.n+1);f.nt=80;ev(5,p.x,p.y,f.i)}}}
 const INKN=8,inkUp=(f,o)=>{if(o&&o.s.ink||f.ink>0){f.ink=Math.min(INKN,f.ink+1);f.it=0}}; // スミがつく、ふえる
