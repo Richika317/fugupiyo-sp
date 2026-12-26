@@ -169,7 +169,9 @@ MODEL.push(
   limbs(g,'#ff8b2e',{r:5,l:10});feet(g,'#e86f16',7.4);const p=new THREE.Group();p.position.set(35,-2,14);p.rotation.set(.1,.2,-.3);put(p,CYL,'#d8283c',0,12,0,12,2.6,12,1.571);put(p,CYL,'#1c1626',0,12,-1.6,12,1.4,12,1.571);put(p,CYL,'#d9a066',0,-3,-.6,2.2,14,2.2);g.add(p);ball(g,'#ffffff',-37,6,16,5.6)}, // ピンポンガエル
  g=>{zoo(g,{b:'#8fb4cf',l:'#f4f9ff',arm:'#7a9fbb',ao:{r:4,l:13,d:8},eye:{e:.46,h:.12}});for(const[a,b]of[[1.5,.5],[-1.5,.6],[2.2,.8],[-2.2,.7],[2.9,.5],[1,1],[-1,1.05],[0,1.25]])spot(g,'#5f819c',a,b,3.6,27.2);
   const h=new THREE.Vector3(0,.55,1).normalize(),q=(k,s,c)=>{const m=put(g,CONE,c,h.x,17+h.y*k,19+h.z*k,s,7.5,s);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),h)};for(let i=0;i<8;i++)q(6+i*4.6,5.6-i*.62,i%2?'#ffd98a':'#fff6df');
-  ball(g,'#7a9fbb',0,-4,-30,7,6,9);both(k=>ball(g,'#7a9fbb',k*9,-1,-39,9.5,2.6,6,0,-k*.5,k*.25));ball(g,'#4d6c84',0,-6,27.4,3.6,1.3,1)}); // イッカク
+  ball(g,'#7a9fbb',0,-4,-30,7,6,9);both(k=>ball(g,'#7a9fbb',k*9,-1,-39,9.5,2.6,6,0,-k*.5,k*.25));ball(g,'#4d6c84',0,-6,27.4,3.6,1.3,1)}, // イッカク
+ g=>{zoo(g,{b:'#f2bd55',l:'#fff6df',ear:['round','#f2bd55','#5a3a1c',6.6],muz:'#fff6df',nose:[INK],arm:'#f2bd55',ao:{l:11,d:7},ft:'#fff6df',eye:{e:.4,h:.2}});for(const[a,b]of[[0,1.1],[.55,.95],[-.55,.95],[1.15,.55],[-1.15,.55],[1.3,.05],[-1.3,.05],[1.7,.8],[-1.7,.8],[2,.25],[-2,.25],[2.6,.7],[-2.6,.7],[3.1,.3],[1.75,-.35],[-1.75,-.35],[2.5,-.1],[-2.5,-.1]])spot(g,'#3a2616',a,b,3.2,27);
+  both(k=>{put(g,CYL,'#3a2616',k*6.4,-1,26.6,1,10,1,.2,0,k*.28)});tail(g,'#f2bd55',[[0,-8,-29,4.4],[0,-5,-35,4.2,'#3a2616'],[0,0,-40,4],[0,6,-43,3.8,'#3a2616'],[0,12,-44,4.4,'#fff6df']])}); // チーター
 // 1匹は数十個の部品でできているので、動かない部分をまとめて1つの形にしておく(色は頂点に持たせる)。描画が軽くなる
 const BAKE=[],BM={};
 function merge(root,skip){const L={},inv=root.matrixWorld.clone().invert(),M=new THREE.Matrix4(),N=new THREE.Matrix3(),v=new THREE.Vector3();

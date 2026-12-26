@@ -313,9 +313,9 @@ function human(i,f){if(!i&&PAD.hold&&!(f.s.hold&&PAD.hold<0)&&++PAD.n>22&&!f.coo
   const h=MAP.some((k,m)=>(W.humans<2||m===i)&&k[4].some(c=>key[c]));if(!h)KY.n=0;else if(!f.s.hold&&++KY.n>22&&!f.cool&&!f.stun&&f.g>=f.s.cost&&!buf[0]){buf[0]=4;KY.n=8}}
  if(!i&&f.s.hold){const q=holdShot(f);if(q)return q}
  if(buf[i]){buf[i]--;fire=true}
- if(!i&&PAD.q){const q=PAD.q;if(--q.t<0)PAD.q=null;else return x||y?{fire:true,ax:x*q.s,ay:y*q.s}:{fire:true,ax:0,ay:1}}
- if(!i&&mouse.q){const q=mouse.q;if(--q.t<0)mouse.q=null;else{const[wx,wy]=toW(q.x,q.y),dx=wx-f.x,dy=wy-f.y;if(Math.hypot(dx,dy)<14)return{fire:true,ax:0,ay:1};return{fire:true,ax:dx*q.s,ay:dy*q.s}}}
- if(!x&&!y)return{fire,ax:0,ay:1};const q=cfg.kd?1:-1;return{fire,ax:x*q,ay:y*q}}
+ if(!i&&PAD.q){const q=PAD.q;if(--q.t<0)PAD.q=null;else return x||y?{fire:true,ax:x*(f.s.fwd?-1:q.s),ay:y*(f.s.fwd?-1:q.s)}:{fire:true,ax:0,ay:1}}
+ if(!i&&mouse.q){const q=mouse.q;if(--q.t<0)mouse.q=null;else{const[wx,wy]=toW(q.x,q.y),dx=wx-f.x,dy=wy-f.y;if(Math.hypot(dx,dy)<14)return{fire:true,ax:0,ay:1};const sg_=f.s.fwd?-1:q.s;return{fire:true,ax:dx*sg_,ay:dy*sg_}}}
+ if(!x&&!y)return{fire,ax:0,ay:1};const q=cfg.kd&&!f.s.fwd?1:-1;return{fire,ax:x*q,ay:y*q}}
 // ---------- 進行 ----------
 // 計算は1秒60回。画面の書きかえの周期が60の倍数や約数に近いときはぴったりに合わせて、カクつきをなくす
 const STEP=1000/60;let last=0,acc=0,drawn=0;function loop(t){requestAnimationFrame(loop);padPoll();const raw=t-last||16;let d=Math.min(100,raw),go=false;last=t;qWatch(raw);for(const v of[STEP/4,STEP/2,STEP,STEP*2])if(Math.abs(d-v)<v*.13){d=v;break}if(mode==='menu'&&!$('sel').hidden)acc=0;else if(!paused){if(slow>0){slow-=d/STEP;acc+=d*.28}else acc+=d;while(acc>=STEP-.05){acc-=STEP;go=true;if(W.guest)guestStep();else{step();if(NET.room&&NET.host&&mode==='play'&&W.t%3===0)sendSnap();if(W.over===72&&mode==='play')result()}}}
@@ -381,7 +381,7 @@ function selUI(){const net=view==='room',host=!net||NET.host,g=net&&!host?NET.h.
 function roomUI(){if(!NET.room||!NET.h)return;tryStart();const sig=JSON.stringify([isReady(),NET.host?slotsNow():NET.h.sl,NET.h.g,NET.h.ph,rules(),cfg.fill,members().length,NET.me]);if(sig===NET.sig)return;NET.sig=sig;selUI();lbl()}
 async function goOnline(){setView('online');$('nm').value=cfg.name;$('onMsg').textContent='つないでいます…';const n=await netInit();if(view!=='online')return;$('onMsg').textContent=n?'':'ここではオンラインを使えません。claude.ai にログインして、この作品に招待された人だけが使えます。';if(n)roomList()}
 const ch=()=>{save();if(view==='room'){NET.sig='';pubH();roomUI()}else if(view==='local')selUI()},lbl=()=>document.querySelectorAll('.snd').forEach(b=>b.textContent=cfg.mute?'音量（消音中）':'音量');
-function info(c){const L=mkEl('div'),g=mkEl('div','bars');if(c<0){L.append(mkEl('b','','ランダム'),mkEl('p','','試合が始まるときに、91匹の中からくじ引きで決まります。'));$('selInfo').replaceChildren(L);return}
+function info(c){const L=mkEl('div'),g=mkEl('div','bars');if(c<0){L.append(mkEl('b','','ランダム'),mkEl('p','','試合が始まるときに、92匹の中からくじ引きで決まります。'));$('selInfo').replaceChildren(L);return}
  const h=CH[c],bar=(v,a,b)=>clamp((v-a)/(b-a),.06,1)*100,S=[['重さ',bar(h.wt/h.def**.5,.72,1.32)],['反動',bar(h.kick*(1+(h.up-1)*.4),.86,1.18)],['うんちの威力',bar(h.pw,.3,1.5)],['うんちの速さ',bar(Math.min(h.sh,1.8),.5,1.8)],['体当たり',bar(h.ram+h.thorn*.1,.75,1.25)],['地上でたまる',bar(h.rg,.3,2.1)],['空中でたまる',bar(h.air,.2,1.8)],['ためられる数',bar(h.gm,2,8)]];
  L.append(mkEl('b','',`${h.n}　${h.t}`),mkEl('p','',h.d+'。'));g.append(...S.map(([n,v])=>{const s=mkEl('span','',n),i=mkEl('i');i.style.setProperty('--w',v+'%');const d=mkEl('div');d.append(s,i);return d}));$('selInfo').replaceChildren(L,g)}
 {const a=$('solo'),b=$('online');a.append(img(17));b.append(img(4))}
