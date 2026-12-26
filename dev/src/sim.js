@@ -73,7 +73,7 @@ const CH=[
  mk('イノシシ','大ばくそう','体当たりを当てるたびに速くなる。3回当てると、次の1回が大ばくそう',{kick:1.16,up:.76,ram:1.03,rg:1.2,wt:0.881,pw:0.788,rush:1}),
  mk('ラクダ','ぜんぶ発射','地上でうんちがすごく速くたまる。10個たまると、全部まとめて出る',{pw:1.010,gm:10,rg:2.6,air:.8,wt:1.047,all:1}),
  mk('シマウマ','しろくろ交互','1発おきに、強いうんちと弱いうんちが出る',{pw:0.971,wt:0.961,alt:1}),
- mk('ヤギ','打ち返し','うんちに向かって飛ぶと、頭突きで打ち返す',{butt:.5,ram:1.03,wt:0.760,pw:0.559,bat:1}),
+ mk('ヤギ','打ち返し','うんちに向かって飛ぶと、頭突きで打ち返す。飛び出してから0.3秒以内だけ',{butt:.5,ram:1.03,wt:0.760,pw:0.559,bat:1}),
  mk('サイ','よろい','よろいで、受ける攻撃が2割弱くなる。自分の％が50をこえると、はがれる',{pw:0.905,rdef:1,wt:0.937,kick:.93,rg:.85,armor:1}),
  mk('カモノハシ','らせんうんち','2つのうんちが、交差しながら進む',{wt:0.989,cnt:2,dna:1,pw:0.827,pr:23,rg:.8,air:.85}),
  mk('ビーバー','うんちの壁','たてに3つならんだ壁を飛ばす。ゆっくり進む',{wt:0.941,wall:1,sh:0.88,pw:0.734,pr:21,rg:0.75,air:.65}),
@@ -117,7 +117,7 @@ const RG_GROUND=.13,RG_AIR=.026;
 let W,G={stage:0,rule:0,stock:3,time:2,rate:1,kb:1,uc:1,lv:1};
 const UC=420; // ウンキャンの待ち時間 7秒
 const quiet=()=>W.demo;
-function fighter(i,c,x,demo){return{i,c,s:CH[c],hu:-1,peer:null,nm:'',x,y:-RAD-90,vx:0,vy:0,face:x<0?1:-1,g:CH[c].gm,cool:0,rate:G.rate?0:100,stock:demo||G.rule?99:G.stock,ko:0,fall:0,stun:0,hs:0,inv:0,land:0,uc:G.uc?0:1e9,out:0,dead:false,sq:0,rot:0,on:null,by:-1,hitT:0,hc:0,k:0,drop:0,n:CH[c].duck?3:CH[c].armor?1:0,nt:0,sz:1,sh:0,idle:0,hold:0,bc:0,rt:0,ink:0,it:0,lt:0,pl:0,po:-1,fl:0,bb:0,rv:0,ch:0,co:-1,stk:0,so:0,stt:0,slp:0,nb:0,nbh:0,bi:0,rf:0,fu:false,lx:x,ln:null,nf:null,ai:{cool:R(10,40),dest:null,dt:0}}}
+function fighter(i,c,x,demo){return{i,c,s:CH[c],hu:-1,peer:null,nm:'',x,y:-RAD-90,vx:0,vy:0,face:x<0?1:-1,g:CH[c].gm,cool:0,rate:G.rate?0:100,stock:demo||G.rule?99:G.stock,ko:0,fall:0,stun:0,hs:0,inv:0,land:0,uc:G.uc?0:1e9,out:0,dead:false,sq:0,rot:0,on:null,by:-1,hitT:0,hc:0,k:0,drop:0,n:CH[c].duck?3:CH[c].armor?1:0,nt:0,sz:1,sh:0,idle:0,hold:0,bc:0,rt:0,ink:0,it:0,lt:0,pl:0,po:-1,fl:0,bb:0,rv:0,ch:0,co:-1,stk:0,so:0,stt:0,slp:0,nb:0,nbh:0,bt:0,bi:0,rf:0,fu:false,lx:x,ln:null,nf:null,ai:{cool:R(10,40),dest:null,dt:0}}}
 function world(slots,demo){const st=ST[G.stage];Object.assign(B,st.b);const fs=[];let h=0;
  const on=slots.filter(s=>s.r!=='off').length,mw=st.mk()[0].w*.86;
  slots.forEach((s,i)=>{if(s.r==='off')return;const f=fighter(i,s.c,on>4?-mw+2*mw*fs.length/(on-1):st.sp[fs.length],demo);if(s.r==='you')f.hu=h++;f.peer=s.p||null;f.nm=s.n||'';fs.push(f)});
@@ -159,6 +159,7 @@ function shoot(f,c){const s=f.s;if(f.g<s.cost-(f.peer?.12:0)){if(!quiet()&&f.hu>
  if(s.wall)for(const k of[-1,1])spawnPoo(f,a,m,-dy*46*k,dx*46*k);if(s.drop2)spawnPoo(f,Math.PI/2,m*.75);if(s.echo&&!W.guest)f.ec={t:13,a,n:1};if(s.burst&&!W.guest)f.ec={t:6,a,n:s.burst,m};
  if(s.bolt&&!W.guest&&Math.random()<.7){let t=null,bd=900;for(const o of W.fs)if(o!==f&&!o.dead&&!o.out){const d=Math.hypot(o.x-f.x,o.y-f.y);if(d<bd){bd=d;t=o}}if(t){const p=spawnPoo(f,Math.PI/2,.75);p.x=t.x+t.vx*14;p.y=Math.max(B.t+30,t.y-300);p.vx=0;p.vy=7;p.wk=.2}}
  const lim=s.mine?4:s.orb?2:0;if(lim){const L=W.ps.filter(p=>p.o===f.i&&p.l>0);if(L.length>lim)L[0].l=0} // 機雷と護衛は数に上限があり、古いものから消える
+ if(s.bat)f.bt=18; // ヤギ: 打ち返せるのは、撃って飛び出してから0.3秒以内
  if(s.prc)f.bi=30; // うし: 撃ってから0.5秒は、うんちが効かない
  f.slp=0;const k=kickOf(f)*(s.all&&full>.99?1.25:1);if(s.rush&&f.n>2){f.n=0;f.nt=0;f.rt=80}f.vx=-dx*k*s.side;f.vy=-dy*k*(dy>0?s.up:1);if(Math.abs(dx)>.2)f.face=-sg(dx);if(f.vy<-.5)f.on=null;if(dy<-.5)f.drop=16;
  for(let i=0;i<7;i++)W.fx.push({k:'dot',x:f.x+dx*30,y:f.y+dy*30,z:R(-12,12),vx:dx*R(0,4)+R(-1.4,1.4),vy:dy*R(0,4)+R(-1.4,1.4),vz:R(-1,1),r:R(8,17),col:'#ffffff',l:1,d:.028,g:0});
@@ -209,7 +210,7 @@ function stepZones(){for(const z of W.zn){z.l--;if(z.k===3){let g=false;for(cons
 // 毎フレームの変化(残り時間、体の大きさ、こうら)
 function tick(f){if(W.cd<50)f.lt++;if(f.ink>0&&!W.guest&&++f.it>=300){f.it=240;f.ink--} // スミは、うんちを5秒くらわなければ、1秒に1個ずつ消える
  if(f.s.refl){const m=f.g>=f.s.gm-.05;if(m&&!f.fu)f.rf=18;f.fu=m} // カバ: 満タンになった瞬間から0.3秒、はじき返す
- for(const k of['bi','rf','pl','fl','bb','rv','ch','rt'])if(f[k]>0)f[k]--;if(f.nt>0&&--f.nt===0&&f.s.rush)f.n=0;f.idle++;if(f.stt>0&&--f.stt===0)f.stk=0;const s=f.s;if(s.nap&&W.cd<50)f.slp=Math.min(NAP,f.slp+1); // 撃たないでいる時間でたまる(動いていても、空中でもよい)。3秒で満タン
+ for(const k of['bt','bi','rf','pl','fl','bb','rv','ch','rt'])if(f[k]>0)f[k]--;if(f.nt>0&&--f.nt===0&&f.s.rush)f.n=0;f.idle++;if(f.stt>0&&--f.stt===0)f.stk=0;const s=f.s;if(s.nap&&W.cd<50)f.slp=Math.min(NAP,f.slp+1); // 撃たないでいる時間でたまる(動いていても、空中でもよい)。3秒で満タン
 
  let t=1;if(s.big)t=1+2*Math.min(1,f.lt/BIGT);else if(s.puff)t=1+.5*clamp((f.g-3)/5,0,1);else if(s.snow)t=1+.4*clamp((Math.hypot(f.vx,f.vy)-5)/9,0,1);f.sz+=(t-f.sz)*(t>f.sz?.12:.05);
  f.sh=s.shell&&f.idle>75&&!f.stun?1:0;if(W.guest)return;
@@ -264,7 +265,7 @@ function control(f){if(W.cd>49||W.over)return Z;if(f.hu>=0)return human(f.hu,f);
 function step(){W.t++;if(W.cd>0){W.cd--;if(!W.demo){if(W.cd%26===23&&W.cd>50&&W.cd<128)SND.cnt();if(W.cd===49)SND.go()}}
  moveSol();
  for(const f of W.fs){if(f.dead)continue;if(f.ec&&--f.ec.t<=0){if(!f.out)spawnPoo(f,f.ec.a,f.ec.m||.8);if(--f.ec.n>0)f.ec.t=6;else f.ec=null}
-  if(f.out>0){if(--f.out===0){const q=W.sol[0];f.x=q.x+R(-80,80);f.y=-400;f.vx=f.vy=f.rot=0;f.stun=f.hs=0;f.inv=120;f.land=1;f.frz=30;f.br=0;f.on=null;f.hitT=0;f.n=f.s.duck?3:f.s.armor?1:0;f.fu=false;f.bi=f.rf=f.nb=f.nt=f.lt=f.ink=f.pl=f.fl=f.bb=f.rv=f.ch=f.rt=f.hold=f.idle=f.stk=f.stt=f.slp=0;f.sz=1;if(f.hu>=0)clearInput(f.hu,true);f.g=f.s.gm;f.rate=G.rate?0:100;f.by=-1;f.hc++}continue}
+  if(f.out>0){if(--f.out===0){const q=W.sol[0];f.x=q.x+R(-80,80);f.y=-400;f.vx=f.vy=f.rot=0;f.stun=f.hs=0;f.inv=120;f.land=1;f.frz=30;f.br=0;f.on=null;f.hitT=0;f.n=f.s.duck?3:f.s.armor?1:0;f.fu=false;f.bt=f.bi=f.rf=f.nb=f.nt=f.lt=f.ink=f.pl=f.fl=f.bb=f.rv=f.ch=f.rt=f.hold=f.idle=f.stk=f.stt=f.slp=0;f.sz=1;if(f.hu>=0)clearInput(f.hu,true);f.g=f.s.gm;f.rate=G.rate?0:100;f.by=-1;f.hc++}continue}
   if(f.hs>0){f.hs--;continue}
   tick(f);body(f,control(f));if(f.nb>0){if(f.stun>0)f.nb=0;else{f.nb--;neckHit(f)}}
   if(f.x<B.l||f.x>B.r||f.y<B.t||f.y>B.b){if(W.over||f.inv&&f.land){/* 復活して着地するまでは、連打していても枠の外に出ない */f.x=clamp(f.x,B.l,B.r);f.y=clamp(f.y,B.t,B.b);f.vx*=-.5;f.vy*=-.5}else miss(f)}}
@@ -277,7 +278,7 @@ function step(){W.t++;if(W.cd>0){W.cd--;if(!W.demo){if(W.cd%26===23&&W.cd>50&&W.
    if(p.st===3){p.st=5;p.age=0;ev(3,p.x,p.y);break} // ふまれたら、ドリルになる
    if(p.st===1){inkUp(f,ownerOf(p));const q=ownerOf(p),w=q?q.s.pw:1;p.l=0;ev(7,p.x,p.y,p.o);blastAt(p.x,p.y+20,95,BASE_KNOCK*(.45+.75*w),11*w,p.o);break} // うめうんち
    if(f.s.duck&&f.n>0){f.n--;p.l=0;f.hc++;ev(3,p.x,p.y);break} // 子アヒルが身代わり
-   if(f.s.bat&&!f.stun&&Math.hypot(f.vx,f.vy)>3.5&&f.vx*dx+f.vy*dy<0){p.o=f.i;p.id=++W.pid;p.age=0;p.m=1.2;p.st=0;p.kx=1;p.sp=0;p.vx*=-1.3;p.vy*=-1.3;p.r=f.s.pr;ev(3,p.x,p.y);break} // 打ち返し
+   if(f.s.bat&&f.bt>0&&!f.stun&&Math.hypot(f.vx,f.vy)>3.5&&f.vx*dx+f.vy*dy<0){p.o=f.i;p.id=++W.pid;p.age=0;p.m=1.2;p.st=0;p.kx=1;p.sp=0;p.vx*=-1.3;p.vy*=-1.3;p.r=f.s.pr;ev(3,p.x,p.y);break} // 打ち返し
    if(f.rf>0){p.o=f.i;p.id=++W.pid;p.age=0;p.m=1.1;p.st=0;p.kx=1;p.vx*=-1.25;p.vy*=-1.25;p.r=f.s.pr;ev(3,p.x,p.y);break}
    const v=Math.hypot(p.vx,p.vy)||1,o=W.fs.find(q=>q.i===p.o);let nx=p.vx/v+dx/(d||1)*.8,ny=p.vy/v+dy/(d||1)*.8-.45;const m=Math.hypot(nx,ny)||1;
    const pw=(o?power(p,o.s)*(o.s.hi?clamp(.8+(f.y-o.y)/330,.75,1.6):1):1)*f.s.def*(f.sh?.6:1)*(p.st===2?.75:1);nx/=m;ny/=m;if(o&&o.s.lift){nx*=.3;ny=-1}if(o&&o.s.pull){const ex=o.x-f.x,ey=o.y-f.y,q=Math.hypot(ex,ey)||1;nx=ex/q;ny=ey/q-.35}

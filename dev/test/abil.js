@@ -23,7 +23,7 @@ const run=(n,fn)=>{for(let i=0;i<n;i++){step();if(fn&&fn())return i+1}return 0},
 {const[a,b]=set('カメ');run(90);const s=a.sh;a.x=0;a.y=b.y=-RAD;b.x=80;b.vx=-10;a.vx=0;run(6);OK('カメ: こうらで、はね返す',s===1&&b.vx>5&&Math.abs(a.vx)<b.vx*.5,[a.vx.toFixed(1),b.vx.toFixed(1)]);shoot(a,{ax:1,ay:0});OK('カメ: 撃つと出てくる',!a.sh)}
 {const[a,b]=set('シカ');b.x=a.x+130;a.stun=30;a.uc=0;body(a,{fire:true,ax:0,ay:1});OK('シカ: ウンキャンで衝撃波',b.vx>3&&b.rate>0,b.vx)}
 {const[a,b]=set('キリン');b.x=a.x+190;shoot(a,{ax:-1,ay:0});OK('キリン: 遠くに頭突き',b.vx>3&&b.rate>0,b.vx);const[c,d]=set('キリン');d.x=c.x+330;shoot(c,{ax:-1,ay:0});OK('キリン: 遠すぎると届かない',d.rate===0)}
-{const[a,b]=set('ヤギ');a.y=-200;a.vx=8;const p=P(b,a.x+90,a.y,-8,0);run(10);OK('ヤギ: 打ち返す',p.o===a.i&&p.vx>5&&a.rate===0);a.x=-150;a.y=-200;a.vx=a.vy=0;W.ps=[];P(b,a.x+60,a.y,-8,0);run(6);OK('ヤギ: 止まっていると当たる',a.rate>0)}
+{const[a,b]=set('ヤギ');const g=w=>{a.x=-300;a.y=-200;a.g=5;a.rate=a.stun=a.hs=0;W.ps=[];shoot(a,{ax:-1,ay:0});W.ps=[];run(w);a.y=-200;a.vx=9;a.vy=0;const p=P(b,a.x+70,a.y,-8,0);run(6);return p.o===a.i&&p.vx>5&&a.rate===0};OK('ヤギ: 飛び出してすぐは打ち返す',g(3));OK('ヤギ: 0.3秒をすぎると打ち返せない',!g(20)&&a.rate>0);a.x=-150;a.y=-200;a.vx=a.vy=0;W.ps=[];P(b,a.x+60,a.y,-8,0);run(6);OK('ヤギ: 止まっていると当たる',a.rate>0)}
 {const[a]=set('アルマジロ');a.vx=13;run(12,()=>{a.vx=13;a.x=0});const s=a.sz;a.vx=0;run(120);OK('アルマジロ: 速いと大きい',s>1.25&&a.sz<1.05,[s,a.sz])}
 {const[a,b]=set('マンボウ');a.x=B.r+50;a.y=-100;a.inv=0;run(1);const L=W.ps.filter(p=>p.r===46);OK('マンボウ: 死ぬと巨大うんちをばらまく',L.length>=14,L.length)}
 {const[a,b]=set('チョウ');a.y=-200;shoot(a,{ax:1,ay:0});W.ps=[];b.x=-150;b.y=-200;run(2);const v=b.rv;b.stun=0;b.g=5;b.cool=0;body(b,{fire:true,ax:1,ay:0});OK('チョウ: 逆の向きに撃つ',v>0&&b.sx<0,[v,b.sx])}
