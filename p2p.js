@@ -30,9 +30,25 @@ window.P2P=(()=>{
   const p=await open(rid());return new Promise((ok,ng)=>{let done=false;const no=why=>{if(done)return;done=true;clearTimeout(t);p.destroy();ng({why})},t=setTimeout(()=>no('部屋主とつながりませんでした。別の回線（Wi-Fiなど）でためすと、つながることがあります。'),15000);
    p.on('error',e=>no(e.type==='peer-unavailable'?`部屋 ${code} は見つかりませんでした。`:BUSY));const c=p.connect(PRE+code,{reliable:false,serialization:'json'});
    c.on('data',d=>{if(done||!d)return;if(d.full){no('この部屋は満員です。');return}if(!d.k)return;done=true;clearTimeout(t);const r=room(p,false);r.add(c);r.got(c,d);ok(r.room)})})}
- const api={p2p:true,join,peers:()=>[],presence:()=>Promise.resolve(),onPeers(){}};return api})();
-// 部屋の一覧は出せないので、番号か招待リンクで入ってもらう
-roomList=()=>{$('rooms').textContent='友だちから番号か招待リンクをもらってください。'};
+ // ---- 部屋の一覧 ----  サーバーがないので、決まった名前の「掲示板」を8枚用意し、部屋主が空いている1枚を使う。
+ // オンライン画面を開いている人は、8枚を順番にのぞいて、返事のあった部屋を並べる
+ const LIST=PRE+'list-',SLOTS=8,subs=new Set();let mineOpen=null,board=null,taking=false,readers=new Set();
+ const tell=c=>{try{if(c.open)c.send({open:mineOpen})}catch(e){}},shut=()=>{for(const c of readers)tell(c);readers.clear();const b=board;board=null;if(b)setTimeout(()=>b.destroy(),250)};
+ async function take(){if(taking||board||!mineOpen)return;taking=true;try{for(let i=1;i<=SLOTS&&mineOpen;i++){let p;try{p=await open(LIST+i)}catch(e){if(e&&e.taken)continue;break}
+   if(!mineOpen){p.destroy();break}board=p;p.on('error',()=>{});p.on('connection',c=>{c.on('open',()=>{if(board!==p||readers.size>=40){c.close();return}readers.add(c);tell(c)});c.on('close',()=>readers.delete(c));c.on('error',()=>readers.delete(c))});break}}finally{taking=false}}
+ setInterval(()=>{if(!mineOpen)return;if(!board){take();return}if(board.disconnected&&!board.destroyed)try{board.reconnect()}catch(e){}for(const c of readers)tell(c)},3000);
+ addEventListener('pagehide',()=>{mineOpen=null;for(const c of readers)tell(c)});
+ let eye=null,eyeing=false,tried=0,lastL='';const found=new Map(); // found: 掲示板の番号 → {c,at,open}
+ const peers=()=>[...found.values()].filter(q=>q.open).map(q=>({peer:q.c.peer,sameTab:false,presence:{open:q.open}})),news=()=>{const j=JSON.stringify(peers());if(j===lastL)return;lastL=j;for(const f of subs)f({peers:peers(),joined:[],updated:[],left:[]})};
+ const look=async()=>{if(!(view==='online'&&!NET.room&&!document.hidden)){if(eye){eye.destroy();eye=null;found.clear();tried=0;news()}return}
+  if(!eye){if(eyeing)return;eyeing=true;try{eye=await open(rid());eye.on('error',()=>{})}catch(e){}finally{eyeing=false}if(!eye)return}
+  if(eye.disconnected&&!eye.destroyed)try{eye.reconnect()}catch(e){}
+  const t=Date.now();for(const[i,q]of found)if(t-q.at>(q.open?10000:7000)){try{q.c.close()}catch(e){}found.delete(i)}
+  if(t-tried>7500){tried=t;for(let i=1;i<=SLOTS;i++)if(!found.has(i)){const c=eye.connect(LIST+i,{reliable:true,serialization:'json'});if(!c)break;const q={c,at:t,open:null};found.set(i,q);
+   c.on('data',d=>{if(found.get(i)!==q)return;q.at=Date.now();q.open=d&&d.open&&typeof d.open==='object'?d.open:null;if(!q.open)found.delete(i);news()});c.on('close',()=>{if(found.get(i)===q){found.delete(i);news()}});c.on('error',()=>{})}}
+  news()};setInterval(look,700);
+ const presence=o=>{if('open'in o){const j=JSON.stringify(mineOpen);mineOpen=o.open||null;if(!mineOpen)shut();else if(!board)take();else if(JSON.stringify(mineOpen)!==j)for(const c of readers)tell(c)}return Promise.resolve()};
+ const api={p2p:true,join,peers,presence,onPeers(f){subs.add(f);return()=>subs.delete(f)}};return api})();
 // 招待リンク ?room=1234  開いた人は、番号も名前も入れずに、そのまま部屋に入る(名前は部屋の中で変えられる)
 {const link=()=>location.origin+location.pathname+'?room='+NET.code,b=$('copy');b.textContent='招待リンクをコピー';b.onclick=async()=>{try{await navigator.clipboard.writeText(link());b.textContent='コピーしました'}catch(e){prompt('このリンクを送ってください',link())}setTimeout(()=>b.textContent='招待リンクをコピー',1600)};
  // LINEなどに直接送る(スマホなど、送る画面が出せるときだけ)
