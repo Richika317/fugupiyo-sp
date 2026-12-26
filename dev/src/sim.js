@@ -23,7 +23,7 @@ const CH=[
  mk('ふぐ','うんち機雷','うんちがその場に浮いて残る。体当たりされるとトゲで返す',{pw:0.854,mine:1,sh:1.1,thorn:1,wt:1.025,rg:.75,air:.8}),
  mk('アヒル','子アヒル','子アヒルが3匹ついてくる。うんちに当たりそうなとき、1匹ずつ身代わりになる',{pw:0.876,kick:1.16,wt:0.789,rg:.85,air:1.35,duck:1}),
  mk('うずら','3方向うんち','1回で3つ飛ばす。1つは弱めで、たまるのが遅い',{cnt:3,way:.3,pw:0.647,pr:21,rg:.55,air:.65,wt:1.058}),
- mk('ペンギン','はらすべり','横への移動がとても速い。空中では、うんちがなかなかたまらない',{pw:0.878,wt:0.930,fr:.985,kick:1.08,ram:1.12,rg:1.35,air:.15,side:2}),
+ mk('ペンギン','はらすべり','横への移動がとても速い。空中では、うんちがたまるのが遅い',{pw:0.878,wt:0.930,fr:.985,kick:1.08,ram:1.12,rg:1.35,air:.35,side:2}),
  mk('ハムスター','ほおぶくろ','8個までためられる。ためるほど体が大きく、体当たりも強くなる',{gm:8,pr:23,pw:0.571,sh:1.15,cd:9,rg:1.15,wt:0.764,puff:1}),
  mk('ぶた','どでかうんち','巨大でおそいうんち。体がいちばん重く、たまるのは遅い',{pr:46,sh:.68,pw:1.014,wt:1.108,kick:.92,rg:.7,air:.7,cd:20}),
  mk('ねこ','ブーメラン','うんちが戻ってくる。受け止めるとゲージが少したまる',{boo:1,sh:1.35,pw:0.929,rec:.993,wt:0.889,air:1.1}),
@@ -102,7 +102,7 @@ const CH=[
  mk('ユニコーン','天からうんち','70%の確率で、相手の頭の上からも1つ落ちてくる（当たっても少ししか飛ばない）',{wt:0.924,bolt:1,pw:0.745,rg:.8,air:.8,cd:18}),
  mk('ナマズ','じしん','勢いよく着地すると、近くの地面にいる相手が飛ぶ',{quake:1,wt:1.039,up:1.08,pw:0.875}),
  mk('ウーパー','ぷるぷる','地面に当たると、ボールのように大きくはね返る',{bouncy:.82,wt:0.967,pw:1.008,air:1.2}),
- mk('マンモス','どんどん成長','30秒かけて、体が3倍に大きく、重さが2倍になる。突進も強くなるが、うんちはたまりにくい。ミスするともどる',{big:1,ram:1.1,wt:1.32,pw:0.386,rg:.4,air:.4})];
+ mk('マンモス','どんどん成長','30秒かけて、体が3倍に大きく、重さが2倍になる。うんちはたまりにくい。ミスするともどる',{big:1,ram:.7,wt:1.32,pw:0.386,rg:.4,air:.4})];
 const COL=['#ff4fa3','#1cc4dc','#ff8a1f','#8a5cf0','#46c24e','#f2c500','#4a7dff','#ef4444'];
 // thin = すり抜け床(下から通れて、上に乗れる)。b = 場外の枠
 const thin=(x,y,w)=>({x,y,w,h:22,k:'wood',thin:true});
@@ -255,7 +255,7 @@ function movePoo(p){const o=ownerOf(p),s0=o?o.s:CH[0],age=p.age;
   if(p.b>0&&p.vy>0&&p.y<s.y+14){p.b--;p.vy=-Math.max(4.5,p.vy*.8);p.y=s.y-12}else{p.l=0;burst(p.x,Math.min(p.y,s.y),7,COL[p.o],3);if(s0.boom&&!W.guest)blast(p)}}}
 function moveFx(){for(const p of W.fx){if(p.f){p.x2+=p.f.x-p.x;p.y2+=p.f.y-p.y;p.x=p.f.x;p.y=p.f.y}p.x+=p.vx;p.y+=p.vy;p.z+=p.vz;p.vy+=p.g;p.l-=p.d}W.fx=W.fx.filter(p=>p.l>0);if(W.fx.length>380)W.fx.splice(0,W.fx.length-380)}
 // 爆発: まわりの相手も飛ばす
-function blast(p){const o=ownerOf(p),w=(o?o.s.pw:1)*(p.m||1);ev(7,p.x,p.y,p.o);blastAt(p.x,p.y,150,BASE_KNOCK*(.35+.65*w)*1.05,10*w,p.o)}
+function blast(p){const o=ownerOf(p),w=(o?o.s.pw:1)*(p.m||1);ev(7,p.x,p.y,p.o);blastAt(p.x,p.y,150,BASE_KNOCK*(.35+.65*w)*.88,8.5*w,p.o)}
 const Z={fire:false,ax:0,ay:0};
 function control(f){if(W.cd>49||W.over)return Z;if(f.hu>=0)return human(f.hu,f);if(f.peer)return remote(f);return think(f)}
 function step(){W.t++;if(W.cd>0){W.cd--;if(!W.demo){if(W.cd%26===23&&W.cd>50&&W.cd<128)SND.cnt();if(W.cd===49)SND.go()}}
@@ -294,7 +294,7 @@ function ram(){const L=W.fs.filter(f=>!f.dead&&!f.out);
   const pow=clamp(1.2+rel*.98,2.6,18), // ぶつかった速さに比例
    adv=(va-vb)/(va+vb+.01),up=-.62;
   let ka=pow*(1-adv*.24)*b.s.ram*rg_(b)*(b.s.thorn&&adv>.1?1.28:1),kb=pow*(1+adv*.24)*a.s.ram*rg_(a)*(a.s.thorn&&adv<-.1?1.28:1);
-  kb*=(1+(a.sz-1)*(a.s.big?.5:.8))*(a.rt>0?1.4:1);ka*=(1+(b.sz-1)*(b.s.big?.5:.8))*(b.rt>0?1.4:1);if(a.sh){ka*=.25;kb=Math.max(kb,7)*1.45}if(b.sh){kb*=.25;ka=Math.max(ka,7)*1.45} // 大きさ、大ばくそう、こうら
+  kb*=(1+(a.sz-1)*(a.s.big?.25:.8))*(a.rt>0?1.4:1);ka*=(1+(b.sz-1)*(b.s.big?.25:.8))*(b.rt>0?1.4:1);if(a.sh){ka*=.25;kb=Math.max(kb,7)*1.45}if(b.sh){kb*=.25;ka=Math.max(ka,7)*1.45} // 大きさ、大ばくそう、こうら
   let pull=0;if(a.s.pull&&b.pl>0&&b.po===a.i){kb*=1.3;b.pl=0;pull=1}if(b.s.pull&&a.pl>0&&a.po===b.i){ka*=1.3;a.pl=0;pull=1} // タコ: 引きよせている相手への体当たりは1.3倍
   for(const[f,q]of[[a,adv],[b,-adv]])if(f.s.rush&&q>0&&f.nt<340){f.n=Math.min(3,f.n+1);f.nt=360}
   const L2=(x,y)=>{const m=Math.hypot(x,y)||1;return[x/m,y/m]},A=L2(-nx,-ny+up),C=L2(nx,ny+up);
