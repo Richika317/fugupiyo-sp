@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <title>大乱闘フグぴよブラザーズSP</title>
-<meta name="claude:search" content="88匹の丸い動物たちがうんちを飛ばし、その反動と慣性だけで空を飛び、体当たりで相手を場外へふっとばす3Dの対戦アクションゲーム。マウスだけで遊べて、CPU戦と、部屋を立てて最大8人で遊ぶオンライン対戦がある。ステージは終点と戦場の2つで、ストック制と時間制を選べる。非公式ファンゲーム。platform fighter, physics brawler, multiplayer party game.">
+<meta name="claude:search" content="90匹の丸い動物たちがうんちを飛ばし、その反動と慣性だけで空を飛び、体当たりで相手を場外へふっとばす3Dの対戦アクションゲーム。マウスだけで遊べて、CPU戦と、部屋を立てて最大8人で遊ぶオンライン対戦がある。ステージは終点と戦場の2つで、ストック制と時間制を選べる。非公式ファンゲーム。platform fighter, physics brawler, multiplayer party game.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
 <style>
@@ -56,11 +56,11 @@ body[data-v=online] #menu{max-height:100%;overflow:auto;box-sizing:border-box}
 #selHead{display:flex;gap:10px;align-items:center}#selHead b{font:400 26px/1 "Dela Gothic One","M PLUS Rounded 1c",sans-serif;transform:skewX(-10deg)}#selHead .code{font-size:32px;line-height:1;color:var(--sun)}
 #selOpt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-weight:800}
 #grid,#selInfo,#panels{max-width:1240px;margin-inline:auto;padding-inline:14px}
-#grid{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));gap:2px}
+#grid{display:grid;grid-template-columns:repeat(19,minmax(0,1fr));gap:2px}
 .tile{position:relative;padding:0;min-height:0;height:clamp(54px,8.4vh,112px);transform:none;background:linear-gradient(165deg,#eef1f7,#99a3bd);box-shadow:none;overflow:hidden;display:block}
 .tile img{position:absolute;left:0;top:0;width:100%;height:calc(100% - 17px);object-fit:contain;transform:scale(1.24) translateY(2%);transition:transform .12s}.tile>span{position:absolute;left:0;right:0;bottom:0;background:#0b0d18;color:#fff;font-size:clamp(11px,.95vw,14px);line-height:18px;letter-spacing:-.06em;white-space:nowrap}
 .tile:hover:not(:disabled){background:linear-gradient(165deg,#fff6bf,#ffb800);z-index:1}.tile:hover img{transform:scale(1.42) translateY(2%)}.tile.on{background:linear-gradient(165deg,#ffef9a,#ff9d00);box-shadow:inset 0 0 0 4px #fff}
-.rand{grid-column:span 2;background:linear-gradient(120deg,#3b2a8f,#8b2fd0)}
+.rand{grid-column:span 5;background:linear-gradient(120deg,#3b2a8f,#8b2fd0)}
 .coins{position:absolute;left:3px;top:3px;display:flex;flex-wrap:wrap;gap:2px}.coins i,#coin{font-style:normal;font-size:13px;font-weight:800;line-height:30px;width:32px;height:30px;border-radius:16px;color:var(--ink);text-align:center;letter-spacing:-.04em;box-shadow:0 0 0 2px #fff,0 3px 5px #000a}.coins i.own{cursor:grab;touch-action:none}.coins i.own:hover{transform:scale(1.18)}.coins i.up{opacity:.25}
 #coin{position:fixed;z-index:4;pointer-events:none;width:58px;height:58px;line-height:58px;border-radius:50%;font:400 20px/58px "Dela Gothic One","M PLUS Rounded 1c",sans-serif;margin:-50px 0 0 -29px;box-shadow:0 0 0 4px #fff,0 12px 14px #000a;transform:rotate(-8deg)}
 #selInfo{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:4px 26px;align-items:center;min-height:74px;background:#05060ccc}
@@ -77,7 +77,7 @@ body[data-v=online] #menu{max-height:100%;overflow:auto;box-sizing:border-box}
 .fight{position:sticky;bottom:0;z-index:3;margin-top:auto;display:grid;gap:6px}.fight>.bar{padding:0 26px}
 #selFill{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}#selFill>div{display:flex;gap:8px;align-items:center;font-weight:800;flex-wrap:wrap}#selFill .row{gap:6px}
 #go{width:100%;transform:none;font:400 clamp(26px,4.6vh,42px)/1 "Dela Gothic One","M PLUS Rounded 1c",sans-serif;letter-spacing:.06em;min-height:clamp(58px,9.4vh,84px);background:linear-gradient(#ffe45c,#ff9d00);color:var(--ink);box-shadow:inset 0 5px 0 #fff,inset 0 -5px 0 var(--red)}#go:disabled{background:#3a3f58;color:#fff;box-shadow:none;opacity:1}#go:not(:disabled){animation:pu .7s ease-in-out infinite alternate}#go:hover:not(:disabled){background:#fff}@keyframes pu{to{filter:brightness(1.18)}}
-@media(max-width:760px){#sel{gap:6px}#sel>.bar{padding:8px 14px}#selHead b{font-size:21px}#selOpt button{padding:6px 12px;font-size:14px}#grid{grid-template-columns:repeat(9,minmax(0,1fr));padding-inline:8px}.tile{height:44px}.tile>span{display:none}.tile img{height:100%;top:0}.rand{grid-column:span 2}#selInfo{grid-template-columns:1fr}.bars{grid-template-columns:repeat(2,minmax(0,1fr))}#panels{grid-template-columns:repeat(4,minmax(0,1fr));padding-inline:12px}.panel{height:124px}.panel button{top:auto;bottom:28px;right:6px;font-size:13px;padding:2px 7px}.panel.off button{white-space:normal;line-height:1.2;width:84%}.who{font-size:13px;padding:1px 8px;left:4px}.fight{background:#0b0d18f2;padding-top:6px}.fight>.bar{padding:0 12px}#selMsg{display:none}#selFill{gap:4px 10px}#selFill button{padding:4px 10px;font-size:14px}}
+@media(max-width:760px){#sel{gap:6px}#sel>.bar{padding:8px 14px}#selHead b{font-size:21px}#selOpt button{padding:6px 12px;font-size:14px}#grid{grid-template-columns:repeat(9,minmax(0,1fr));padding-inline:8px}.tile{height:44px}.tile>span{display:none}.tile img{height:100%;top:0}.rand{grid-column:span 9}#selInfo{grid-template-columns:1fr}.bars{grid-template-columns:repeat(2,minmax(0,1fr))}#panels{grid-template-columns:repeat(4,minmax(0,1fr));padding-inline:12px}.panel{height:124px}.panel button{top:auto;bottom:28px;right:6px;font-size:13px;padding:2px 7px}.panel.off button{white-space:normal;line-height:1.2;width:84%}.who{font-size:13px;padding:1px 8px;left:4px}.fight{background:#0b0d18f2;padding-top:6px}.fight>.bar{padding:0 12px}#selMsg{display:none}#selFill{gap:4px 10px}#selFill button{padding:4px 10px;font-size:14px}}
 </style>
 <div id="coin" hidden></div>
 <section id="sel" hidden aria-label="キャラ選択">
