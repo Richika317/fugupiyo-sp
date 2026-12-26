@@ -1,0 +1,4 @@
+// 全キャラを8人ずつの試合に出して、止まらないか、おかしな値が出ないか、通信の大きさ
+new Function(require('fs').readFileSync('sim.js','utf8')+`;const SND=new Proxy({},{get:()=>()=>{},set:()=>true});function clearInput(){}
+let bad=0,ends=0,n=0,mp=0,slow=0;for(let st=0;st<2;st++)for(let a=0;a<CH.length;a+=4){G={stage:st,stock:2,rate:1,lv:2,rule:0,kb:1,uc:1,time:2};W=world([...Array(8).keys()].map(i=>({c:(a+i)%CH.length,r:'cpu'})));W.cd=0;n++;const t0=Date.now();while(!W.over&&W.t<14000){step();mp=Math.max(mp,W.ps.length);for(const f of W.fs)if(![f.x,f.y,f.vx,f.vy,f.rate,f.g,f.sz].every(Number.isFinite)||f.rate>150||f.rate<0){bad++;if(bad<5)console.log('おかしい',f.s.n,f.x,f.y,f.rate,f.sz)}}slow=Math.max(slow,(Date.now()-t0)/W.t);if(W.over)ends++;else console.log('終わらない',W.fs.filter(f=>!f.dead).map(f=>f.s.n).join())}
+console.log('試合',n,'終わった',ends,'おかしな値',bad,'うんち最大',mp,'1フレームの計算 最大',slow.toFixed(2)+'ミリ秒')`)()
