@@ -17,7 +17,7 @@ const R=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),sg
 //       combo:連続で強化 refl:はじき返し rdef:体当たり耐性 alt:交互 dna:交差 wall:壁 drop2:真下にも burst:連射 turn:急カーブ
 //       hi:高所で強い gulp:当てられると回復 clear:透明 still:静止で強い near:近いほど強い lose:相手の弾を消す rlift:体当たりで打ち上げ
 //       hom:追尾 boo:ブーメラン mine:機雷 grow:大きくなる pg:重力 ray:一直線
-const mk=(n,t,d,o)=>({n,t,d,wt:1,kick:1,up:1,sh:1,pw:1,ram:1,gm:5,rg:1,air:1,cd:14,gr:1,fr:.97,pr:30,def:1,thorn:0,bnc:0,rec:1,cnt:1,way:0,hom:0,boo:0,mine:0,grow:0,cost:1,back:0,split:0,wave:0,acc:0,zap:1,stn:1,drain:0,pull:0,lift:0,prc:0,boom:0,rnd:0,last:0,chg:0,rage:0,orb:0,ucd:1,ghost:0,spout:0,combo:0,refl:0,bolt:0,quake:0,bouncy:0,butt:1,root:1,rdef:1,alt:0,dna:0,wall:0,drop2:0,burst:0,turn:0,hi:0,gulp:0,clear:0,still:0,near:0,lose:0,rlift:0,nk:0,duck:0,bury:0,cheese:0,rush:0,hold:0,all:0,armor:0,ink:0,feather:0,dust:0,side:1,fart:0,puff:0,tongue:0,juggle:0,roll:0,nut:0,shell:0,shock:0,neck:0,bat:0,snow:0,bomb:0,big:0,powder:0,stick:0,mikan:0,nap:0,twin:0,echo:0,pg:.012,ray:0,...o});
+const mk=(n,t,d,o)=>({n,t,d,wt:1,kick:1,up:1,sh:1,pw:1,ram:1,gm:5,rg:1,air:1,cd:14,gr:1,fr:.97,pr:30,def:1,thorn:0,bnc:0,rec:1,cnt:1,way:0,hom:0,boo:0,mine:0,grow:0,cost:1,back:0,split:0,wave:0,acc:0,zap:1,stn:1,drain:0,pull:0,lift:0,prc:0,boom:0,rnd:0,last:0,chg:0,rage:0,orb:0,ucd:1,ghost:0,spout:0,combo:0,refl:0,bolt:0,quake:0,bouncy:0,butt:1,root:1,rdef:1,alt:0,dna:0,wall:0,drop2:0,burst:0,turn:0,hi:0,gulp:0,clear:0,still:0,near:0,lose:0,rlift:0,nk:0,duck:0,bury:0,cheese:0,rush:0,hold:0,all:0,armor:0,ink:0,feather:0,dust:0,side:1,fart:0,down:0,puff:0,tongue:0,juggle:0,roll:0,nut:0,shell:0,shock:0,neck:0,bat:0,snow:0,bomb:0,big:0,powder:0,stick:0,mikan:0,nap:0,twin:0,echo:0,pg:.012,ray:0,...o});
 const CH=[
  mk('ひよこ','ばんのう','クセがなく、地上でも空中でもほどよくたまる',{pw:1.033,wt:0.957}),
  mk('ふぐ','うんち機雷','うんちがその場に浮いて残る。体当たりされるとトゲで返す',{pw:0.854,mine:1,sh:1.1,thorn:1,wt:1.025,rg:.75,air:.8}),
@@ -67,7 +67,7 @@ const CH=[
  mk('キリン','のびる首','飛ぶ方に首がのびて、強烈な頭突きをする。のびている間は、ぶつかっても自分は飛ばされない',{pg:.09,sh:1.45,pw:0.488,wt:0.580,cd:18,neck:1}),
  mk('ラッコ','貝わりうんち','飛んでいる途中で、3つに分かれる',{wt:1.053,split:1,pw:0.842,rg:.85}),
  mk('ドラゴン','ほのおのビーム','太くて速い一直線の弾。1回に2個使う',{ray:1,sh:1.9,pw:1.283,pr:27,pg:0,cost:2,rg:1.2,air:1.25,cd:22,wt:0.950}),
- mk('カンガルー','れんぞくパンチ','続けて当てるほど強くなる。攻撃を受けるとリセット',{wt:0.973,combo:1,pw:0.872,ram:1.05,up:1.1}),
+ mk('カンガルー','れんぞくパンチ','続けて当てるほど強くなる（攻撃を受けるとリセット）。下に飛ばすときは、ふっとばしが1.5倍',{wt:0.973,combo:1,down:1,pw:0.872,ram:1.05,up:1.1}),
  mk('カバ','はじき返し','うんちが満タンになった瞬間から0.3秒だけ、当たったうんちを全部はじき返す',{pw:0.715,refl:1,wt:0.881,kick:.95}),
  mk('ゴリラ','ためうんち','左クリックを長く押すほど、うんちが大きく強くなる。はなすと出る。最大だと、ほかのうんちに消されない',{pw:1.293,sh:1.45,cd:28,wt:1.054,rg:.85,hold:1}),
  mk('イノシシ','大ばくそう','体当たりを当てるたびに速くなる。3回当てると、次の1回が大ばくそう',{kick:1.16,up:.76,ram:1.03,rg:1.2,wt:0.881,pw:0.788,rush:1}),
@@ -170,7 +170,8 @@ const NECK=205;function neckHit(f){const ux=f.nbx,uy=f.nby;for(const o of W.fs){
 const rageOf=f=>.75+Math.min(1.9,(G.rate?f.rate:45)*.015); // ライオン: ％0で0.75倍、50で1.5倍、100で2.25倍
 function setV(f,vx,vy){const m=Math.hypot(vx,vy);if(m>MAXV){vx*=MAXV/m;vy*=MAXV/m}f.vx=vx;f.vy=vy}
 // ％がたまるほど強く飛び(上限100%)、動けない時間も長くなる
-function knock(f,nx,ny,k,by,dmg,zap=1){if(f.s.armor&&f.n){k*=.8;dmg*=.8}k/=f.s.big?1+(f.sz-1)*.5:1+(f.sz-1)*.6;if(f.fl>0)k/=.7;if(G.rate)f.rate=Math.min(150,Math.round((f.rate+dmg*.56)*10)/10);k*=(G.rate?.52+f.rate*.0101:1)*G.kb/f.s.wt*(f.on?f.s.root:1);f.stun=Math.round(clamp(3+k*2.9,5,80)*zap*f.s.stn);f.hs=k<4?0:Math.round(clamp(2+k*.4,4,9)); // ヒットストップは当たった本人だけ
+function knock(f,nx,ny,k,by,dmg,zap=1){if(f.s.armor&&f.n){k*=.8;dmg*=.8}k/=f.s.big?1+(f.sz-1)*.5:1+(f.sz-1)*.6;if(f.fl>0)k/=.7;if(ny>0&&W.fs.some(o=>o.i===by&&o.s.down))k*=1.5; // カンガルー: 下へ飛ばすときは1.5倍
+ if(G.rate)f.rate=Math.min(150,Math.round((f.rate+dmg*.56)*10)/10);k*=(G.rate?.52+f.rate*.0101:1)*G.kb/f.s.wt*(f.on?f.s.root:1);f.stun=Math.round(clamp(3+k*2.9,5,80)*zap*f.s.stn);f.hs=k<4?0:Math.round(clamp(2+k*.4,4,9)); // ヒットストップは当たった本人だけ
  setV(f,f.vx*.25+nx*k,f.vy*.25+ny*k);f.hitT=34;f.by=by;f.on=null;f.hc++;f.cb=0;f.hold=0;if(f.s.armor&&f.n&&G.rate&&f.rate>50){f.n=0;ev(8,f.x,f.y)}}
 // ふっとばさない玉: ％と、ごく短いしびれだけ。相手の速さも足場もそのまま
 function graze(f,by,dmg){if(f.s.armor&&f.n)dmg*=.8;if(G.rate)f.rate=Math.min(150,Math.round((f.rate+dmg*.56)*10)/10);f.stun=Math.max(f.stun,Math.round(5*f.s.stn));f.by=by;f.hc++;f.cb=0;if(f.s.armor&&f.n&&f.rate>50){f.n=0;ev(8,f.x,f.y)}}
