@@ -64,7 +64,7 @@ const CH=[
  mk('オウム','おうむがえし','少しおくれて、同じ向きにもう1発出る',{echo:1,pw:0.797,air:1.2,rg:.8,wt:0.915}),
  mk('フラミンゴ','くねくねうんち','波のように曲がりながら飛ぶ。よけにくい',{pw:1.072,wave:1,sh:.9,wt:1.010,air:1.1}),
  mk('シカ','しょうげき波','ウンキャンすると、まわりの相手をふっとばす。3.5秒に1回使える',{pw:0.943,ucd:.5,wt:0.886,kick:1.04,shock:1}),
- mk('キリン','のびる首','飛ぶ方に首がのびて頭突きする。のびている間は、ぶつかっても自分は飛ばされない',{pg:.09,sh:1.45,pw:0.488,wt:0.580,cd:18,neck:1}),
+ mk('キリン','のびる首','飛ぶ方に首がのびて、強烈な頭突きをする。のびている間は、ぶつかっても自分は飛ばされない',{pg:.09,sh:1.45,pw:0.488,wt:0.580,cd:18,neck:1}),
  mk('ラッコ','貝わりうんち','飛んでいる途中で、3つに分かれる',{wt:1.053,split:1,pw:0.842,rg:.85}),
  mk('ドラゴン','ほのおのビーム','太くて速い一直線の弾。1回に2個使う',{ray:1,sh:1.9,pw:1.283,pr:27,pg:0,cost:2,rg:1.2,air:1.25,cd:22,wt:0.950}),
  mk('カンガルー','れんぞくパンチ','続けて当てるほど強くなる。攻撃を受けるとリセット',{wt:0.973,combo:1,pw:0.872,ram:1.05,up:1.1}),
@@ -166,7 +166,7 @@ function shoot(f,c){const s=f.s;if(f.g<s.cost-(f.peer?.12:0)){if(!quiet()&&f.hu>
  if(!quiet())SND.fire();f.sx=dx;f.sy=dy;return true}
 // キリンの首: のびている間、首の先までにいる相手に頭突き(1回のびるごとに、同じ相手には1回)
 const NECK=205;function neckHit(f){const ux=f.nbx,uy=f.nby;for(const o of W.fs){if(o===f||o.dead||o.out||o.inv||f.nbh>>o.i&1)continue;const ox=o.x-f.x,oy=o.y-f.y,t=ox*ux+oy*uy;
- if(t>0&&t<NECK+rad(o)&&Math.abs(ox*uy-oy*ux)<rad(o)+16){f.nbh|=1<<o.i;f.nb=Math.max(f.nb,20);const q=Math.hypot(ux,uy-.3)||1;knock(o,ux/q,(uy-.3)/q,BASE_KNOCK*.72,f.i,7);ev(3,o.x,o.y)}}}
+ if(t>0&&t<NECK+rad(o)&&Math.abs(ox*uy-oy*ux)<rad(o)+16){f.nbh|=1<<o.i;f.nb=Math.max(f.nb,20);const q=Math.hypot(ux,uy-.3)||1;knock(o,ux/q,(uy-.3)/q,BASE_KNOCK*2.16,f.i,21);ev(3,o.x,o.y)}}}
 const rageOf=f=>.75+Math.min(1.9,(G.rate?f.rate:45)*.015); // ライオン: ％0で0.75倍、50で1.5倍、100で2.25倍
 function setV(f,vx,vy){const m=Math.hypot(vx,vy);if(m>MAXV){vx*=MAXV/m;vy*=MAXV/m}f.vx=vx;f.vy=vy}
 // ％がたまるほど強く飛び(上限100%)、動けない時間も長くなる
