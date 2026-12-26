@@ -90,6 +90,7 @@ function gear(f,g){const e={},s=f.s,grp=n=>{const q=new THREE.Group();q.visible=
  {const q=grp('inkd');for(let i=0;i<7;i++){const[x,y,z]=at(-.9+i*.3,.1+Math.sin(i*2)*.5,26);bit(q,SPS,mat('#1b1526',{roughness:.2}),x,y,z,5+i%3*2,6+i%2*3,3)}}
  {const q=grp('stk');for(let i=0;i<2;i++){const k=poo('#ffffff');k.scale.setScalar(13);k.position.set(i?-17:15,i?-6:12,22);k.rotation.z=i?.6:-.5;q.add(k)}}
  if(s.mikan){const q=grp('mikan');for(let i=0;i<2;i++){bit(q,SPS,mat('#ff9a1f'),i?1:0,31+i*13,2,9,7.6,9);bit(q,SPS,mat('#3f9a3a'),2,38.5+i*13,2,3.4,1.2,2)}}
+ if(s.prc){const q=grp('prc');bit(q,SPH,SEE('#ffffff',.38),0,0,0,1)}
  if(s.refl){const q=grp('refl');bit(q,SPH,SEE('#ffd75a',.34),0,0,0,1);bit(q,SPS,SEE('#ffffff',.8),-.5,.55,.6,.14)}
  if(s.nap){const q=grp('nap');bit(q,SPH,SEE('#9fdcff',.6),0,0,0,1);bit(q,SPS,SEE('#ffffff',.9),-.35,.4,.75,.2)}
  if(s.armor){const q=grp('armor'),m=mat('#e9b440',{roughness:.3});for(const[x,y,z,a]of[[0,20,-12,14],[-20,8,2,13],[20,8,2,13],[0,0,-24,17],[-15,-14,8,11],[15,-14,8,11],[0,27,6,9]]){bit(q,SPS,m,x,y,z,a,a*.86,a*.8);bit(q,SPS,mat('#fff3c4'),x*1.32,y*1.3,z*1.3+2,2.4)}}
@@ -101,6 +102,7 @@ function wear(f,g,on){const e=g.userData.ex,t=W.t;if(e.kids){const T=e.tr;if(on)
  if(!on)return;const orb=(q,r,y,sp,tilt)=>q.children.forEach((m,i)=>{const a=t*sp+i*6.283/q.children.length;m.position.set(Math.cos(a)*r,y+Math.sin(a*2)*4,Math.sin(a)*r);m.rotation.z=tilt?a:0});
  e.cheese.visible=f.ch>0;e.cheese.rotation.z=f.rot;if(e.fl.visible=f.fl>0)orb(e.fl,36,8,.05,1);if(e.rv.visible=f.rv>0)orb(e.rv,34,24,-.14);if(e.bb.visible=f.bb>0)e.bb.rotation.y=t*.08;e.inkd.visible=f.ink>0;
  if(e.stk.visible=f.stk>0)e.stk.children.forEach((k,i)=>{k.visible=i<f.stk;k.children[0].material=mat(COL[f.so],{roughness:.32,emissive:COL[f.so],emissiveIntensity:.28})});if(e.mikan){e.mikan.visible=f.n>0;e.mikan.children.forEach((k,i)=>k.visible=(i>>1)<f.n);e.mikan.rotation.z=0}
+ if(e.prc){e.prc.visible=f.bi>0;e.prc.scale.setScalar(39)}
  if(e.refl){e.refl.visible=f.rf>70||f.rf>0&&t%10<5;e.refl.scale.setScalar(42+Math.sin(t*.2)*1.5)}
  if(e.nap){const q=f.slp/NAP,z=5+q*25+Math.sin(t*.07)*(1+q*2);e.nap.visible=f.slp>12;e.nap.scale.setScalar(z);e.nap.position.set(f.face*(12+z*.8),2+z*.5,26)}
  if(e.armor)e.armor.visible=f.n>0;if(e.shell){const u=g.userData.m;e.shell.visible=!!f.sh;u.scale.multiplyScalar(f.sh?.8:1)}
