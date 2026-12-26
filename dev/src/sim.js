@@ -136,7 +136,7 @@ const EV=[
  (x,y,i)=>{const f=W.fs.find(q=>q.i===i);if(f)W.fx.push({k:'bar',x:f.x,y:f.y,x2:x,y2:y,z:0,vx:0,vy:0,vz:0,w:9,h:17,col:'#f6c945',l:1,d:.05,g:0,f})}, // 首
  (x,y,i)=>{W.shake=26;for(const c of['#ffe14a','#ff7a2f','#ffffff'])burst(x,y,18,c,15,{r:1.7,d:.02});W.fx.push({k:'star',x,y,z:0,vx:0,vy:0,vz:0,col:'#ff7a2f',r:270,rot:R(0,3),l:1,d:.04,g:0});SND.ram()}, // 大ばくはつ
  (x,y)=>{burst(x,y,18,'#aab4c4',9,{box:1,r:1.4,d:.018});SND.pop()}, // よろい
- (x,y)=>{W.shake=30;for(const c of['#ffe14a','#ff7a2f','#ffffff'])burst(x,y,22,c,26,{r:2.2,d:.02});W.fx.push({k:'star',x,y,z:0,vx:0,vy:0,vz:0,col:'#ff7a2f',r:560,rot:R(0,3),l:1,d:.05,g:0});SND.ram()}]; // きょうりゅうの広い爆発
+ (x,y)=>{W.shake=30;for(const c of['#ffe14a','#ff7a2f','#ffffff'])burst(x,y,22,c,26,{r:2.2,d:.02});W.fx.push({k:'star',x,y,z:0,vx:0,vy:0,vz:0,col:'#ff7a2f',r:390,rot:R(0,3),l:1,d:.05,g:0});SND.ram()}]; // きょうりゅうの広い爆発
 function ev(k,x,y,i=0){x=Math.round(x);y=Math.round(y);if(!W.demo)EV[k](x,y,i);else EVQ(k,x,y,i);
  W.ev.push([++W.eid,k,x,y,i,W.t]);if(W.ev.length>7)W.ev.shift()}
 function EVQ(k,x,y,i){const m=SND.mute;SND.mute=true;EV[k](x,y,i);SND.mute=m}
@@ -256,7 +256,7 @@ function movePoo(p){const o=ownerOf(p),s0=o?o.s:CH[0],age=p.age;
   if(p.b>0&&p.vy>0&&p.y<s.y+14){p.b--;p.vy=-Math.max(4.5,p.vy*.8);p.y=s.y-12}else{p.l=0;burst(p.x,Math.min(p.y,s.y),7,COL[p.o],3);if(s0.boom&&!W.guest)blast(p)}}}
 function moveFx(){for(const p of W.fx){if(p.f){p.x2+=p.f.x-p.x;p.y2+=p.f.y-p.y;p.x=p.f.x;p.y=p.f.y}p.x+=p.vx;p.y+=p.vy;p.z+=p.vz;p.vy+=p.g;p.l-=p.d}W.fx=W.fx.filter(p=>p.l>0);if(W.fx.length>380)W.fx.splice(0,W.fx.length-380)}
 // 爆発: まわりの相手も飛ばす
-function blast(p){const o=ownerOf(p),w=(o?o.s.pw:1)*(p.m||1);ev(9,p.x,p.y,p.o);blastAt(p.x,p.y,450,BASE_KNOCK*(.35+.65*w)*.88,8.5*w,p.o)}
+function blast(p){const o=ownerOf(p),w=(o?o.s.pw:1)*(p.m||1);ev(9,p.x,p.y,p.o);blastAt(p.x,p.y,300,BASE_KNOCK*(.35+.65*w)*.88,8.5*w,p.o)}
 const Z={fire:false,ax:0,ay:0};
 function control(f){if(W.cd>49||W.over)return Z;if(f.hu>=0)return human(f.hu,f);if(f.peer)return remote(f);return think(f)}
 function step(){W.t++;if(W.cd>0){W.cd--;if(!W.demo){if(W.cd%26===23&&W.cd>50&&W.cd<128)SND.cnt();if(W.cd===49)SND.go()}}
