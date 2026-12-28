@@ -25,7 +25,7 @@ with sync_playwright() as p:
         Bp.evaluate("mouse.q={s:1,x:innerWidth/2,y:innerHeight-20,t:10}"); Bp.wait_for_timeout(800); q="[...W.fs.map(f=>[f.x,f.y].map(Math.round)),W.t]"; print('sync',A.evaluate(q),Bp.evaluate(q),X.evaluate(q))
     A.evaluate("W.fs[1].rate=140"); Bp.wait_for_timeout(400); print('rate',Bp.evaluate('W.fs[1].rate'),'audio',Bp.evaluate("(async()=>{audio();const a=await loadSong('space'),b=await loadSong('field');return[a.duration,b.duration]})()"))
     X.close(); A.wait_for_function("W.fs[2].nm==='CPU'",timeout=25000); print('抜けた人→CPU')
-    A.evaluate("W.fs.forEach((f,i)=>{if(i){f.stock=1;f.x=1000}})"); Bp.wait_for_function("!$('resD').hidden",timeout=60000); print('結果',A.inner_text('#resT'),Bp.inner_text('#resT')); A.click('#again'); Bp.wait_for_function("NET.m===2&&mode==='play'",timeout=9000); print('再戦OK')
+    A.evaluate("W.fs.forEach((f,i)=>{if(i){f.stock=1;f.x=1000}})"); Bp.wait_for_function("!$('resD').hidden",timeout=60000); print('結果',A.inner_text('#resT'),Bp.inner_text('#resT')); A.click('#again'); Bp.wait_for_timeout(1500); print('1人だけではもどらない',A.evaluate('mode')=='play',Bp.inner_text('#resP').split()); Bp.click('#again'); Bp.wait_for_function("mode==='menu'&&view==='room'",timeout=9000); print('全員OKで部屋へ'); A.click('#go'); Bp.click('#go'); Bp.wait_for_function("NET.m===2&&mode==='play'",timeout=9000); print('再戦OK')
     # 満員
     G=[mk('g%d'%i) for i in range(7)];
     for i,g in enumerate(G):
