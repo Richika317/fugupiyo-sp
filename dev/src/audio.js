@@ -37,8 +37,7 @@ function loadSe(){if(!seP)seP=fetch('se.dat').then(r=>{if(!r.ok)throw 0;return r
 // 読みこみが終わっていれば鳴らして true。まだのときは、下の計算で作る音がかわりに鳴る
 function se(k,v,rate=1,dl=0){const b=SB[k];if(!b)return false;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.value=v;s.connect(g).connect(seG);s.start(ac.currentTime+dl);return true}
 // ---------- 実況の声 ----------  ElevenLabs(elevenlabs.io)の音声(Aki という声)。1つにまとめた vo.dat から切り出す: [開始秒, 長さ秒]
-// two と one は、まだ作れていない(足したら、ここに位置を書くだけで、カウントダウンでも声が出る)
-const VOP={three:[.5,.84],go:[6.5,.81],end:[8.5,.87],time:[10.5,.96]},VB={};let voP=null,voNow=null;
+const VOP={three:[.5,.84],two:[2.5,.5],one:[4.5,.56],go:[6.5,.81],end:[8.5,.87],time:[10.5,.96]},VB={};let voP=null,voNow=null;
 function loadVo(){if(!voP)voP=fetch('vo.dat').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>ac.decodeAudioData(b)).then(b=>{for(const k in VOP)VB[k]=cutSe(b,VOP[k])}).catch(()=>{voP=null})}
 function vo(k,v=1.4,rate=1){const b=VB[k];if(!ac||!b||cfg.vo===0||SND.mute||document.hidden)return;const t=ac.currentTime;if(voNow){voNow.g.gain.setTargetAtTime(0,t,.03);voNow.s.stop(t+.25)}const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.value=v;s.connect(g).connect(seG);s.start(t);voNow={s,g}}
 // 重なってうるさくならないように、新しい歓声が来たら前のは小さくして消す
