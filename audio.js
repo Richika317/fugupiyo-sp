@@ -27,7 +27,7 @@ async function bgm(name,vol=1){bgmWant=name;if(!ac)return;if(bgmNow&&bgmNow.name
 const duck=v=>{if(bgmNow)bgmNow.g.gain.setTargetAtTime(v*TRACK[bgmNow.name][4],ac.currentTime,.1)};
 function audio(){if(ac){if(ac.state!=='running'){const p=ac.resume();if(p&&p.catch)p.catch(()=>{})}return}
  try{ac=new (window.AudioContext||window.webkitAudioContext)();out=ac.createGain();out.gain.value=cfg.mute?0:.85;const cp=ac.createDynamicsCompressor();cp.threshold.value=-14;cp.ratio.value=6;cp.attack.value=.002;cp.release.value=.14;out.connect(cp).connect(ac.destination);seG=ac.createGain();seG.gain.value=volOf(cfg.vs);seG.connect(out);bus=ac.createGain();bus.gain.value=.8;bus.connect(seG);verb=hall(ac,1.5);const vg=ac.createGain();vg.gain.value=.5;verb.connect(vg).connect(seG);bgmG=ac.createGain();bgmG.gain.value=.5*volOf(cfg.vb);bgmG.connect(out);NB=noiseBuf(ac)}catch(e){ac=null;return}
- loadSe();
+ loadSe();loadVo();
  if(bgmWant){const n=bgmWant;bgmWant=null;bgm(n)}}
 // ---------- 効果音と歓声 ----------  ElevenLabs(elevenlabs.io)で作った音。1つにまとめた se.dat から切り出す: [開始秒, 長さ秒]
 const SEP={hit:[.5,.314],ram:[1.5,1],fire:[3.5,.291],ko:[4.5,1.595],pop:[7.5,.48],ucan:[8.5,.443],cnt:[9.5,.792],go:[11.5,1.439],win:[13.5,4.176],ui:[18.5,.288],big:[19.5,.628]},CROWD={ko:[21.5,3.48],oh:[25.5,2.194],end:[28.5,6.855]},SB={},CB={};let seP=null,crowdNow=null;
@@ -36,6 +36,11 @@ function cutSe(b,[s,d]){const R_=b.sampleRate,x=b.getChannelData(0),e=Math.floor
 function loadSe(){if(!seP)seP=fetch('se.dat').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>ac.decodeAudioData(b)).then(b=>{for(const k in SEP)SB[k]=cutSe(b,SEP[k]);for(const k in CROWD)CB[k]=cutSe(b,CROWD[k])}).catch(()=>{seP=null})}
 // 読みこみが終わっていれば鳴らして true。まだのときは、下の計算で作る音がかわりに鳴る
 function se(k,v,rate=1,dl=0){const b=SB[k];if(!b)return false;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.value=v;s.connect(g).connect(seG);s.start(ac.currentTime+dl);return true}
+// ---------- 実況の声 ----------  ElevenLabs(elevenlabs.io)の音声(Aki という声)。1つにまとめた vo.dat から切り出す: [開始秒, 長さ秒]
+// two と one は、まだ作れていない(足したら、ここに位置を書くだけで、カウントダウンでも声が出る)
+const VOP={three:[.5,.84],go:[6.5,.81],end:[8.5,.87],time:[10.5,.96]},VB={};let voP=null,voNow=null;
+function loadVo(){if(!voP)voP=fetch('vo.dat').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>ac.decodeAudioData(b)).then(b=>{for(const k in VOP)VB[k]=cutSe(b,VOP[k])}).catch(()=>{voP=null})}
+function vo(k,v=1.4,rate=1){const b=VB[k];if(!ac||!b||cfg.vo===0||SND.mute||document.hidden)return;const t=ac.currentTime;if(voNow){voNow.g.gain.setTargetAtTime(0,t,.03);voNow.s.stop(t+.25)}const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.value=v;s.connect(g).connect(seG);s.start(t);voNow={s,g}}
 // 重なってうるさくならないように、新しい歓声が来たら前のは小さくして消す
 function crowd(k,v,dl=0){const b=CB[k];if(!ac||!b||SND.mute||document.hidden)return;const t=ac.currentTime;if(crowdNow){if(k==='oh'&&t<crowdNow.end)return;crowdNow.g.gain.setTargetAtTime(0,t+dl,.15);crowdNow.s.stop(t+dl+1)}const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;const sp=R(1.22,1.32);s.playbackRate.value=sp;g.gain.value=v;s.connect(g).connect(seG);s.start(t+dl);crowdNow={s,g,end:t+dl+b.duration/sp*.6}}
 // ---------- 効果音 ----------
@@ -54,9 +59,9 @@ const SND={mute:false,
  ko(){if(!can('ko',.08))return;crowd('ko',.9,.18);if(se('ko',1.9))return;const t=ac.currentTime,w=wet();hiss(ac,w,NB,'bandpass',300,5200,1.2,t,.2,.6,.14);osc(ac,w,'sine',125,24,t+.12,1.3,1);osc(ac,w,'sawtooth',88,26,t+.12,.7,.35);hiss(ac,w,NB,'lowpass',3800,160,.6,t+.12,1.3,1);hiss(ac,w,NB,'highpass',5000,3000,.6,t+.12,.35,.5)},
  star(){if(!can('star',.25))return;const t=ac.currentTime,w=wet();osc(ac,w,'sine',2637,2637,t,.6,.2);osc(ac,w,'sine',3951,3951,t+.03,.55,.13);osc(ac,w,'triangle',5274,5274,t+.06,.3,.06);osc(ac,w,'sine',1318,2637,t,.07,.12)}, // 星になる「キラーン」
  oh(){if(!can('oh',1.6))return;crowd('oh',.75,.05)},
- cnt(){if(!can('cnt',.1)||se('cnt',1.6))return;const t=ac.currentTime,w=wet();osc(ac,w,'sine',118,52,t,.5,1);hiss(ac,w,NB,'lowpass',1100,240,.7,t,.12,.7);osc(ac,w,'triangle',235,150,t,.12,.3)},
- go(){if(!can('go',.2)||se('go',1.4))return;const t=ac.currentTime,w=wet();for(const m of[50,57,62,66,69])brass(ac,w,m,t,.85,.13);osc(ac,w,'sine',110,34,t,.7,1);hiss(ac,w,NB,'highpass',4200,2600,.6,t,1.3,.5);for(const f of[98,163,247,391])osc(ac,w,'triangle',f,f*.99,t,1.7,.1)},
- win(){if(!can('win',1))return;bgm(null);crowd('end',.9,.1);if(se('win',1.5,1,.25))return;const t=ac.currentTime+.25,w=wet(),L=[[62,0,.16],[62,.17,.1],[62,.28,.1],[69,.4,.3],[67,.72,.14],[69,.87,.14],[74,1.03,1.4]];for(const[m,a,d]of L){brass(ac,w,m,t+a,d,.24);brass(ac,w,m-5,t+a,d,.13);brass(ac,w,m-12,t+a,d,.15)}for(const a of[0,.4,1.03])kick(ac,w,NB,t+a,.8);cym(ac,w,NB,t+1.03,.45);[66,74,78].forEach(m=>brass(ac,w,m,t+1.03,1.4,.11))},
+ cnt(n){if(!can('cnt',.1))return;if(n&&VB.three&&VB.two&&VB.one)vo(['','one','two','three'][n],1.4,1.15);if(se('cnt',1.6))return;const t=ac.currentTime,w=wet();osc(ac,w,'sine',118,52,t,.5,1);hiss(ac,w,NB,'lowpass',1100,240,.7,t,.12,.7);osc(ac,w,'triangle',235,150,t,.12,.3)},
+ go(){if(!can('go',.2))return;vo('go',1.5);if(se('go',1.4))return;const t=ac.currentTime,w=wet();for(const m of[50,57,62,66,69])brass(ac,w,m,t,.85,.13);osc(ac,w,'sine',110,34,t,.7,1);hiss(ac,w,NB,'highpass',4200,2600,.6,t,1.3,.5);for(const f of[98,163,247,391])osc(ac,w,'triangle',f,f*.99,t,1.7,.1)},
+ win(tu){if(!can('win',1))return;bgm(null);vo(tu?'time':'end',1.5);crowd('end',.9,.1);if(se('win',1.5,1,.25))return;const t=ac.currentTime+.25,w=wet(),L=[[62,0,.16],[62,.17,.1],[62,.28,.1],[69,.4,.3],[67,.72,.14],[69,.87,.14],[74,1.03,1.4]];for(const[m,a,d]of L){brass(ac,w,m,t+a,d,.24);brass(ac,w,m-5,t+a,d,.13);brass(ac,w,m-12,t+a,d,.15)}for(const a of[0,.4,1.03])kick(ac,w,NB,t+a,.8);cym(ac,w,NB,t+1.03,.45);[66,74,78].forEach(m=>brass(ac,w,m,t+1.03,1.4,.11))},
  ui(){if(!can('ui',.03)||se('ui',.4))return;const t=ac.currentTime;osc(ac,bus,'square',880,1320,t,.05,.13);osc(ac,bus,'sine',180,90,t,.09,.4)},
  pick(){if(!can('pick',.03))return;const t=ac.currentTime;osc(ac,bus,'triangle',620,1240,t,.07,.3)},
  place(){if(!can('place',.05))return;const t=ac.currentTime,w=wet();osc(ac,w,'sine',210,60,t,.2,.8);hiss(ac,w,NB,'bandpass',2400,900,.8,t,.07,.5);osc(ac,w,'triangle',1320,1320,t+.02,.22,.12)},

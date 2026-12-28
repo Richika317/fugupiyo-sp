@@ -301,7 +301,7 @@ function moveFx(){for(const p of W.fx){if(p.f){p.x2+=p.f.x-p.x;p.y2+=p.f.y-p.y;p
 function blast(p){const o=ownerOf(p),w=(o?o.s.pw:1)*(p.m||1);ev(9,p.x,p.y,p.o);blastAt(p.x,p.y,300,BASE_KNOCK*(.35+.65*w)*.88,8.5*w,p.o)}
 const Z={fire:false,ax:0,ay:0};
 function control(f){if(W.cd>49||W.over)return Z;if(f.hu>=0)return human(f.hu,f);if(f.peer)return remote(f);return think(f)}
-function step(){W.t++;if(W.cd>0){W.cd--;if(!W.demo){if(W.cd%26===23&&W.cd>50&&W.cd<128)SND.cnt();if(W.cd===49)SND.go()}}
+function step(){W.t++;if(W.cd>0){W.cd--;if(!W.demo){if(W.cd%26===23&&W.cd>50&&W.cd<128)SND.cnt(Math.ceil((W.cd-50)/26));if(W.cd===49)SND.go()}}
  moveSol();
  for(const f of W.fs){if(f.dead)continue;if(f.ec&&--f.ec.t<=0){if(!f.out)spawnPoo(f,f.ec.a,f.ec.m||.8);if(--f.ec.n>0)f.ec.t=6;else f.ec=null}
   if(f.out>0){if(--f.out===0){const q=W.sol[0];f.x=q.x+R(-80,80);f.y=-400-REVH;f.vx=f.vy=f.rot=0;f.stun=f.hs=0;f.inv=120;f.land=1;f.frz=REVD;f.pf=0;f.br=0;f.on=null;f.hitT=0;f.n=f.s.duck?3:f.s.armor?1:0;f.fu=false;f.tz=f.di=f.tb=f.tbc=f.nz=f.hl=f.bo=f.bt=f.bi=f.rf=f.nb=f.nt=f.lt=f.ink=f.pl=f.fl=f.bb=f.rv=f.ch=f.rt=f.hold=f.idle=f.stk=f.stt=f.slp=0;f.sz=1;if(f.hu>=0)clearInput(f.hu,true);f.g=f.s.gm;f.rate=G.rate?0:100;f.by=-1;f.hc++}continue}
@@ -328,7 +328,7 @@ function step(){W.t++;if(W.cd>0){W.cd--;if(!W.demo){if(W.cd%26===23&&W.cd>50&&W.
    if(o&&o.s.boom){inkUp(f,o);p.l=0;blast(p);break} // きょうりゅう: 当たった相手もふくめて、爆発の範囲で攻撃する
    if(o&&o.s.nk)graze(f,p.o,10*pw);else knock(f,nx,ny,BASE_KNOCK*(.35+.65*pw)*(p.wk||1)*(p.kx||1),p.o,p.st===4?0:10*pw,o?o.s.zap:1);if(o){inkUp(f,o);if(o.s.pull){f.pl=50;f.po=o.i}if(o.s.cheese&&!(f.ch>0)){f.ch=180;f.co=o.i}o.cb=(o.cb||0)+1;if(o.s.lose)f.g=Math.max(0,f.g-o.s.lose)}if(f.s.gulp)f.g=Math.min(f.s.gm,f.g+f.s.gulp);if(o&&o.s.drain&&f.g>=1){f.g--;o.g=Math.min(o.s.gm,o.g+1)}if(p.pc&&o&&o.s.thru)p.hm|=1<<f.i;else p.l=0;ev(0,f.x,f.y,p.o);break}}
  W.ps=W.ps.filter(p=>p.l>0);ram();moveFx();if(W.over)W.over++;
- if(W.tl>0&&W.cd<50&&!W.over&&--W.tl===0){W.over=1;W.order=[...W.fs].sort((a,b)=>(b.ko-b.fall)-(a.ko-a.fall)||a.fall-b.fall);SND.win()}}
+ if(W.tl>0&&W.cd<50&&!W.over&&--W.tl===0){W.over=1;W.order=[...W.fs].sort((a,b)=>(b.ko-b.fall)-(a.ko-a.fall)||a.fall-b.fall);SND.win(1)}}
 // 体当たり: 速さがのると爆発して両方飛ぶ。速かったほうは少しだけ飛びにくい
 const rg_=f=>f.s.rage&&G.rate?1+Math.min(1,f.rate*.008):1;
 function ram(){const L=W.fs.filter(f=>!f.dead&&!f.out);

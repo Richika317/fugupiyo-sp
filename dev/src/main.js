@@ -478,11 +478,11 @@ const tgl=()=>{$('tg').textContent=tapShoot?'タップ：うんちを撃つ':'�
 $('tg').onpointerdown=e=>{e.preventDefault();tapShoot=!tapShoot;tgl()};
 // ---------- 音量 ----------
 let sndPaused=false;
-function sndUI(){$('vb').value=cfg.vb;$('vs').value=cfg.vs;$('vbN').textContent=cfg.vb;$('vsN').textContent=cfg.vs;$('vm').textContent=cfg.mute?'音を出す':'全部消す';$('vm').setAttribute('aria-pressed',cfg.mute);lbl()}
+function sndUI(){$('vb').value=cfg.vb;$('vs').value=cfg.vs;$('vbN').textContent=cfg.vb;$('vsN').textContent=cfg.vs;$('vv').textContent='実況の声：'+(cfg.vo===0?'オフ':'オン');$('vm').textContent=cfg.mute?'音を出す':'全部消す';$('vm').setAttribute('aria-pressed',cfg.mute);lbl()}
 function sndOpen(o){if(o){audio();sndUI();if(mode==='play'&&!NET.room&&!paused&&!W.over&&$('resD').hidden){paused=true;sndPaused=true}$('sndD').hidden=false;lockEnd()}else{$('sndD').hidden=true;if(sndPaused){sndPaused=false;paused=false}save();lockTry()}curUI()}
 document.querySelectorAll('.snd').forEach(b=>b.onclick=()=>{b.blur();sndOpen(true)});
 for(const k of['vb','vs']){$(k).oninput=()=>{cfg[k]=+$(k).value;if(cfg.mute&&cfg[k]>0)cfg.mute=false;setVol();sndUI()};$(k).onchange=()=>{save();if(k==='vs')SND.hit()}}
-$('lk').onclick=()=>{cfg.lock=!cfg.lock;save();lockUI();SND.ui()};$('vm').onclick=()=>{cfg.mute=!cfg.mute;setVol();save();sndUI()};$('sndX').onclick=()=>{sndOpen(false);SND.ui()};
+$('lk').onclick=()=>{cfg.lock=!cfg.lock;save();lockUI();SND.ui()};$('vm').onclick=()=>{cfg.mute=!cfg.mute;setVol();save();sndUI()};$('vv').onclick=()=>{cfg.vo=cfg.vo===0?1:0;save();sndUI();if(cfg.vo)vo('go',1.2);else SND.ui()};$('sndX').onclick=()=>{sndOpen(false);SND.ui()};
 $('go').onclick=()=>{audio();SND.big();NET.room?setReady(!isReady()):start()};$('again').onclick=()=>NET.room?setOk(!isOk()):start();$('solo').onclick=()=>{audio();SND.big();menu('local')};$('online').onclick=()=>{audio();SND.big();goOnline()};$('selBack').onclick=()=>{fresh=true;dropCoin();NET.room?leaveRoom():menu()};
 $('back').onclick=()=>{if(!NET.room)return menu(view==='party'?'party':'local');if(!NET.host)return leaveRoom();toLobby()};$('quit').onclick=()=>NET.room?leaveRoom():menu(view==='party'?'party':'local');
 $('retry').onclick=()=>{paused=false;start()};$('resume').onclick=()=>pause(false);$('pz').onclick=()=>pause(true);$('how').onclick=()=>{$('howD').hidden=false;$('howX').focus()};$('ruleX').onclick=()=>{$('ruleD').hidden=true;SND.ui()};$('howX').onclick=()=>$('howD').hidden=true;
