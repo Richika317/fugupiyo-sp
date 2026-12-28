@@ -2,7 +2,7 @@
 # 作業フォルダを作る。使い方: bash dev/setup.sh [作業場所]   (省略すると /home/claude)
 set -e
 R=$(cd "$(dirname "$0")/.." && pwd); W=${1:-/home/claude}; mkdir -p $W/fugu3 $W/t/n $W/p2p $W/crowd
-cp $R/dev/src/* $R/bgm-title.mp3 $R/bgm-menu.mp3 $R/crowd-*.mp3 $W/fugu3/
+cp $R/dev/src/* $R/bgm-title.mp3 $R/bgm-menu.mp3 $R/se.dat $W/fugu3/
 cp $R/dev/test/* $W/t/; cp $R/dev/p2p/* $W/p2p/; cp $R/dev/crowd/* $W/crowd/
 # battle.dat は対戦の2曲をつなげたもの。つなぎ目の位置は audio.js に書いてある
 N=$(grep -o "\[0,[0-9]*\]" $R/audio.js | head -1 | tr -dc '0-9,' | cut -d, -f2)
