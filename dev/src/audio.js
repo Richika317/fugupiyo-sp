@@ -42,7 +42,8 @@ function crowd(k,v,dl=0){const b=CB[k];if(!ac||!b||SND.mute||document.hidden)ret
 let live=0,lastS={};const can=(k,gap)=>{const t=ac?ac.currentTime:0;if(!ac||SND.mute||document.hidden||t-(lastS[k]||-9)<gap)return false;lastS[k]=t;return true};
 const wet=()=>{const g=ac.createGain();g.connect(bus);const r=ac.createGain();r.gain.value=.5;g.connect(r).connect(verb);setTimeout(()=>{g.disconnect();r.disconnect()},4000);return g};
 const SND={mute:false,
- fire(){if(!can('fire',.035)||se('fire',.3,R(.88,1.16)))return;const t=ac.currentTime,p=R(.85,1.2);osc(ac,bus,'sawtooth',150*p,72*p,t,.13,.17);osc(ac,bus,'square',95*p,50*p,t+.03,.1,.09);hiss(ac,bus,NB,'bandpass',900*p,300,1,t,.13,.32)},
+ fire(){if(!can('fire',.035))return;const t=ac.currentTime,p=R(.85,1.2);{const q=R(.92,1.12);osc(ac,bus,'sine',330*q,760*q,t,.075,.6,0,.004);osc(ac,bus,'triangle',660*q,1300*q,t,.04,.16);hiss(ac,bus,NB,'bandpass',1500,2600,1.2,t,.03,.22);se('fire',.22,R(.88,1.16));return} // うんちを撃つ音は「ぽっ」(ユーザーの希望)。下は前の音
+  osc(ac,bus,'sawtooth',150*p,72*p,t,.13,.17);osc(ac,bus,'square',95*p,50*p,t+.03,.1,.09);hiss(ac,bus,NB,'bandpass',900*p,300,1,t,.13,.32)},
  dry(){if(!can('dry',.1))return;osc(ac,bus,'triangle',240,150,ac.currentTime,.07,.2)},
  hit(){if(!can('hit',.04))return;const t=ac.currentTime,p=R(.9,1.12);if(se('hit',1.6,R(.93,1.1))){hiss(ac,bus,NB,'bandpass',3300*p,900,.8,t,.11,.7);hiss(ac,bus,NB,'highpass',5200,4200,.7,t,.04,.45);osc(ac,bus,'square',420*p,90,t,.06,.14);return} // 「パシッ」という高い音を重ねて、当たったのがわかるように
   const w=wet();osc(ac,w,'sine',190*p,46,t,.24,.75);osc(ac,w,'square',420*p,90,t,.06,.16);hiss(ac,w,NB,'bandpass',3300*p,900,.8,t,.12,.95);hiss(ac,w,NB,'highpass',5200,4200,.7,t,.045,.5)},
