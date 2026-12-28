@@ -1,0 +1,8 @@
+// CPUの plan のどの行が、どれだけ撃たせているか: node ../t/br.js 名前 [試合数]
+const fs=require('fs');let src=fs.readFileSync('sim.js','utf8');const L=src.split('\n');
+const rep=(a,b)=>{if(!src.includes(a))throw new Error(a);src=src.replace(a,b)};
+rep("const go=(vx,vy,w=wait)=>{","const go=(vx,vy,w=wait)=>{BRK('go');");rep("const shot=()=>{","const shot=()=>{BRK('shot');");
+new Function('NAME','N','LINES',`const SND=new Proxy({},{get:()=>()=>{},set:()=>true});function clearInput(){}\nconst BR={};let on=0;function BRK(k){if(!on)return;const f0=W.fs[0];const m=new Error().stack.split('\\n')[3].match(/:(\\d+):\\d+\\)?$/);const ln=m?m[1]-4:0;let n=k+' '+ln;if(k==='go'&&LINES[ln-1].includes('m>kick*')){const h=W.t-(f0.LH||-999),c=W.t-(f0.LC||-999),s2=W.t-(f0.LS||-999);const w=Math.min(h,c,s2);n='もどる:'+(w>120?'その他':w===h?'当てられた後':w===c?'体当たりの後':'撃った後')+' '+ln}else if(k==='shot')f0.LS=W.t;else if(LINES[ln-1].includes('charge=()=>'))f0.LC=W.t;BR[n]=(BR[n]||0)+1}\n`+src+`
+const c=CH.findIndex(s=>s.n===NAME);const kn=knock;knock=function(f,...a){f.LH=W.t;return kn(f,...a)};const th=think;think=f=>{on=f.i===0&&W.fs[0]===f;const r=th(f);on=0;return r};
+for(let m=0;m<N;m++){let o;do o=Math.floor(Math.random()*CH.length);while(o===c);G={stage:m%2,rule:0,stock:3,time:2,rate:1,kb:1,uc:1,lv:2};W=world([{c,r:'cpu'},{c:o,r:'cpu'}]);W.cd=0;let t=0;while(!W.over&&t++<7200)step()}
+const T=Object.values(BR).reduce((a,b)=>a+b,0);for(const[k,v]of Object.entries(BR).sort((a,b)=>b[1]-a[1]).slice(0,16)){const n=+k.split(' ')[1];console.log((v/T*100).toFixed(1).padStart(5)+'%',k.padEnd(20),(LINES[n-1]||'').trim().slice(0,105))}`)(process.argv[2],+process.argv[3]||8,L);
