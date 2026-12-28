@@ -37,7 +37,8 @@ function loadSe(){if(!seP)seP=fetch('se.dat').then(r=>{if(!r.ok)throw 0;return r
 // 読みこみが終わっていれば鳴らして true。まだのときは、下の計算で作る音がかわりに鳴る
 function se(k,v,rate=1,dl=0){const b=SB[k];if(!b)return false;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.value=v;s.connect(g).connect(seG);s.start(ac.currentTime+dl);return true}
 // ---------- 実況の声 ----------  ElevenLabs(elevenlabs.io)の音声(Aki という声)。1つにまとめた vo.dat から切り出す: [開始秒, 長さ秒]
-const VOP={three:[.5,.84],two:[2.5,.5],one:[4.5,.56],go:[6.5,.81],end:[8.5,.87],time:[10.5,.96]},VB={};let voP=null,voNow=null;
+// カウントの3つは、次の数字と重ならないように、0.41秒におさめてある(数字の間は0.43秒)
+const VOP={three:[.5,.41],two:[2.5,.41],one:[4.5,.41],go:[6.5,.78],end:[8.5,.81],time:[10.5,.94]},VB={};let voP=null,voNow=null;
 function loadVo(){if(!voP)voP=fetch('vo.dat').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>ac.decodeAudioData(b)).then(b=>{for(const k in VOP)VB[k]=cutSe(b,VOP[k])}).catch(()=>{voP=null})}
 function vo(k,v=1.4,rate=1){const b=VB[k];if(!ac||!b||cfg.vo===0||SND.mute||document.hidden)return;const t=ac.currentTime;if(voNow){voNow.g.gain.setTargetAtTime(0,t,.03);voNow.s.stop(t+.25)}const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.value=v;s.connect(g).connect(seG);s.start(t);voNow={s,g}}
 // 重なってうるさくならないように、新しい歓声が来たら前のは小さくして消す
@@ -58,7 +59,7 @@ const SND={mute:false,
  ko(){if(!can('ko',.08))return;crowd('ko',.9,.18);if(se('ko',1.9))return;const t=ac.currentTime,w=wet();hiss(ac,w,NB,'bandpass',300,5200,1.2,t,.2,.6,.14);osc(ac,w,'sine',125,24,t+.12,1.3,1);osc(ac,w,'sawtooth',88,26,t+.12,.7,.35);hiss(ac,w,NB,'lowpass',3800,160,.6,t+.12,1.3,1);hiss(ac,w,NB,'highpass',5000,3000,.6,t+.12,.35,.5)},
  star(){if(!can('star',.25))return;const t=ac.currentTime,w=wet();osc(ac,w,'sine',2637,2637,t,.6,.2);osc(ac,w,'sine',3951,3951,t+.03,.55,.13);osc(ac,w,'triangle',5274,5274,t+.06,.3,.06);osc(ac,w,'sine',1318,2637,t,.07,.12)}, // 星になる「キラーン」
  oh(){if(!can('oh',1.6))return;crowd('oh',.75,.05)},
- cnt(n){if(!can('cnt',.1))return;if(n&&VB.three&&VB.two&&VB.one)vo(['','one','two','three'][n],1.4,1.15);if(se('cnt',1.6))return;const t=ac.currentTime,w=wet();osc(ac,w,'sine',118,52,t,.5,1);hiss(ac,w,NB,'lowpass',1100,240,.7,t,.12,.7);osc(ac,w,'triangle',235,150,t,.12,.3)},
+ cnt(n){if(!can('cnt',.1))return;if(n&&VB.three&&VB.two&&VB.one)vo(['','one','two','three'][n],1.4);if(se('cnt',1.6))return;const t=ac.currentTime,w=wet();osc(ac,w,'sine',118,52,t,.5,1);hiss(ac,w,NB,'lowpass',1100,240,.7,t,.12,.7);osc(ac,w,'triangle',235,150,t,.12,.3)},
  go(){if(!can('go',.2))return;vo('go',1.5);if(se('go',1.4))return;const t=ac.currentTime,w=wet();for(const m of[50,57,62,66,69])brass(ac,w,m,t,.85,.13);osc(ac,w,'sine',110,34,t,.7,1);hiss(ac,w,NB,'highpass',4200,2600,.6,t,1.3,.5);for(const f of[98,163,247,391])osc(ac,w,'triangle',f,f*.99,t,1.7,.1)},
  win(tu){if(!can('win',1))return;bgm(null);vo(tu?'time':'end',1.5);crowd('end',.9,.1);if(se('win',1.5,1,.25))return;const t=ac.currentTime+.25,w=wet(),L=[[62,0,.16],[62,.17,.1],[62,.28,.1],[69,.4,.3],[67,.72,.14],[69,.87,.14],[74,1.03,1.4]];for(const[m,a,d]of L){brass(ac,w,m,t+a,d,.24);brass(ac,w,m-5,t+a,d,.13);brass(ac,w,m-12,t+a,d,.15)}for(const a of[0,.4,1.03])kick(ac,w,NB,t+a,.8);cym(ac,w,NB,t+1.03,.45);[66,74,78].forEach(m=>brass(ac,w,m,t+1.03,1.4,.11))},
  ui(){if(!can('ui',.03)||se('ui',.4))return;const t=ac.currentTime;osc(ac,bus,'square',880,1320,t,.05,.13);osc(ac,bus,'sine',180,90,t,.09,.4)},
