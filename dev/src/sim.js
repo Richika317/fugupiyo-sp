@@ -140,7 +140,7 @@ const fxSpark=(x,y,col,r,d=.09)=>W.fx.push({k:'spark',x,y,z:0,vx:0,vy:0,vz:0,col
 const EV=[
  (x,y,i)=>{W.shake=14;burst(x,y,20,COL[i],9);burst(x,y,8,'#ffffff',6,{r:1.7});W.fx.push({k:'star',x,y,z:0,vx:0,vy:0,vz:0,col:COL[i],r:115,rot:R(0,3),l:1,d:.05,g:0});fxSpark(x,y,COL[i],230);SND.hit()},
  (x,y)=>{W.shake=20;burst(x,y,22,'#ffe14a',10,{box:1});burst(x,y,12,'#ffffff',5,{r:2,g:0});W.fx.push({k:'star',x,y,z:0,vx:0,vy:0,vz:0,col:'#ffe100',r:185,rot:R(0,3),l:1,d:.055,g:0});fxSpark(x,y,'#ffd400',420,.07);SND.ram()},
- (x,y,i)=>{W.shake=40;W.flash={c:COL[i],t:W.t};W.fx.push({k:'pillar',x,y,z:0,vx:0,vy:0,vz:0,a:Math.atan2(-120-y,-x),col:COL[i],l:1,d:.016,g:0});if(y<=B.t+5){const f=W.fs.find(f=>f.i===i);if(f)W.fx.push({k:(x&3)===0?'scr':'fly',x,y,z:0,vx:0,vy:0,vz:0,i,c:f.c,l:1,d:.0125,g:0})}const sea=y>=B.b-5;for(const c of[COL[i],'#ffe14a','#ffffff','#e8344a'])burst(x,y,20,c,18,{box:1,r:1.4,d:.011,g:.16});W.fx.push({k:'beam',x,y,z:0,vx:0,vy:0,vz:0,a:Math.atan2(-120-y,-x),col:COL[i],l:1,d:.012,g:0});if(sea)burst(x,y+30,26,'#dff6ff',13,{r:1.8,g:.3,d:.02});SND.ko()},
+ (x,y,i)=>{W.shake=40;W.flash={c:COL[i],t:W.t};W.fx.push({k:'pillar',x,y,z:0,vx:0,vy:0,vz:0,a:Math.atan2(-120-y,-x),col:COL[i],l:1,d:.016,g:0});if(y<=B.t+5){const f=W.fs.find(f=>f.i===i);if(f)W.fx.push({k:(x&3)===0?'scr':'fly',x,y,z:0,vx:0,vy:0,vz:0,i,c:f.c,l:1,d:.0139,g:0})}const sea=y>=B.b-5;for(const c of[COL[i],'#ffe14a','#ffffff','#e8344a'])burst(x,y,20,c,18,{box:1,r:1.4,d:.011,g:.16});W.fx.push({k:'beam',x,y,z:0,vx:0,vy:0,vz:0,a:Math.atan2(-120-y,-x),col:COL[i],l:1,d:.012,g:0});if(sea)burst(x,y+30,26,'#dff6ff',13,{r:1.8,g:.3,d:.02});SND.ko()},
  (x,y)=>{burst(x,y,16,'#ffffff',6,{r:1.4,g:0});SND.pop()},
  (x,y,i)=>{burst(x,y,18,'#ffd21f',9);W.fx.push({k:'star',x,y,z:0,vx:0,vy:0,vz:0,col:'#ffb700',r:95,rot:R(0,3),l:1,d:.05,g:0});say('ウンキャン！',x,y-64,'#ffd21f');SND.ucan()},
  (x,y,i)=>{const f=W.fs.find(q=>q.i===i);if(f)W.fx.push({k:'bar',x:f.x,y:f.y,x2:x,y2:y,z:0,vx:0,vy:0,vz:0,w:4,h:10,col:'#ff7f9f',l:1,d:.09,g:0});SND.pop()}, // ベロ
@@ -293,7 +293,7 @@ function movePoo(p){const o=ownerOf(p),s0=o?o.s:CH[0],age=p.age;
   if(top&&s0.nut){p.st=3;p.age=0;p.y=s.y-3;p.vx=p.vy=0;const L=W.ps.filter(q=>q.o===p.o&&q.st===3&&q.l>0);if(L.length>4)L[0].l=0;return}
   if(top&&s0.roll){p.st=2;p.y=s.y-p.r*.62;p.vx=(sg(p.vx)||1)*clamp(Math.abs(p.vx),3.4,6);p.vy=0;return}
   if(p.b>0&&p.vy>0&&p.y<s.y+14){p.b--;p.vy=-Math.max(4.5,p.vy*.8);p.y=s.y-12}else{p.l=0;burst(p.x,Math.min(p.y,s.y),7,COL[p.o],3);if(s0.boom&&!W.guest)blast(p)}}}
-function moveFx(){for(const p of W.fx){if(p.f){p.x2+=p.f.x-p.x;p.y2+=p.f.y-p.y;p.x=p.f.x;p.y=p.f.y}p.x+=p.vx;p.y+=p.vy;p.z+=p.vz;p.vy+=p.g;p.l-=p.d}W.fx=W.fx.filter(p=>p.l>0);if(W.fx.length>380)W.fx.splice(0,W.fx.length-380)}
+function moveFx(){for(const p of W.fx){if(p.f){p.x2+=p.f.x-p.x;p.y2+=p.f.y-p.y;p.x=p.f.x;p.y=p.f.y}p.x+=p.vx;p.y+=p.vy;p.z+=p.vz;p.vy+=p.g;p.l-=p.d}W.fx=W.fx.filter(p=>p.l>0);if(W.fx.length>380){let n=W.fx.length-380;W.fx=W.fx.filter(p=>!(n>0&&(p.k==='dot'||p.k==='box')&&n--))}}
 // 爆発: まわりの相手も飛ばす
 function blast(p){const o=ownerOf(p),w=(o?o.s.pw:1)*(p.m||1);ev(9,p.x,p.y,p.o);blastAt(p.x,p.y,300,BASE_KNOCK*(.35+.65*w)*.88,8.5*w,p.o)}
 const Z={fire:false,ax:0,ay:0};
@@ -344,8 +344,9 @@ function ram(){const L=W.fs.filter(f=>!f.dead&&!f.out);
   const L2=(x,y)=>{const m=Math.hypot(x,y)||1;return[x/m,y/m]},A=L2(-nx,-ny+up),C=L2(nx,ny+up);
   a.vx*=.2;a.vy*=.2;b.vx*=.2;b.vy*=.2;if(b.s.rlift){A[0]*=.25;A[1]=-1}if(a.s.rlift){C[0]*=.25;C[1]=-1}if(!a.nb)knock(a,A[0],A[1],ka*a.s.rdef*(adv>.1?a.s.butt:1),b.i,ka*(adv>0?.6:1.1));if(!b.nb)knock(b,C[0],C[1],kb*b.s.rdef*(adv<-.1?b.s.butt:1),a.i,kb*(adv<0?.6:1.1));if(a.s.rlift){a.stun=Math.min(a.stun,b.stun>>1);a.hs=Math.min(a.hs,b.hs>>1)}if(b.s.rlift){b.stun=Math.min(b.stun,a.stun>>1);b.hs=Math.min(b.hs,a.hs>>1)}if(a.s.juggle&&adv>-.2)b.bb=340;if(b.s.juggle&&adv<.2)a.bb=340;ev(pow>6.5||pull?1:3,(a.x+b.x)/2,(a.y+b.y)/2)}}
 function miss(f){if(f.s.bomb){const x=clamp(f.x,B.l,B.r),y=clamp(f.y,B.t,B.b);ev(7,x,y,f.i);const c=Math.atan2(-120-y,-x);for(let i=0;i<16;i++){const p=spawnPoo(f,c+(i-7.5)*.17+R(-.06,.06),4/f.s.pw,0,0,46),v=R(.7,1.6);p.x=x;p.y=y;p.vx*=v;p.vy*=v}} // 死んだ場所から、でかいうんちをばらまく
+ const top=clamp(f.y,B.t,B.b)<=B.t+5; // 上に飛んだときは、星になる(画面にぶつかる)演出が終わってから復活する
  ev(2,clamp(f.x,B.l,B.r),clamp(f.y,B.t,B.b),f.i);const k=W.fs.find(o=>o.i===f.by);if(k&&k!==f)k.ko++;f.fall++;if(!G.rule)f.stock--;f.ec=null;if(f.hu>=0)clearInput(f.hu);f.x=0;f.y=-400;f.vx=f.vy=0;
- if(f.stock>0){f.out=42;return}f.dead=true;W.order.unshift(f);const al=W.fs.filter(o=>!o.dead);
+ if(f.stock>0){f.out=top?80:42;return}f.dead=true;W.order.unshift(f);const al=W.fs.filter(o=>!o.dead);
  if(al.length<2&&!W.over&&!W.demo){if(al[0])W.order.unshift(al[0]);W.over=1;SND.win()}}
 // ---------- CPU: 撃つと今の勢いは消えるので、反動だけで届く向きを選ぶ ----------
 const floorAt=(x,y,m=0)=>W.sol.find(s=>Math.abs(x-s.x)<s.w+m&&s.y>y-6);
