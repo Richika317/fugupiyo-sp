@@ -2,6 +2,8 @@
 // ===== キャラ・ステージ・物理・CPU =====  座標は y が下向き、1フレーム = 1/60秒
 // 元ネタの動画から測った値: 重力 約0.2、反動 約7(遊びやすさのため9に強化)、体当たりで両者が約11で飛ぶ、空中の減速ほぼなし
 const rad=f=>RAD*f.sz;
+// カメラが見せるのは、場外の線(B)より内がわ CAM だけ(左右、上、下)。だから、やられるのはいつも画面の外(スマブラと同じ。赤い枠は出さない)
+const CAM=[150,120,100];
 const HOLDM=[.3,1.45],REVD=36,REVH=250,REVW=120,DANGO=180,TBT=180,MINI=[50,8],FART={every:180,life:150,r:130},RVT=48,BIGT=1800,NAP=180,G0=.155,KICK=9,SHOT=8,BASE_KNOCK=10.5,RAD=27,MAXV=24;
 const R=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),sg=Math.sign;
 // 能力  wt:重さ kick:反動 up:上への反動 ram:体当たり def:うんち耐性 gr:落下 fr:すべり rec:空中ブレーキ thorn:トゲ
@@ -143,7 +145,7 @@ const EV=[
  (x,y,i)=>{W.shake=14;burst(x,y,20,COL[i],9);burst(x,y,8,'#ffffff',6,{r:1.7});W.fx.push({k:'star',x,y,z:0,vx:0,vy:0,vz:0,col:COL[i],r:115,rot:R(0,3),l:1,d:.05,g:0});fxSpark(x,y,COL[i],230);SND.hit()},
  (x,y)=>{W.shake=20;burst(x,y,22,'#ffe14a',10,{box:1});burst(x,y,12,'#ffffff',5,{r:2,g:0});W.fx.push({k:'star',x,y,z:0,vx:0,vy:0,vz:0,col:'#ffe100',r:185,rot:R(0,3),l:1,d:.055,g:0});fxSpark(x,y,'#ffd400',420,.07);SND.ram()},
  (x,y,i)=>{if(y<=B.t+5){const f=W.fs.find(f=>f.i===i);if(f){W.fx.push({k:(x&3)===0?'scr':'fly',x,y,z:0,vx:0,vy:0,vz:0,i,c:f.c,l:1,d:.0139,g:0});SND.oh();return}} // 上に飛んだときは、ここでは「バーン」を出さない。星になるときは出さず、画面にぶつかるときは、ずり落ちたあとに出す(main.js の screenKO)
-  koFx(x,y,i)},
+  koFx(clamp(x,B.l+CAM[0]-30,B.r-CAM[0]+30),Math.min(y,B.b-CAM[2]+30),i)},
  (x,y)=>{burst(x,y,16,'#ffffff',6,{r:1.4,g:0});SND.pop()},
  (x,y,i)=>{burst(x,y,18,'#ffd21f',9);W.fx.push({k:'star',x,y,z:0,vx:0,vy:0,vz:0,col:'#ffb700',r:95,rot:R(0,3),l:1,d:.05,g:0});say('ウンキャン！',x,y-64,'#ffd21f');SND.ucan()},
  (x,y,i)=>{const f=W.fs.find(q=>q.i===i);if(f)W.fx.push({k:'bar',x:f.x,y:f.y,x2:x,y2:y,z:0,vx:0,vy:0,vz:0,w:4,h:10,col:'#ff7f9f',l:1,d:.09,g:0});SND.pop()}, // ベロ
@@ -262,7 +264,7 @@ const DRILL=36;function drill(p){p.age++;p.a+=.5;p.r=24;p.vx=0;p.vy=-7;p.y+=p.vy
   f.hs=0;f.on=null;f.vy=p.vy+(p.y-34-f.y)*.12;f.vx=(p.x-f.x)*.15;if(p.age%6===1){inkUp(f,o);graze(f,p.o,2.4*w);f.stun=Math.max(f.stun,9);f.hitT=12;ev(3,f.x,f.y+24)}}
  if(p.age>=DRILL||p.y<B.t+40){p.l=0;ev(7,p.x,p.y,p.o);blastAt(p.x,p.y+24,105,BASE_KNOCK*(.35+.6*w),6*w,p.o)}}
 // ピンポンガエル: 枠と足場ではね返る(p.b が残りの回数)
-function pong(p){let h=0;const q=p.r*.7;if(p.x<B.l+q&&p.vx<0||p.x>B.r-q&&p.vx>0){p.vx*=-1;h=1}if(p.y<B.t+q&&p.vy<0||p.y>B.b-q&&p.vy>0){p.vy*=-1;h=1}
+function pong(p){let h=0;const q=p.r*.7;if(p.x<B.l+CAM[0]+q&&p.vx<0||p.x>B.r-CAM[0]-q&&p.vx>0){p.vx*=-1;h=1}if(p.y<B.t+CAM[1]+q&&p.vy<0||p.y>B.b-CAM[2]-q&&p.vy>0){p.vy*=-1;h=1}
  for(const s of W.sol){const L=p.x-(s.x-s.w-12),A=s.x+s.w+12-p.x,T=p.y-(s.y-14),D=s.y+s.h+14-p.y,m=Math.min(L,A,T,D);if(m<=0)continue;if(m===T){p.y-=T;p.vy=-Math.abs(p.vy)}else if(m===D){p.y+=D;p.vy=Math.abs(p.vy)}else if(m===L){p.x-=L;p.vx=-Math.abs(p.vx)}else{p.x+=A;p.vx=Math.abs(p.vx)}h=1;break}
  if(h){p.b--;burst(p.x,p.y,5,'#ffffff',3,{g:0});if(!W.demo)SND.hov()}}
 // イッカクのドリル: 当たった相手にくっついて、おしながら6フレームごとに当たる。5回目でふっとばす
