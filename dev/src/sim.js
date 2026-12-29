@@ -171,6 +171,8 @@ function EVQ(k,x,y,i){const m=SND.mute;SND.mute=true;EV[k](x,y,i);SND.mute=m}
 const ACCT=1200,shOf=f=>f.s.acc?.25*18**(Math.min(ACCT,f.lt)/ACCT):f.s.sh;
 // てんとうむしの護衛うんちは、2回当たると消える(ユーザーの希望。相手に当たっても、相手のうんちに当たっても1回)。1回目は小さくなって残り、少しの間は何にも当たらない
 const ORB2=17;function orbKeep(p){const o=ownerOf(p);if(!o||!o.s.orb||p.r<=ORB2)return false;p.r=ORB2;p.hw=W.t+20;return true}
+// ふっとばさない、ダメージだけのうんち(うさぎ、ヒトデの3つ、クジラの小さいの、うずらのヒナ)は、ほかのうんちとぶつからずに通りすぎる。大きいうんち(BIGR 以上)にだけ、一方的に消される(ユーザーの希望)
+const BIGR=44,lightP=p=>{const o=ownerOf(p);return!!(p.gz||o&&(o.s.nk&&p.r!==30||o.s.spout&&p.r===12||o.s.chick&&p.r===11))};
 function spawnPoo(f,a,m=1,dx=0,dy=0,rr=0){const s=f.s,ux=Math.cos(a),uy=Math.sin(a),r0=rr||(s.grow?17:s.nap?s.pr*(1+.5*f.slp/NAP):s.pr),off=rad(f)+r0*.6,v=SHOT*shOf(f),inh=s.ray?0:.2;
  const p={kx:s.nap?1+f.slp/NAP:1,id:W.guest?-(++W.pid):++W.pid,o:f.i,x:f.x+ux*off+dx,y:f.y+uy*off+dy,vx:ux*v+f.vx*inh,vy:uy*v+f.vy*inh,l:1,a:R(0,6),r:r0,b:s.bnc,age:0,m,pc:s.thru,hm:0};W.ps.push(p);return p}
 function shoot(f,c){const s=f.s;if(f.g<s.cost-(f.peer?.12:0)){if(!quiet()&&f.hu>=0)SND.dry();return false}f.cl=0;
@@ -362,7 +364,8 @@ function step(){W.t++;if(W.cd>0){W.cd--;if(!W.demo){if(W.cd%26===23&&W.cd>50&&W.
  stepZones();
  for(const p of W.ps){if(p.l<=0)continue;movePoo(p);if(p.l<=0||p.wait||p.st>=5)continue;
   if(ownerOf(p)?.s.prc)for(const f of W.fs)if(f.s.orb&&!al(f.i,p.o)&&!f.dead&&!f.out&&Math.hypot(p.x-f.x,p.y-f.y)<82+p.r)for(const q of W.ps)if(q.o===f.i&&q.l>0&&Math.hypot(q.x-f.x,q.y-f.y)<110){q.l=0;ev(3,q.x,q.y)} // とっしんうんちは、まわる護衛をまとめて消す
-  for(const q of W.ps)if(q!==p&&!al(q.o,p.o)&&q.l>0&&Math.hypot(p.x-q.x,p.y-q.y)<(p.r+q.r)*.8){const a=ownerOf(p),b=ownerOf(q),A=a&&a.s.prc||p.pc,C=b&&b.s.prc||q.pc;if(p.hw>W.t||q.hw>W.t)continue;const kp=!C&&orbKeep(p),kq=!A&&orbKeep(q);if((!A||C)&&!(p.st>3)&&!isBomb(p)&&!kp)p.l=0;if((!C||A)&&!(q.st>3)&&!isBomb(q)&&!kq)q.l=0;ev(3,(p.x+q.x)/2,(p.y+q.y)/2);break}
+  for(const q of W.ps)if(q!==p&&!al(q.o,p.o)&&q.l>0&&Math.hypot(p.x-q.x,p.y-q.y)<(p.r+q.r)*.8){const lp=lightP(p),lq=lightP(q);if(lp||lq){if(lp&&!lq&&q.r>=BIGR){p.l=0;ev(3,p.x,p.y);break}if(lq&&!lp&&p.r>=BIGR){q.l=0;ev(3,q.x,q.y)}continue}
+   const a=ownerOf(p),b=ownerOf(q),A=a&&a.s.prc||p.pc,C=b&&b.s.prc||q.pc;if(p.hw>W.t||q.hw>W.t)continue;const kp=!C&&orbKeep(p),kq=!A&&orbKeep(q);if((!A||C)&&!(p.st>3)&&!isBomb(p)&&!kp)p.l=0;if((!C||A)&&!(q.st>3)&&!isBomb(q)&&!kq)q.l=0;ev(3,(p.x+q.x)/2,(p.y+q.y)/2);break}
   if(p.l>0&&!(p.hw>W.t))for(const f of W.fs){if(al(f.i,p.o)||f.dead||f.out||f.inv||p.hm>>f.i&1)continue;const dx=f.x-p.x,dy=f.y-p.y,d=Math.hypot(dx,dy);if(d>rad(f)+p.r*.82)continue;
    if(f.bi>0){if(isBomb(p))p.hm|=1<<f.i;else if(!orbKeep(p))p.l=0;ev(3,p.x,p.y);break}
    if(p.st===3){p.st=5;p.age=0;ev(3,p.x,p.y);break} // ふまれたら、ドリルになる
