@@ -3,13 +3,13 @@ import os,shutil,re
 S='/home/claude/fugu3/';D='/home/claude/p2p/site/';os.makedirs(D+'lib',exist_ok=True)
 def rep(s,a,b):
     assert s.count(a)>=1,a[:60];return s.replace(a,b)
-h=open(S+'index.html').read();h=re.sub(r'<meta name="claude:search"[^>]*>\n','<meta name="description" content="丸い動物たちがうんちの反動で飛びまわる、マウスだけで遊べる対戦アクション。ひとりでも、部屋を立てて最大8人でも。非公式ファンゲーム。">\n<meta property="og:title" content="大乱闘フグぴよブラザーズSP">\n<meta property="og:description" content="うんちの反動だけで飛びまわる、最大8人のオンライン対戦アクション">\n<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 100 100\'%3E%3Ctext y=\'.9em\' font-size=\'90\'%3E🐤%3C/text%3E%3C/svg%3E">\n',h)
+h=open(S+'index.html').read();h=re.sub(r'<meta name="claude:search"[^>]*>\n','<meta name="description" content="丸い動物たちがうんちの反動で飛びまわる、マウスだけで遊べる対戦アクション。ひとりでも、部屋を立てて最大8人でも。非公式ファンゲーム。">\n<meta property="og:title" content="大乱闘フグぴよブラザーズSP">\n<meta property="og:description" content="うんちの反動だけで飛びまわる、最大8人のオンライン対戦アクション">\n<meta property="og:image" content="https://richika317.github.io/fugupiyo-sp/icon-512.png">\n<link rel="icon" type="image/png" sizes="48x48" href="icon-48.png">\n<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">\n<link rel="apple-touch-icon" href="icon-180.png">\n<link rel="manifest" href="manifest.json">\n<meta name="apple-mobile-web-app-title" content="フグぴよSP">\n',h)
 h=rep(h,'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js','lib/three.min.js');h=rep(h,'<script src="main.js"></script>','<script src="main.js"></script><script src="lib/peerjs.min.js"></script><script src="p2p.js"></script>');open(D+'index.html','w').write(h)
 NG='ここではオンラインを使えません。claude.ai にログインして、この作品に招待された人だけが使えます。';OK='オンラインを使えませんでした。ページを開き直してください。'
 for f in('main.js','net.js'):open(D+f,'w').write(rep(open(S+f).read(),NG,OK))
 a=open(S+'audio.js').read();x,y=open(S+'bgm-battle1.mp3','rb').read(),open(S+'bgm-battle2.mp3','rb').read();open(D+'battle.dat','wb').write(x+y)
 a=rep(a,"['bgm-battle1.mp3',.15,101.64868480725623,.25,.95]","['battle.dat',.15,101.64868480725623,.25,.95,[0,%d]]"%len(x));a=rep(a,"['bgm-battle2.mp3',27.68,84.70569160997732,0,.95]","['battle.dat',27.68,84.70569160997732,0,.95,[%d]]"%len(x));open(D+'audio.js','w').write(a)
-for f in('sim.js','models.js','bgm-title.mp3','bgm-menu.mp3','se.dat','vo.dat'):shutil.copy(S+f,D+f)
+for f in('sim.js','models.js','bgm-title.mp3','bgm-menu.mp3','se.dat','vo.dat','icon-48.png','icon-180.png','icon-192.png','icon-512.png','manifest.json'):shutil.copy(S+f,D+f)
 shutil.copy('p2p.js',D);shutil.copy('/home/claude/t/n/node_modules/three/build/three.min.js',D+'lib/')
 j=open('node_modules/peerjs/dist/peerjs.min.js').read();open(D+'lib/peerjs.min.js','w').write(re.sub(r'\n?//# sourceMappingURL=.*','',j))
 open(D+'lib/LICENSES.txt','w').write('three.js r128\n\n'+open('/home/claude/t/n/node_modules/three/LICENSE').read()+'\n\n----\nPeerJS 1.5.5\n\n'+open('node_modules/peerjs/LICENSE').read());open(D+'.nojekyll','w').write('')
