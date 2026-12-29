@@ -68,4 +68,6 @@ const run=(n,fn)=>{for(let i=0;i<n;i++){step();if(fn&&fn())return i+1}return 0},
 {let n=0;for(let i=0;i<4000;i++){const[a]=i%400?W.fs:set('ユニコーン');a.g=5;W.ps=[];shoot(a,{ax:1,ay:0});if(W.ps.length>1)n++}OK('ユニコーン: 70%',Math.abs(n/4000-.7)<.03,n/40)}
 {const[a,b]=set('ヒトデ');b.y=-300;b.vy=0;W.ps=[];P(a,b.x-60,b.y,9,0);b.vx=1;const v=b.vx;run(9);OK('ヒトデ: ふっとばない',b.rate>1.6&&b.rate<1.8&&Math.abs(b.vx-v)<.01,b.rate)}
 {for(const n of CH.map(c=>c.n)){const[a]=set(n);miss(a);if(!a.dead)run(60)}OK('全員: 復活できる',true)}
+{const hit=n=>{const[a,b]=set(n);b.x=300;const q=spawnPoo(a,0,1,0,0,a.s.pr);q.x=b.x-50;q.y=b.y;q.vx=6;q.vy=0;run(14);return[b.rate,Math.abs(b.vx)]};const p=hit('ぶた'),u=hit('うさぎ'),h=hit('ひよこ');
+OK('ぶた: ％は少なく、よくふっとぶ',p[0]<h[0]&&p[1]>h[1],[p,h]);OK('うさぎ: ％だけ入って、ふっとばない',u[0]>h[0]*.9&&u[1]<1,[u,h])}
 console.log(ng?'だめ '+ng:'ぜんぶOK')`)()

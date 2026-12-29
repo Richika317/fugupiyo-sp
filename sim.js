@@ -18,7 +18,7 @@ const R=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),sg
 //       hi:高所で強い gulp:当てられると回復 clear:透明 still:静止で強い near:近いほど強い lose:相手の弾を消す rlift:体当たりで打ち上げ
 //       dango:3秒とどまって、6方向に散らばる
 //       hom:追尾 boo:ブーメラン mine:機雷 grow:大きくなる pg:重力 ray:一直線
-const mk=(n,t,d,o)=>({n,t,d,wt:1,kick:1,up:1,sh:1,pw:1,ram:1,gm:5,rg:1,air:1,pd:1,rd:1,cd:14,gr:1,fr:.97,pr:30,def:1,thorn:0,bnc:0,rec:1,cnt:1,way:0,hom:0,boo:0,mine:0,grow:0,cost:1,back:0,split:0,wave:0,acc:0,zap:1,stn:1,drain:0,pull:0,lift:0,prc:0,boom:0,rnd:0,last:0,chg:0,rage:0,orb:0,ucd:1,ghost:0,spout:0,combo:0,refl:0,bolt:0,quake:0,bouncy:0,butt:1,root:1,rdef:1,alt:0,dna:0,wall:0,drop2:0,burst:0,turn:0,hi:0,gulp:0,clear:0,still:0,near:0,lose:0,rlift:0,nk:0,duck:0,bury:0,cheese:0,rush:0,hold:0,all:0,armor:0,ink:0,feather:0,dust:0,side:1,hop:0,heal:0,mini:0,clock:0,rsz:0,dice:0,magic:0,pong:0,drl:0,thru:0,fwd:0,shotg:0,dango:0,fart:0,down:0,puff:0,tongue:0,juggle:0,roll:0,nut:0,shell:0,shock:0,neck:0,bat:0,snow:0,bomb:0,big:0,powder:0,stick:0,mikan:0,nap:0,twin:0,echo:0,pg:.012,ray:0,...o});
+const mk=(n,t,d,o)=>({n,t,d,wt:1,kick:1,up:1,sh:1,pw:1,ram:1,gm:5,rg:1,air:1,pd:1,rd:1,pk:1,cd:14,gr:1,fr:.97,pr:30,def:1,thorn:0,bnc:0,rec:1,cnt:1,way:0,hom:0,boo:0,mine:0,grow:0,cost:1,back:0,split:0,wave:0,acc:0,zap:1,stn:1,drain:0,pull:0,lift:0,prc:0,boom:0,rnd:0,last:0,chg:0,rage:0,orb:0,ucd:1,ghost:0,spout:0,combo:0,refl:0,bolt:0,quake:0,bouncy:0,butt:1,root:1,rdef:1,alt:0,dna:0,wall:0,drop2:0,burst:0,turn:0,hi:0,gulp:0,clear:0,still:0,near:0,lose:0,rlift:0,nk:0,duck:0,bury:0,cheese:0,rush:0,hold:0,all:0,armor:0,ink:0,feather:0,dust:0,side:1,hop:0,heal:0,mini:0,clock:0,rsz:0,dice:0,magic:0,pong:0,drl:0,thru:0,fwd:0,shotg:0,dango:0,fart:0,down:0,puff:0,tongue:0,juggle:0,roll:0,nut:0,shell:0,shock:0,neck:0,bat:0,snow:0,bomb:0,big:0,powder:0,stick:0,mikan:0,nap:0,twin:0,echo:0,pg:.012,ray:0,...o});
 const CH=[
  mk('ひよこ','ばんのう','クセがなく、地上でも空中でもほどよくたまる',{pw:1.1,wt:0.77,rg:3,air:1.651,kick:1.3,ram:0.95,gm:9,pd:1.022,rd:1.022}),
  mk('ふぐ','うんち機雷','うんちがその場に浮いて残る。体当たりされるとトゲで返す',{pw:0.864,mine:1,sh:1.1,thorn:1,wt:0.92,rg:0.759,air:0.809,kick:1.048,gm:6,ram:1.012,pd:1.022,rd:1.022}),
@@ -26,7 +26,7 @@ const CH=[
  mk('うずら','3方向うんち','1回で3つ飛ばす。1つは弱めで、たまるのが遅い',{cnt:3,way:.3,pw:0.741,pr:21,rg:1.485,air:0.816,wt:0.82,kick:1.033,ram:0.876,gm:5}),
  mk('ペンギン','はらすべり','横への移動がとても速い。空中では、うんちがたまるのが遅い',{pw:1.149,wt:1.07,fr:.985,kick:1.45,ram:1.272,rg:1.958,air:0.587,side:2,gm:9}),
  mk('ハムスター','ほおぶくろ','8個までためられる。ためるほど体が大きく、体当たりも強くなる',{gm:8,pr:23,pw:0.505,sh:1.15,cd:9,rg:1.617,wt:0.81,puff:1,air:0.889,kick:1.17,ram:0.91}),
- mk('ぶた','どでかうんち','巨大でおそいうんち。体がいちばん重く、たまるのは遅い',{pr:46,sh:.68,pw:1.096,wt:1.17,kick:0.9,rg:0.81,air:0.445,cd:20,ram:1.1,gm:4}),
+ mk('ぶた','どでかうんち','巨大でおそいうんち。％はあまり入らないが、当たるとよくふっとぶ。たまるのは遅い',{pr:46,sh:.68,pw:1.096,wt:1.17,kick:0.9,rg:0.81,air:0.445,cd:20,ram:1.1,gm:4,pk:1.25,pd:0.55}),
  mk('ねこ','ブーメラン','うんちが戻ってくる。受け止めるとゲージが少したまる',{boo:1,sh:1.35,pw:0.76,rec:.993,wt:0.99,air:0.702,rg:1.276,kick:1.311,ram:0.903,gm:4,pd:0.969,rd:0.969}),
  mk('カエル','ベロ','近くに来たうんちを、ベロで食べる。次に撃つとき、いっしょに撃ち返す',{up:1.28,pw:0.754,rg:2.599,air:1.056,wt:0.75,tongue:1,kick:1.12,ram:0.95,gm:7}),
  mk('アザラシ','ボール遊び','体当たりした相手が、しばらくボールのようにはずみ続ける',{ram:1.15,pw:1,sh:.9,wt:1.14,juggle:1,rg:0.686,air:0.686,kick:0.7}),
@@ -35,7 +35,7 @@ const CH=[
  mk('ひつじ','ふくらむうんち','飛ぶほど大きく強くなる。近いと弱い。もこもこで飛びにくい',{pw:1.036,wt:1.12,grow:1,sh:.85,def:.86,rg:0.988,air:0.543,ram:1.14,kick:0.9,gm:3}),
  mk('たぬき','はねるうんち','うんちが地面で3回はねて進む',{pw:1.014,bnc:3,sh:1.1,wt:1.00,rg:1.053,air:0.579,kick:0.949,ram:0.949,pd:1.036,rd:1.036}),
  mk('コウモリ','ビームうんち','一直線にものすごく速い。威力は低い。軽い空中型',{ray:1,sh:2.7,pw:0.983,pr:17,pg:0,cd:11,air:2.6,rg:0.867,wt:0.73,kick:1.45,ram:0.95,gm:7}),
- mk('うさぎ','大ジャンプ','上にとても高く飛べる。地上なら、うんちもすぐ満タンになる',{up:1.14,rg:2.195,air:0.924,cd:12,pw:0.784,pr:21,wt:0.95,kick:1.322,gm:6,ram:0.95}),
+ mk('うさぎ','大ジャンプ','上にとても高く飛べる。コロコロうんちは、％は入るが、相手は飛ばない。地上ならすぐ満タンになる',{up:1.14,rg:2.195,air:0.924,cd:12,pw:0.784,pr:21,wt:0.95,kick:1.322,gm:6,ram:0.95,nk:1,pd:1.4}),
  mk('いぬ','うめうんち','地面に落ちたうんちをうめる。相手がふむとドカン（4個まで）',{wt:1.06,kick:1.2,ram:1.003,rg:0.907,air:0.499,pw:0.7,bury:1}),
  mk('くま','満タンパワー','ゲージがたまっているほど、うんちが強くなる',{pw:0.736,chg:1,wt:1.19,kick:0.9,rg:0.995,air:0.548,ram:1.1,gm:4}),
  mk('きつね','さいごの一発','最後の1個のうんちだけ、とても巨大で威力も2倍。相手を追いかける',{pw:0.959,last:1,wt:1.01,rg:0.773,air:0.426,kick:1.281,ram:0.986,gm:5,pd:0.982,rd:0.982}),
@@ -332,7 +332,7 @@ function step(){W.t++;if(W.cd>0){W.cd--;if(!W.demo){if(W.cd%26===23&&W.cd>50&&W.
    if(o&&o.s.clock&&!(f.tb>0)){inkUp(f,o);graze(f,p.o,8*pw);f.tb=TBT;f.tbo=p.o;f.tbc=20;p.l=0;ev(3,p.x,p.y);break} // カッコウ: 時計ばくだんがくっつく
    if(o&&o.s.drl){p.st=6;p.tg=f.i;p.age=0;p.n5=0;p.vx=p.vx/v*3.6;p.vy=p.vy/v*3.6;break} // イッカク
    if(o&&o.s.boom){inkUp(f,o);p.l=0;blast(p);break} // きょうりゅう: 当たった相手もふくめて、爆発の範囲で攻撃する
-   if(o&&o.s.nk||p.gz)graze(f,p.o,10*pw);else knock(f,nx,ny,BASE_KNOCK*(.35+.65*pw)*(p.wk||1)*(p.kx||1),p.o,p.st===4?0:10*pw,o?o.s.zap:1);if(o){inkUp(f,o);if(o.s.pull){f.pl=50;f.po=o.i}if(o.s.cheese&&!(f.ch>0)){f.ch=180;f.co=o.i}o.cb=(o.cb||0)+1;if(o.s.lose)f.g=Math.max(0,f.g-o.s.lose)}if(f.s.gulp)f.g=Math.min(f.s.gm,f.g+f.s.gulp);if(o&&o.s.drain&&f.g>=1){f.g--;o.g=Math.min(o.s.gm,o.g+1)}if(p.pc&&o&&o.s.thru)p.hm|=1<<f.i;else p.l=0;ev(0,f.x,f.y,p.o);break}}
+   if(o&&o.s.nk||p.gz)graze(f,p.o,10*pw);else knock(f,nx,ny,BASE_KNOCK*(.35+.65*pw)*(p.wk||1)*(p.kx||1)*(o?o.s.pk:1),p.o,p.st===4?0:10*pw,o?o.s.zap:1);if(o){inkUp(f,o);if(o.s.pull){f.pl=50;f.po=o.i}if(o.s.cheese&&!(f.ch>0)){f.ch=180;f.co=o.i}o.cb=(o.cb||0)+1;if(o.s.lose)f.g=Math.max(0,f.g-o.s.lose)}if(f.s.gulp)f.g=Math.min(f.s.gm,f.g+f.s.gulp);if(o&&o.s.drain&&f.g>=1){f.g--;o.g=Math.min(o.s.gm,o.g+1)}if(p.pc&&o&&o.s.thru)p.hm|=1<<f.i;else p.l=0;ev(0,f.x,f.y,p.o);break}}
  W.ps=W.ps.filter(p=>p.l>0);ram();moveFx();if(W.over)W.over++;
  if(W.tl>0&&W.cd<50&&!W.over&&--W.tl===0){W.over=1;W.order=[...W.fs].sort((a,b)=>(b.ko-b.fall)-(a.ko-a.fall)||a.fall-b.fall);SND.win(1)}}
 // 体当たり: 速さがのると爆発して両方飛ぶ。速かったほうは少しだけ飛びにくい
