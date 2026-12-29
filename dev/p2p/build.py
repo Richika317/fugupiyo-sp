@@ -8,7 +8,7 @@ h=rep(h,'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js','lib
 NG='ここではオンラインを使えません。claude.ai にログインして、この作品に招待された人だけが使えます。';OK='オンラインを使えませんでした。ページを開き直してください。'
 for f in('main.js','net.js'):open(D+f,'w').write(rep(open(S+f).read(),NG,OK))
 a=open(S+'audio.js').read();x,y=open(S+'bgm-battle1.mp3','rb').read(),open(S+'bgm-battle2.mp3','rb').read();open(D+'battle.dat','wb').write(x+y)
-a=rep(a,"['bgm-battle1.mp3',.15,101.64868480725623,.25,.95]","['battle.dat',.15,101.64868480725623,.25,.95,[0,%d]]"%len(x));a=rep(a,"['bgm-battle2.mp3',27.68,84.70569160997732,0,.95]","['battle.dat',27.68,84.70569160997732,0,.95,[%d]]"%len(x));open(D+'audio.js','w').write(a)
+a=rep(a,"['bgm-battle1.mp3',.15,101.64868480725623,.25,.95]","['battle.dat',.15,101.64868480725623,.25,.95,[0,%d]]"%len(x));a=rep(a,"['bgm-battle2.mp3',27.68,84.70569160997732,0,.95]","['battle.dat',27.68,84.70569160997732,0,.95,[%d]]"%len(x));a=rep(a,"'bgm-battle3.mp3'","'battle3.dat'");shutil.copy(S+'bgm-battle3.mp3',D+'battle3.dat');open(D+'audio.js','w').write(a)
 for f in('sim.js','models.js','bgm-title.mp3','bgm-menu.mp3','se.dat','vo.dat','icon-48.png','icon-180.png','icon-192.png','icon-512.png','manifest.json'):shutil.copy(S+f,D+f)
 shutil.copy('p2p.js',D);shutil.copy('/home/claude/t/n/node_modules/three/build/three.min.js',D+'lib/')
 j=open('node_modules/peerjs/dist/peerjs.min.js').read();open(D+'lib/peerjs.min.js','w').write(re.sub(r'\n?//# sourceMappingURL=.*','',j))
@@ -28,7 +28,7 @@ open(D+'README.md','w').write('''# 大乱闘フグぴよブラザーズSP
 - 試合中はマウスが画面の外に出ません（Esc で外れます）
 - 赤い枠の外に出たら1ミス。くわしくはゲーム内の「あそびかた」へ
 
-キャラは94匹。ひとりでCPUと戦うことも、オンラインで最大8人で戦うこともできます。
+キャラは96匹。ひとりでCPUと戦うことも、オンラインで最大8人で戦うこともできます。
 
 ## 1つの画面でみんなで遊ぶ
 
@@ -48,6 +48,7 @@ open(D+'README.md','w').write('''# 大乱闘フグぴよブラザーズSP
 
 - ニカイドウさん作「大乱闘フグぴよブラザーズ」（Nintendo Switch「はじめてゲームプログラミング」、ゲームID G 001 00L N1K）を参考にした、非公式のファンゲームです。ニカイドウさんや任天堂とは関係ありません。
 - 対戦中の曲：「戦闘開始！」「最果てのドラゴン」（[こんとどぅふぇ](https://conte-de-fees.com/)）。`battle.dat` はこのゲームに組み込んだデータです。取り出しての再配布はできません。使いたい場合は配布元の規約を確認して、配布元から入手してください。
+- 対戦中の曲（もう1曲）：このゲームの作者が [Suno](https://suno.com/) で作成。
 - 効果音、歓声、実況の声：[ElevenLabs](https://elevenlabs.io/) で作成。`se.dat` と `vo.dat` はこのゲームに組み込んだデータです。取り出しての再配布はできません。
 - 使用ライブラリ：three.js、PeerJS（どちらも MIT License、`lib/LICENSES.txt`）
 ''')

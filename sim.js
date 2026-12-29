@@ -160,11 +160,12 @@ const EV=[
  (x,y,i)=>{burst(x,y,18,'#ffd21f',9);W.fx.push({k:'star',x,y,z:0,vx:0,vy:0,vz:0,col:'#ffb700',r:95,rot:R(0,3),l:1,d:.05,g:0});say('ウンキャン！',x,y-64,'#ffd21f');SND.ucan()},
  (x,y,i)=>{const f=W.fs.find(q=>q.i===i);if(f)W.fx.push({k:'bar',x:f.x,y:f.y,x2:x,y2:y,z:0,vx:0,vy:0,vz:0,w:4,h:10,col:'#ff7f9f',l:1,d:.09,g:0});SND.pop()}, // ベロ
  (x,y,i)=>{const f=W.fs.find(q=>q.i===i);if(f)W.fx.push({k:'bar',x:f.x,y:f.y,x2:x,y2:y,z:0,vx:0,vy:0,vz:0,w:9,h:17,col:'#f6c945',l:1,d:.05,g:0,f})}, // 首
- (x,y,i)=>{W.shake=26;for(const c of['#ffe14a','#ff7a2f','#ffffff'])burst(x,y,18,c,15,{r:1.7,d:.02});W.fx.push({k:'star',x,y,z:0,vx:0,vy:0,vz:0,col:'#ff7a2f',r:270,rot:R(0,3),l:1,d:.04,g:0});SND.ram()}, // 大ばくはつ
+ (x,y,i)=>{W.shake=26;for(const c of['#ffe14a','#ff7a2f','#ffffff'])burst(x,y,18,c,15,{r:1.7,d:.02});W.fx.push({k:'star',x,y,z:0,vx:0,vy:0,vz:0,col:'#ff7a2f',r:270,rot:R(0,3),l:1,d:.04,g:0});SND.boom()}, // 大ばくはつ
  (x,y)=>{burst(x,y,18,'#aab4c4',9,{box:1,r:1.4,d:.018});SND.pop()}, // よろい
- (x,y)=>{W.shake=30;for(const c of['#ffe14a','#ff7a2f','#ffffff'])burst(x,y,22,c,26,{r:2.2,d:.02});W.fx.push({k:'star',x,y,z:0,vx:0,vy:0,vz:0,col:'#ff7a2f',r:390,rot:R(0,3),l:1,d:.05,g:0});SND.ram()}, // きょうりゅうの広い爆発
+ (x,y)=>{W.shake=30;for(const c of['#ffe14a','#ff7a2f','#ffffff'])burst(x,y,22,c,26,{r:2.2,d:.02});W.fx.push({k:'star',x,y,z:0,vx:0,vy:0,vz:0,col:'#ff7a2f',r:390,rot:R(0,3),l:1,d:.05,g:0});SND.boom()}, // きょうりゅうの広い爆発
  (x,y)=>{for(const c of['#7df0a0','#d9ffe4'])burst(x,y,12,c,4,{r:.9,g:-.08,d:.025});SND.pop()}, // 回復
- (x,y)=>{burst(x,y,9,'#f4ead2',7,{r:.8});burst(x,y,5,'#ff5a5a',4,{r:.7});SND.zak()}]; // 針がささる
+ (x,y)=>{burst(x,y,9,'#f4ead2',7,{r:.8});burst(x,y,5,'#ff5a5a',4,{r:.7});SND.zak()}, // 針がささる
+ (x,y)=>{burst(x,y,8,'#ffffff',6);burst(x,y,8,'#ffd23a',6);SND.bite()}]; // かみつく
 function ev(k,x,y,i=0){x=Math.round(x);y=Math.round(y);if(!W.demo)EV[k](x,y,i);else EVQ(k,x,y,i);
  W.ev.push([++W.eid,k,x,y,i,W.t]);if(W.ev.length>7)W.ev.shift()}
 function EVQ(k,x,y,i){const m=SND.mute;SND.mute=true;EV[k](x,y,i);SND.mute=m}
@@ -410,9 +411,9 @@ function ram(){const L=W.fs.filter(f=>!f.dead&&!f.out);
   for(const[f,o,q,D,n]of[[a,b,adv,C,nx],[b,a,-adv,A,-nx]])if(q>0){ // クワガタ: 下へたたき落とす(地面にいる相手や、地面にぶつかった相手は、はずんで高く飛ぶ)。サソリ: 後ろへ投げる
    if(f.s.rdrop){const g=o.on&&!o.on.thin;D[0]*=.25;D[1]=g?-1:1;const m=g?1.15:1.3;if(!W.guest)o.spk=50;if(f===a)kb*=m;else ka*=m}
    if(f.s.rback){const u=Math.abs(n)>.25?sg(n):f.face;D[0]=-u*.86;D[1]=-.5;o.x=f.x-u*rr_*.75;o.y=f.y-rr_*.75;o.on=null}}
-  {const g=a.s.roll2&&adv>0&&!a.nb&&!b.nb?a:b.s.roll2&&adv<0&&!a.nb&&!b.nb?b:null,t=g===a?b:a;if(g){g.dr=ROLL;g.dt=t.i;t.dl=ROLL;g.dx=(a.x+b.x)/2;g.dy=(a.y+b.y)/2;const u=g===a?1:-1;g.dp={nx:nx*u,ny:ny*u,k:[[a,A[0],A[1],ka*a.s.rdef*(adv>.1?a.s.butt:1),b.i,ka*(adv>0?.6:1.1)],[b,C[0],C[1],kb*b.s.rdef*(adv<-.1?b.s.butt:1),a.i,kb*(adv<0?.6:1.1)]]};a.hc++;b.hc++;a.stun=b.stun=a.hs=b.hs=0;ev(3,g.dx,g.dy);continue}}
+  {const g=a.s.roll2&&adv>0&&!a.nb&&!b.nb?a:b.s.roll2&&adv<0&&!a.nb&&!b.nb?b:null,t=g===a?b:a;if(g){g.dr=ROLL;g.dt=t.i;t.dl=ROLL;g.dx=(a.x+b.x)/2;g.dy=(a.y+b.y)/2;const u=g===a?1:-1;g.dp={nx:nx*u,ny:ny*u,k:[[a,A[0],A[1],ka*a.s.rdef*(adv>.1?a.s.butt:1),b.i,ka*(adv>0?.6:1.1)],[b,C[0],C[1],kb*b.s.rdef*(adv<-.1?b.s.butt:1),a.i,kb*(adv<0?.6:1.1)]]};a.hc++;b.hc++;a.stun=b.stun=a.hs=b.hs=0;if(!W.guest)ev(12,g.dx,g.dy);continue}}
   // ライオン(ユーザーの希望): 10秒に1回、体当たりでかみつく。自分は何もくらわず、相手だけが弱く飛ぶ
-  const bt=a.s.bite&&adv>0&&!(a.tk>0)?a:b.s.bite&&adv<0&&!(b.tk>0)?b:null;if(bt){bt.tk=HUNT;if(bt===a)kb*=BITEK;else ka*=BITEK;bt.hc++;for(let q=0;q<2;q++)burst(a.x+nx*30,a.y+ny*30,9,q?'#ffffff':'#ffd23a',6)}
+  const bt=a.s.bite&&adv>0&&!(a.tk>0)?a:b.s.bite&&adv<0&&!(b.tk>0)?b:null;if(bt){bt.tk=HUNT;if(bt===a)kb*=BITEK;else ka*=BITEK;bt.hc++;if(!W.guest)ev(12,a.x+nx*30,a.y+ny*30)}
   DK='rd';if(!a.nb&&bt!==a)knock(a,A[0],A[1],ka*a.s.rdef*(adv>.1?a.s.butt:1),b.i,ka/(bt===b?BITEK:1)*(adv>0?.6:1.1));if(!b.nb&&bt!==b)knock(b,C[0],C[1],kb*b.s.rdef*(adv<-.1?b.s.butt:1),a.i,kb/(bt===a?BITEK:1)*(adv<0?.6:1.1));DK='pd';for(const[f,o,q]of[[a,b,adv],[b,a,-adv]])if(f.s.ndl&&q>0&&!W.guest){needle(o);ev(11,(a.x+b.x)/2,(a.y+b.y)/2)}
   for(const[f,o,q]of[[a,b,adv],[b,a,-adv]])if(f.s.hunt&&q>0&&!(f.tk>0)){f.tk=HUNT;f.th=40;f.tt=o.i;f.stun=f.hs=f.hitT=0;f.vx=f.vy=0}if(a.s.rlift){a.stun=Math.min(a.stun,b.stun>>1);a.hs=Math.min(a.hs,b.hs>>1)}if(b.s.rlift){b.stun=Math.min(b.stun,a.stun>>1);b.hs=Math.min(b.hs,a.hs>>1)}if(a.s.juggle&&adv>-.2)b.bb=340;if(b.s.juggle&&adv<.2)a.bb=340;ev(pow>6.5||pull?1:3,(a.x+b.x)/2,(a.y+b.y)/2)}}
 function miss(f){if(f.s.bomb){const x=clamp(f.x,B.l,B.r),y=clamp(f.y,B.t,B.b);ev(7,x,y,f.i);const c=Math.atan2(-120-y,-x);for(let i=0;i<BOMB.n;i++){const a=c+R(-1.45,1.45),p=spawnPoo(f,a,BOMB.m/f.s.pw,0,0,46),v=R(1.5,2.9);p.pc=1;p.x=x;p.y=y;p.vx=Math.cos(a)*v;p.vy=Math.sin(a)*v}} // 死んだ場所から、でかいうんちを30こばらまく(ユーザーの希望: 強さは前のまま、曲がらない、消せない、つきぬける、ずっとゆっくり進む)

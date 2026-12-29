@@ -19,8 +19,9 @@ const hat=(c,to,nb,t,v,d=.045)=>hiss(c,to,nb,'highpass',8200,8200,.7,t,d,v);
 const cym=(c,to,nb,t,v)=>hiss(c,to,nb,'highpass',5200,3600,.6,t,1.6,v);
 const tom=(c,to,nb,m,t,v)=>{osc(c,to,'sine',hz(m),hz(m-9),t,.34,v);hiss(c,to,nb,'lowpass',900,300,.7,t,.06,v*.4)};
 // ---------- 曲 ----------  タイトルとキャラ選択は自作。終点「戦闘開始！」と戦場「最果てのドラゴン」は こんとどぅふぇ https://conte-de-fees.com/
+// 対戦3曲目(own)は、ユーザーが Suno で作った曲(2026-12-30)。1回目の対戦はこの曲、そのあとはステージの曲と交互
 // [ファイル, ループの始まり, ループの長さ, 再生開始, 音量]
-const TRACK={title:['bgm-title.mp3',.15,52.60272108843537,.25,1],menu:['bgm-menu.mp3',.15,31.475396825396825,.25,.9],space:['bgm-battle1.mp3',.15,101.64868480725623,.25,.95],field:['bgm-battle2.mp3',27.68,84.70569160997732,0,.95]},TR={};
+const TRACK={title:['bgm-title.mp3',.15,52.60272108843537,.25,1],menu:['bgm-menu.mp3',.15,31.475396825396825,.25,.9],space:['bgm-battle1.mp3',.15,101.64868480725623,.25,.95],field:['bgm-battle2.mp3',27.68,84.70569160997732,0,.95],own:['bgm-battle3.mp3',40,161.62,0,.95]},TR={};
 const loadSong=n=>TR[n]||(TR[n]=fetch(TRACK[n][0]).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>ac.decodeAudioData(TRACK[n][5]?b.slice(...TRACK[n][5]):b)).catch(e=>{delete TR[n];throw e}));
 let bgmNow=null,bgmWant=null;
 async function bgm(name,vol=1){bgmWant=name;if(!ac)return;if(bgmNow&&bgmNow.name===name){duck(vol);return}if(bgmNow){const o=bgmNow;bgmNow=null;o.g.gain.setTargetAtTime(0,ac.currentTime,.12);o.s.stop(ac.currentTime+.8)}if(!name)return;let b;try{b=await loadSong(name)}catch(e){return}if(bgmWant!==name||bgmNow)return;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.loop=true;const k=TRACK[name];s.loopStart=k[1];s.loopEnd=k[1]+k[2];g.gain.value=vol*k[4];s.connect(g).connect(bgmG);s.start(0,k[3]);bgmNow={name,s,g}}
@@ -30,7 +31,9 @@ function audio(){if(ac){if(ac.state!=='running'){const p=ac.resume();if(p&&p.cat
  loadSe();loadVo();
  if(bgmWant){const n=bgmWant;bgmWant=null;bgm(n)}}
 // ---------- 効果音と歓声 ----------  ElevenLabs(elevenlabs.io)で作った音。1つにまとめた se.dat から切り出す: [開始秒, 長さ秒]
-const SEP={hit:[.5,.314],ram:[1.5,1],fire:[3.5,.291],ko:[4.5,1.595],pop:[7.5,.48],ucan:[8.5,.443],cnt:[9.5,.792],go:[11.5,1.439],win:[13.5,4.176],ui:[18.5,.288],big:[19.5,.628]},CROWD={ko:[21.5,3.48],oh:[25.5,2.194],end:[28.5,6.855]},SB={},CB={};let seP=null,crowdNow=null;
+const SEP={hit:[.5,.314],ram:[1.5,1],fire:[3.5,.291],ko:[4.5,1.595],pop:[7.5,.48],ucan:[8.5,.443],cnt:[9.5,.792],go:[11.5,1.439],win:[13.5,4.176],ui:[18.5,.288],big:[19.5,.628],
+ // 2026-12-30 に作り直した、太い音(作り方は dev/test/mkse.py)
+ ram2:[37,.495],ko2:[39,1.448],star:[41,.988],bite:[43,.484],boom:[45,.881],big2:[47,.322]},CROWD={ko:[21.5,3.48],oh:[25.5,2.194],end:[28.5,6.855]},SB={},CB={};let seP=null,crowdNow=null;
 // ブラウザによって始まりが少しずれるので、音が出るところを探してから切り出す
 function cutSe(b,[s,d]){const R_=b.sampleRate,x=b.getChannelData(0),e=Math.floor((s+.12)*R_);let i=Math.floor((s-.12)*R_);while(i<e&&Math.abs(x[i])<.015)i++;if(i>=e)i=Math.floor(s*R_);i=Math.max(0,i-40);const n=Math.min(x.length-i,Math.floor((d+.03)*R_)),o=ac.createBuffer(1,n,R_),y=o.getChannelData(0);y.set(x.subarray(i,i+n));const f=Math.floor(.01*R_);for(let k=0;k<f;k++)y[n-1-k]*=k/f;for(let k=0;k<30;k++)y[k]*=k/30;return o}
 function loadSe(){if(!seP)seP=fetch('se.dat').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>ac.decodeAudioData(b)).then(b=>{for(const k in SEP)SB[k]=cutSe(b,SEP[k]);for(const k in CROWD)CB[k]=cutSe(b,CROWD[k])}).catch(()=>{seP=null})}
@@ -52,14 +55,16 @@ const SND={mute:false,
  dry(){if(!can('dry',.1))return;osc(ac,bus,'triangle',240,150,ac.currentTime,.07,.2)},
  hit(){if(!can('hit',.04))return;const t=ac.currentTime,p=R(.9,1.12);if(se('hit',1.6,R(.93,1.1))){hiss(ac,bus,NB,'bandpass',3300*p,900,.8,t,.11,.7);hiss(ac,bus,NB,'highpass',5200,4200,.7,t,.04,.45);osc(ac,bus,'square',420*p,90,t,.06,.14);return} // 「パシッ」という高い音を重ねて、当たったのがわかるように
   const w=wet();osc(ac,w,'sine',190*p,46,t,.24,.75);osc(ac,w,'square',420*p,90,t,.06,.16);hiss(ac,w,NB,'bandpass',3300*p,900,.8,t,.12,.95);hiss(ac,w,NB,'highpass',5200,4200,.7,t,.045,.5)},
- ram(){if(!can('ram',.05)||se('ram',1.2,R(.95,1.05)))return;const t=ac.currentTime,w=wet();osc(ac,w,'sine',150,30,t,.55,1);osc(ac,w,'triangle',300,60,t,.14,.45);hiss(ac,w,NB,'bandpass',2400,380,.6,t,.3,1);hiss(ac,w,NB,'highpass',4200,2600,.6,t,.08,.75);for(const f of[523,811,1187])osc(ac,w,'triangle',f,f*.985,t,.35,.055)},
+ ram(){if(!can('ram',.05)||se('ram2',.92,R(.92,1.08))||se('ram',1.2,R(.95,1.05)))return;const t=ac.currentTime,w=wet();osc(ac,w,'sine',150,30,t,.55,1);osc(ac,w,'triangle',300,60,t,.14,.45);hiss(ac,w,NB,'bandpass',2400,380,.6,t,.3,1);hiss(ac,w,NB,'highpass',4200,2600,.6,t,.08,.75);for(const f of[523,811,1187])osc(ac,w,'triangle',f,f*.985,t,.35,.055)},
  pop(){if(!can('pop',.05)||se('pop',.42,R(.93,1.1)))return;const t=ac.currentTime;osc(ac,bus,'sine',260,980,t,.08,.3);hiss(ac,bus,NB,'bandpass',2600,1400,1,t,.07,.35)},
  ucan(){if(!can('uc',.05))return;const t=ac.currentTime,w=wet();if(se('ucan',1.15)){[76,83,88].forEach((m,i)=>osc(ac,w,'sawtooth',hz(m),hz(m),t+i*.035,.26,.1));hiss(ac,w,NB,'bandpass',900,6500,1.4,t,.24,.4);return} // 「シャキーン」と上がる音を重ねる
   [76,83,88].forEach((m,i)=>osc(ac,w,'sawtooth',hz(m),hz(m),t+i*.035,.26,.11));hiss(ac,w,NB,'bandpass',900,6500,1.4,t,.24,.55);osc(ac,w,'sine',120,50,t,.2,.5)},
- ko(){if(!can('ko',.08))return;crowd('ko',.9,.18);if(se('ko',1.9))return;const t=ac.currentTime,w=wet();hiss(ac,w,NB,'bandpass',300,5200,1.2,t,.2,.6,.14);osc(ac,w,'sine',125,24,t+.12,1.3,1);osc(ac,w,'sawtooth',88,26,t+.12,.7,.35);hiss(ac,w,NB,'lowpass',3800,160,.6,t+.12,1.3,1);hiss(ac,w,NB,'highpass',5000,3000,.6,t+.12,.35,.5)},
+ ko(){if(!can('ko',.08))return;crowd('ko',.9,.18);if(se('ko2',1.35)){se('ko',.7);return}const t=ac.currentTime,w=wet();hiss(ac,w,NB,'bandpass',300,5200,1.2,t,.2,.6,.14);osc(ac,w,'sine',125,24,t+.12,1.3,1);osc(ac,w,'sawtooth',88,26,t+.12,.7,.35);hiss(ac,w,NB,'lowpass',3800,160,.6,t+.12,1.3,1);hiss(ac,w,NB,'highpass',5000,3000,.6,t+.12,.35,.5)},
  zak(){if(!can('zak',.08))return;const t=ac.currentTime,w=wet();hiss(ac,w,NB,'highpass',2600,5200,.8,t,.05,.55);osc(ac,w,'triangle',900,260,t+.01,.07,.4)}, // 針がささる「ザク」
- bonk(){if(!can('bonk',.25))return;if(se('ram',.9,.8))return;const t=ac.currentTime,w=wet();osc(ac,w,'sine',130,40,t,.4,.8);hiss(ac,w,NB,'lowpass',1200,200,.7,t,.15,.6)}, // 画面にぶつかる「ドン」
- star(){if(!can('star',.25))return;crowd('ko',.9,.15);const t=ac.currentTime,w=wet();osc(ac,w,'sine',2637,2637,t,.6,.2);osc(ac,w,'sine',3951,3951,t+.03,.55,.13);osc(ac,w,'triangle',5274,5274,t+.06,.3,.06);osc(ac,w,'sine',1318,2637,t,.07,.12)}, // 星になる「キラーン」
+ bite(){if(!can('bite',.12)||se('bite',.95,R(.94,1.06)))return;const t=ac.currentTime,w=wet();osc(ac,w,'square',240,70,t,.09,.4);hiss(ac,w,NB,'bandpass',1800,600,.8,t,.1,.7)}, // かみつく「ガブッ」
+ boom(){if(!can('boom',.06)||se('boom',.9,R(.92,1.08)))return;SND.ram()}, // 爆発
+ bonk(){if(!can('bonk',.25))return;if(se('ram2',.8,.78)||se('ram',.9,.8))return;const t=ac.currentTime,w=wet();osc(ac,w,'sine',130,40,t,.4,.8);hiss(ac,w,NB,'lowpass',1200,200,.7,t,.15,.6)}, // 画面にぶつかる「ドン」
+ star(){if(!can('star',.25))return;crowd('ko',.9,.15);se('star',.75);const t=ac.currentTime,w=wet();osc(ac,w,'sine',2637,2637,t,.6,.2);osc(ac,w,'sine',3951,3951,t+.03,.55,.13);osc(ac,w,'triangle',5274,5274,t+.06,.3,.06);osc(ac,w,'sine',1318,2637,t,.07,.12)}, // 星になる「キラーン」
  oh(){if(!can('oh',1.6))return;crowd('oh',.75,.05)},
  cnt(n){if(!can('cnt',.1))return;if(n&&VB.three&&VB.two&&VB.one)vo(['','one','two','three'][n],1.4);if(se('cnt',1.6))return;const t=ac.currentTime,w=wet();osc(ac,w,'sine',118,52,t,.5,1);hiss(ac,w,NB,'lowpass',1100,240,.7,t,.12,.7);osc(ac,w,'triangle',235,150,t,.12,.3)},
  go(){if(!can('go',.2))return;vo('go',1.5);if(se('go',1.4))return;const t=ac.currentTime,w=wet();for(const m of[50,57,62,66,69])brass(ac,w,m,t,.85,.13);osc(ac,w,'sine',110,34,t,.7,1);hiss(ac,w,NB,'highpass',4200,2600,.6,t,1.3,.5);for(const f of[98,163,247,391])osc(ac,w,'triangle',f,f*.99,t,1.7,.1)},
@@ -68,4 +73,4 @@ const SND={mute:false,
  pick(){if(!can('pick',.03))return;const t=ac.currentTime;osc(ac,bus,'triangle',620,1240,t,.07,.3)},
  place(){if(!can('place',.05))return;const t=ac.currentTime,w=wet();osc(ac,w,'sine',210,60,t,.2,.8);hiss(ac,w,NB,'bandpass',2400,900,.8,t,.07,.5);osc(ac,w,'triangle',1320,1320,t+.02,.22,.12)},
  hov(){if(!can('hov',.045))return;osc(ac,bus,'triangle',1500,1250,ac.currentTime,.03,.13)},
- big(){if(!can('big',.2)||se('big',1.8))return;const t=ac.currentTime,w=wet();osc(ac,w,'sine',140,38,t,.5,1);hiss(ac,w,NB,'bandpass',2600,500,.7,t,.25,.8);for(const m of[50,57,62])brass(ac,w,m,t,.4,.14)}};
+ big(){if(!can('big',.2)||se('big2',.75)||se('big',1.8))return;const t=ac.currentTime,w=wet();osc(ac,w,'sine',140,38,t,.5,1);hiss(ac,w,NB,'bandpass',2600,500,.7,t,.25,.8);for(const m of[50,57,62])brass(ac,w,m,t,.4,.14)}};
