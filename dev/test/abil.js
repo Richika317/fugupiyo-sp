@@ -78,4 +78,13 @@ OK('ぶた: ％は少なく、よくふっとぶ',p[0]<h[0]&&p[1]>h[1],[p,h]);OK
 const[c,d]=set('てんとうむし');const h=spawnPoo(c,0),r0=d.rate,Q=[];for(let k=0;k<2;k++){run(30,()=>{d.x=600;d.y=-400;d.vy=0});d.inv=0;d.x=h.x;d.y=h.y;const v=d.rate;run(1);Q.push([h.l>0,d.rate>v])}OK('てんとうむし: 護衛は、相手に2回当たると消える',Q[0][0]&&Q[0][1]&&!Q[1][0]&&Q[1][1],JSON.stringify(Q))}
 {const fall=n=>{const[a,b]=set(n);b.x=-300;a.on=null;a.x=-200;a.y=-400;a.vx=2;a.vy=0;let t=0;run(400,()=>{if(!a.on)t++;return!!a.on});return[t,a.x]},x=fall('リス'),y=fall('ひよこ');OK('リス: ゆっくり落ちて、横へ遠くまで飛ぶ',x[0]>y[0]*1.3&&x[1]>y[1]+250,JSON.stringify([x,y]))}
 {const[a,b]=set('カメレオン');b.x=-300;const w=W.sol[0].w;a.on=null;a.cp=CLING;a.x=w+60;a.y=50;a.vx=-6;a.vy=0;run(20);const s1=a.cl>0&&!a.vx&&!a.vy;a.cl=0;a.on=null;a.x=0;a.y=-60;a.vx=3;a.vy=5;run(4);OK('カメレオン: 横にははりつく、上では止まらない',s1&&Math.abs(a.vx)>1,[s1,a.vx])}
+{const go=(n,k,d={ax:1,ay:0},pre)=>{const[a]=set(n);const o=[];for(let i=0;i<k;i++){a.g=a.s.gm;a.vx=a.vy=0;if(pre)pre(a,i);W.ps=[];shoot(a,typeof d==='function'?d(i):d);o.push(W.ps.map(p=>p))}return o},sp=p=>Math.hypot(p.vx,p.vy);
+const z=go('シマウマ',2),w=z.find(l=>l.length===5),b=z.find(l=>l.length===1);OK('シマウマ: 白は5つの弱い散弾、黒は大きくておそくて強い',!!w&&!!b&&b[0].r>w[0].r*2&&sp(b[0])<sp(w[0])*.75&&b[0].m>w[0].m*3,0);
+const c=go('カニ',1)[0],v=go('カニ',1,{ax:0,ay:-1})[0];OK('カニ: 横は速くて弱い、たては おそくて大きくて強い',c.length===2&&v.length===2&&sp(c[0])>sp(v[0])*3&&v[0].r>c[0].r&&v[0].m>c[0].m*1.5,[sp(c[0]),sp(v[0])]);
+const q=go('クジャク',9).map(l=>l.length);OK('クジャク: 3から9までふえて、3にもどる',q.join()==='3,4,5,6,7,8,9,3,4',q);
+const n=go('ニワトリ',60).map(l=>l.length-1);OK('ニワトリ: 真下に1から3こ',[1,2,3].every(k=>n.includes(k))&&n.every(k=>k>0&&k<4),0);
+const k=go('くま',2,{ax:1,ay:0},(a,i)=>{if(i)a.g=a.s.gm-.5});OK('くま: 満タンだけ、でっかくて強い',k[0][0].r>k[1][0].r*1.8&&k[0][0].m>k[1][0].m*1.8,[k[0][0].m,k[1][0].m]);
+const A=[0,.5,1,1.5],m=go('オウム',4,i=>({ax:Math.cos(-A[i]),ay:Math.sin(-A[i])})).map(l=>l.map(p=>+(-Math.atan2(p.vy,p.vx)).toFixed(1)));OK('オウム: 2回前と3回前の向きにも出る',m.map(l=>l.length).join()==='1,1,2,3'&&m[3].join()==='1.5,0.5,0'.replace('0.5,0','0.5,0')||m[3].map(x=>Math.round(x*2)/2+0).join()==='1.5,0.5,0',JSON.stringify(m))}
+{const[a,b]=set('トラ');a.th=20;a.tt=b.i;const r=a.rate;knock(a,1,0,9,b.i,20);graze(a,b.i,20);OK('トラ: 追いうちの間はダメージなし',a.rate===r&&!a.stun,a.rate)}
+{const[a,b]=set('トラ');a.x=-60;b.x=40;a.y=b.y=-200;a.on=b.on=null;a.vx=9;a.vy=0;b.vx=0;const h=b.hc;let mx=0;run(60,()=>{mx=Math.max(mx,b.hc-h)});const tk=a.tk;a.x=-60;b.x=40;a.y=b.y=-200;a.vx=9;a.vy=b.vy=b.vx=0;a.stun=b.stun=a.hs=b.hs=0;const h2=b.hc;run(50);OK('トラ: 体当たりのあと1回だけ追いうち。10秒は次が出ない',mx===2&&tk>500&&b.hc-h2===1,[mx,tk,b.hc-h2])}
 console.log(ng?'だめ '+ng:'ぜんぶOK')`)()
