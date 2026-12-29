@@ -359,7 +359,7 @@ function human(i,f){if(W.party)return ptHuman(i,f);if(!i&&PAD.hold&&!(f.s.hold&&
  if(!i&&PAD.q){const q=PAD.q;if(--q.t<0)PAD.q=null;else return x||y?{fire:true,ax:x*(f.s.fwd?-1:q.s),ay:y*(f.s.fwd?-1:q.s)}:{fire:true,ax:0,ay:1}}
  if(!i&&mouse.q){const q=mouse.q;if(--q.t<0)mouse.q=null;else{const[wx,wy]=toW(q.x,q.y),dx=wx-f.x,dy=wy-f.y;if(Math.hypot(dx,dy)<14)return{fire:true,ax:0,ay:1};const sg_=f.s.fwd?-1:q.s;return{fire:true,ax:dx*sg_,ay:dy*sg_}}}
  if(!x&&!y)return{fire,ax:0,ay:1};const q=cfg.kd&&!f.s.fwd?1:-1;return{fire,ax:x*q,ay:y*q}}
-// ---------- みんなで(1つの画面で8人まで。ただし Chrome と Edge は、ブラウザがコントローラーを4つまでしか見せない。コントローラーだけ) ----------
+// ---------- みんなで(1つの画面で8人まで。Chrome は 155 から8つまで見える。その前は4つまで。コントローラーだけ) ----------
 // つないだ順に 1P, 2P…。PT.s[番号]={gp:コントローラーの番号, c:キャラ, ok:準備完了, x,y,q,hold:試合中の操作}
 const PT={s:Array(8).fill(null),ord:[],at:0,go:0,last:0,c:[0,1,2,3,4,5,6,7]},ptCap=()=>[0,4,8][cfg.pf]||0,ptN=()=>cfg.pf===2||PT.s.slice(4).some(p=>p)?8:4; // ptCap: CPUを何匹まで入れるか。ptN: わくの数
 const ptAll=()=>{const m=new Map();try{for(const p of navigator.getGamepads?navigator.getGamepads():[])if(p&&p.connected&&p.buttons.length>5)m.set(p.index??0,p)}catch(e){}return m};
