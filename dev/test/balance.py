@@ -1,32 +1,36 @@
-# 強さを直す(ユーザーの希望のやり方): 長所は下げない。強すぎるキャラは短所を深く、弱すぎるキャラは長所をのばす。重さ(体重どおり)は動かさない
-# python3 ../t/balance.py rr.jsの結果.txt [強さ=.5]   (fugu3 の中で)
-# 軽い動物(wt<.9)は「すばやさ」(反動、たまる速さ)がいつも長所、重い動物(wt>1.1)は「すばやさ」と撃つ間隔がいつも短所
-import re,sys
-K=float(sys.argv[2]) if len(sys.argv)>2 else .5
-SKIP={'ユニコーン','ヒトデ'}  # ユーザーが数字を決めたキャラ
-DEF=dict(pw:=1,kick=1,rg=1,air=1,cd=14) if False else {'pw':1,'kick':1,'rg':1,'air':1,'cd':14}
-LIM={'pw':(.15,1.7),'kick':(.72,1.4),'rg':(.3,2.8),'air':(.3,2.2),'cd':(4,44)}
-W={}
+# 強さを直す(ユーザーの希望のやり方、2026-12-29): python3 ../t/balance.py rr.jsの結果.txt [強さ=.6]   (fugu3 の中で)
+# 動かすのは4つだけ: うんちゲージのたまりやすさ(rg と air を同じ倍率で。地上と空中の比は動物の暮らし方なので変えない)、ゲージの数(gm)、移動速度(kick)、うんちの威力(pw)
+# 長所は下げない。強すぎるキャラは短所を深く、弱すぎるキャラは長所をのばす。重さ(体重どおり)は動かさない
+# 軽い動物(wt<.9): 長所=移動速度とたまりやすさ、短所=威力とゲージの数。重い動物(wt>1.1): 長所=威力とゲージの数、短所=移動速度とたまりやすさ。まん中は、今の数字がふつうより上なら長所、下なら短所
+import re,sys,math
+K=float(sys.argv[2]) if len(sys.argv)>2 else .6
+SKIP={'ユニコーン','ヒトデ'}
+s=open('sim.js',encoding='utf-8').read();W={};out=[]
 for l in open(sys.argv[1],encoding='utf-8'):
     m=re.match(r"^(\S+) \S+ (\d+) \d+ \d+$",l.strip())
     if m:W[m.group(1)]=int(m.group(2))/100
-s=open('sim.js',encoding='utf-8').read();out=[]
+def fmt(v):return ('%.3f'%v).rstrip('0').rstrip('.')
 for n,w in W.items():
     if n in SKIP or abs(w-.5)<.04:continue
     a=re.search(r"^ mk\('%s'.*$"%n,s,re.M).group(0);b=a
-    get=lambda k:float((re.search(r"\b%s:([0-9.]+)"%k,b) or [0,DEF[k]])[1])
-    wt=float(re.search(r"\bwt:([0-9.]+)",a)[1]);f=min(1.3,max(.77,1+(.5-w)*K));ch=[]
-    for k in('pw','kick','rg','air','cd'):
-        v=get(k);good=(v<DEF[k]) if k=='cd' else (v>DEF[k]*(.95 if k=='pw' else 1)+1e-9)
-        if k!='pw' and wt<.9 and k!='cd':good=True
-        if k!='pw' and wt>1.1:good=False
-        if (w<.5)!=good:continue            # 弱いときは長所だけ、強いときは短所だけ
-        nv=v/f if k=='cd' else v*f;nv=min(LIM[k][1],max(LIM[k][0],nv))
-        if k=='cd':nv=round(nv)
-        if abs(nv-v)<1e-6:continue
-        t=('%d'%nv) if k=='cd' else ('%.3f'%nv).rstrip('0').rstrip('.')
-        b=re.sub(r"\b%s:[0-9.]+"%k,"%s:%s"%(k,t),b) if re.search(r"\b%s:"%k,b) else re.sub(r"\}\)([,\]];?)$",r",%s:%s})\1"%(k,t),b);ch.append('%s %.2f→%s'%(k,v,t))
-    if not ch and w<.5:   # のばせる長所がない弱いキャラは、うんちの強さをのばす
-        v=get('pw');nv=min(LIM['pw'][1],v*f);t=('%.3f'%nv).rstrip('0').rstrip('.');b=re.sub(r"\bpw:[0-9.]+","pw:"+t,b) if 'pw:' in b else re.sub(r"\}\)([,\]];?)$",r",pw:%s})\1"%t,b);ch.append('pw %.2f→%s'%(v,t))
+    g=lambda k,d=1:float((re.search(r"\b%s:([0-9.]+)"%k,b) or [0,d])[1])
+    def put(k,v):
+        global b
+        b=re.sub(r"\b%s:[0-9.]+"%k,"%s:%s"%(k,v),b) if re.search(r"\b%s:"%k,b) else re.sub(r"\}\)([,\]];?)$",r",%s:%s})\1"%(k,v),b)
+    wt=g('wt');pw,kick,gm,rg,air=g('pw'),g('kick'),g('gm',5),g('rg'),g('air');tempo=math.sqrt(rg*air)
+    if wt<.9:good={'kick':1,'tempo':1,'pw':0,'gm':0}
+    elif wt>1.1:good={'kick':0,'tempo':0,'pw':1,'gm':1}
+    else:good={'kick':kick>=1,'tempo':tempo>=1,'pw':pw>=.95,'gm':gm>=5}
+    up=w<.5;f=min(1.3,max(.77,1+(.5-w)*K));ch=[]
+    L=[k for k in good if bool(good[k])==up]
+    if not L:L=['pw'] if up else ['tempo']
+    for k in L:
+        if k=='pw':nv=min(1.8,max(.15,pw*f));ch.append('威力 %.2f→%.2f'%(pw,nv));put('pw',fmt(nv))
+        if k=='kick':nv=min(1.45,max(.7,kick*f));ch.append('移動 %.2f→%.2f'%(kick,nv));put('kick',fmt(nv))
+        if k=='tempo':
+            f2=min(f,3/rg,2.6/air) if f>1 else max(f,.25/rg,.25/air);put('rg',fmt(rg*f2));put('air',fmt(air*f2));ch.append('たまりやすさ ×%.2f'%f2)
+        if k=='gm' and abs(w-.5)>.1:
+            nv=min(10,max(2,gm+(1 if up else -1)))
+            if nv!=gm:put('gm','%d'%nv);ch.append('ゲージ %d→%d'%(gm,nv))
     if b!=a:s=s.replace(a,b);out.append('%s(%d%%) %s'%(n,w*100,', '.join(ch)))
 open('sim.js','w',encoding='utf-8').write(s);print('\n'.join(out));print('直した数',len(out))
