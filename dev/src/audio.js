@@ -57,6 +57,7 @@ const SND={mute:false,
  ucan(){if(!can('uc',.05))return;const t=ac.currentTime,w=wet();if(se('ucan',1.15)){[76,83,88].forEach((m,i)=>osc(ac,w,'sawtooth',hz(m),hz(m),t+i*.035,.26,.1));hiss(ac,w,NB,'bandpass',900,6500,1.4,t,.24,.4);return} // 「シャキーン」と上がる音を重ねる
   [76,83,88].forEach((m,i)=>osc(ac,w,'sawtooth',hz(m),hz(m),t+i*.035,.26,.11));hiss(ac,w,NB,'bandpass',900,6500,1.4,t,.24,.55);osc(ac,w,'sine',120,50,t,.2,.5)},
  ko(){if(!can('ko',.08))return;crowd('ko',.9,.18);if(se('ko',1.9))return;const t=ac.currentTime,w=wet();hiss(ac,w,NB,'bandpass',300,5200,1.2,t,.2,.6,.14);osc(ac,w,'sine',125,24,t+.12,1.3,1);osc(ac,w,'sawtooth',88,26,t+.12,.7,.35);hiss(ac,w,NB,'lowpass',3800,160,.6,t+.12,1.3,1);hiss(ac,w,NB,'highpass',5000,3000,.6,t+.12,.35,.5)},
+ zak(){if(!can('zak',.08))return;const t=ac.currentTime,w=wet();hiss(ac,w,NB,'highpass',2600,5200,.8,t,.05,.55);osc(ac,w,'triangle',900,260,t+.01,.07,.4)}, // 針がささる「ザク」
  bonk(){if(!can('bonk',.25))return;if(se('ram',.9,.8))return;const t=ac.currentTime,w=wet();osc(ac,w,'sine',130,40,t,.4,.8);hiss(ac,w,NB,'lowpass',1200,200,.7,t,.15,.6)}, // 画面にぶつかる「ドン」
  star(){if(!can('star',.25))return;crowd('ko',.9,.15);const t=ac.currentTime,w=wet();osc(ac,w,'sine',2637,2637,t,.6,.2);osc(ac,w,'sine',3951,3951,t+.03,.55,.13);osc(ac,w,'triangle',5274,5274,t+.06,.3,.06);osc(ac,w,'sine',1318,2637,t,.07,.12)}, // 星になる「キラーン」
  oh(){if(!can('oh',1.6))return;crowd('oh',.75,.05)},

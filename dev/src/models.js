@@ -57,7 +57,7 @@ const MODEL=[
  g=>{ // うさぎ
   ball(g,'#ffffff',0,0,0,27);both(k=>{ball(g,'#ffffff',k*9,38,-1,5.6,17,3.8,-.1,0,-k*.14);ball(g,'#ffb3c4',k*9.2,38,1.8,3.2,13,2.2,-.1,0,-k*.14);ball(g,'#ffffff',k*3.6,-4,25,4.8,4,4)});face(g,{e:.42,h:.14,c:'#7a1f34'});nose(g,'#ff7f96',0,2);limbs(g,'#ffffff',{r:4});feet(g,'#ffffff',6.4);ball(g,'#ffffff',0,-8,-27,6.5)}];
 // ---------- 追加の32匹 ----------  zoo: 体・おなか・耳・口もと・鼻・手足をまとめて作る
-const TALL={93:22,88:32,87:20,84:22,83:20,15:26,28:18,19:20,20:18,34:18,35:24,42:18,44:30,45:26,47:22};
+const TALL={94:32,95:24,93:22,88:32,87:20,84:22,83:20,15:26,28:40,19:20,20:18,34:18,35:24,42:18,44:30,45:26,47:22};
 const spike=(g,c,a,b,r,len,R0=28)=>{const[x,y,z]=at(a,b,R0),m=cone(g,c,x,y,z,r,len);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(x,y,z).normalize());return m};
 const spot=(g,c,a,b,s=4,r=26.6)=>{const m=ball(g,c,...at(a,b,r),s,s*.92,1.7);m.lookAt(...at(a,b,90));return m};
 const ring=(g,c,y,w=1.7)=>{const q=Math.sqrt(27*27-y*y),m=new THREE.Mesh(new THREE.TorusGeometry(q-.5,w,8,36),mat(c));m.rotation.x=Math.PI/2;m.position.y=y;g.add(m)};
@@ -83,7 +83,7 @@ MODEL.push(
  g=>{zoo(g,{b:'#f4d9ae',l:'#fff3dc',ear:['round','#c9975f','#f4d9ae',4.6],nose:[INK,-1,3],arm:'#f4d9ae',ft:'#c9975f',eye:{e:.36,h:.08}});for(let i=0;i<74;i++){const b=Math.asin(1-1.72*(i+.5)/74),a=i*2.39996;if(Math.cos(a)*Math.cos(b)>.42&&b<.78)continue;spike(g,i%3?'#7a5232':'#a5774c',a,b,2.6,12,29)}}, // ハリネズミ
  g=>{zoo(g,{b:'#b7bdcb',l:'#eef0f5',ear:['round','#b7bdcb','#ffbcc6',13],muz:'#eef0f5',nose:['#ff7f8a',-.4,2.6],arm:'#b7bdcb',ft:'#ffbcc6',fs:5});for(let i=0;i<7;i++)ball(g,'#ffbcc6',Math.sin(i*.8)*3,-10+i*2.6,-28-i*2.6,1.7)}, // ねずみ
  g=>{zoo(g,{b:'#c9733a',l:'#fff1dc',ear:['point','#c9733a','#fff1dc',12],muz:'#fff1dc',nose:[INK,-.4,2],arm:'#c9733a',ft:'#a9572a',fs:5});tail(g,'#b4602c',[[0,-8,-30,8],[0,2,-38,10],[0,15,-41,11],[0,28,-37,11],[0,35,-28,8.5,'#dc935c']])}, // リス
- g=>{zoo(g,{b:'#b17f4e',l:'#c99a69',ear:['round','#94653a','#6f4726',4.6],arm:'#94653a',ft:'#6f4726',eye:{e:.52,h:.26,s:3.4}});ball(g,'#94653a',0,-3,24,12.5,9.5,10.5);both(k=>ball(g,'#4a2f1a',k*3.4,.6,33.4,1.4,2,1));ball(g,'#ff9a1f',0,33,1,7.6,6.8,7.6);ball(g,'#4aa53c',1.5,39.6,1,4,1,2.4,0,0,.3)}, // カピバラ
+ g=>{zoo(g,{b:'#b17f4e',l:'#c99a69',ear:['round','#94653a','#6f4726',4.6],arm:'#94653a',ft:'#6f4726',eye:{e:.52,h:.26,s:3.4}});ball(g,'#94653a',0,-3,24,12.5,9.5,10.5);both(k=>ball(g,'#4a2f1a',k*3.4,.6,33.4,1.4,2,1));ball(g,'#ffcf3a',0,29.5,1,8.6,3.4,8.6);ball(g,'#ffcf3a',0,34,1,6.4,3.2,6.4);ball(g,'#ffcf3a',0,38,1,4.1,2.8,4.1);ball(g,'#ffcf3a',.6,41.4,1,1.8,2.6,1.8)}, // カピバラ(頭にうんち)
  g=>{zoo(g,{b:'#8f97a3',l:'#d5dae1',ear:['round','#8f97a3','#f4f6f9',7],muz:'#f4f6f9',nose:[INK,-.3,2.5],arm:'#33303b',ft:'#33303b',eye:{s:.01,cheek:0}});both(k=>{const[x,y,z]=at(k*.46,.12,24.4);ball(g,'#33303b',x,y,z,9.6,6.6,4.4,0,k*.46,-k*.3);ball(g,'#f4f6f9',...at(k*.42,.46,26),7,2.2,2,0,k*.42,-k*.18)});g.remove(g.userData.eyes,g.userData.shut);face(g,{e:.4,h:.15,s:4,c:'#0b0910',cheek:0});tail(g,'#8f97a3',[[0,-8,-30,7],[0,-5,-37,7,'#33303b'],[0,-1,-43,6.6],[0,4,-48,5.6,'#33303b']])}, // アライグマ
  g=>{zoo(g,{b:'#b49a7c',l:'#cbb396',ao:{l:15,y:3,r:5},arm:'#b49a7c',ft:'#8a7154',eye:{s:.01,cheek:0}});ball(g,'#f3e3c7',0,3,13.5,18,14.5,14.5);both(k=>ball(g,'#6d4f38',...at(k*.5,.06,25.6),8.5,3.6,3,0,k*.5,-k*.35));g.remove(g.userData.eyes,g.userData.shut);face(g,{e:.36,h:.1,s:3.2,cheek:'#f0a890'});nose(g,'#4a3527',-1.4,3.2);for(let i=-2;i<3;i++)ball(g,'#8a7154',i*4,26-Math.abs(i)*1.6,6,3.4,6,3.4,.4,0,-i*.2)}, // ナマケモノ
  g=>{zoo(g,{b:'#54485f',l:'#74657f',ft:'#ff9fae',fs:5,eye:{e:.42,h:.18,s:2.6}});ball(g,'#54485f',0,-1,26,8,6.5,7);ball(g,'#ff8fa0',0,0,34,4.6,3.8,3.6);limbs(g,'#ff9fae',{r:6,l:8,d:8});const h=new THREE.Mesh(new THREE.SphereGeometry(28.4,30,12,0,6.284,0,.92),mat('#ffc928'));h.castShadow=true;g.add(h);put(g,CYL,'#ffc928',0,17,2,24.6,2,26);put(g,CYL,'#fffbe0',0,23,20,5,4,5,1.2)}, // モグラ
@@ -177,6 +177,12 @@ MODEL.push(
  g=>{zoo(g,{b:'#4d5666',l:'#c9cfda',arm:'#7b8496',ao:{r:3,l:8,d:4},eye:{e:.4,h:.06,s:4.8}});
   for(let i=0;i<7;i++){const z=13-i*6.4,r=Math.sqrt(Math.max(60,28.6**2-z*z)),m=new THREE.Mesh(new THREE.TorusGeometry(r-1.6,3.7,10,32,Math.PI*1.12),mat(i%2?'#667084':'#7f8a9f',{roughness:.35}));m.position.set(0,0,z);m.rotation.z=-Math.PI*.06;m.castShadow=true;g.add(m)}
   both(k=>{put(g,CYL,'#3a4250',k*9,29,18,1.3,15,1.3,.5,0,-k*.45);put(g,CYL,'#3a4250',k*16,37,24,1.1,9,1.1,.8,0,-k*1.1);ball(g,'#ffcf6b',k*20,39,27.5,2.6);for(let i=0;i<4;i++)ball(g,'#7b8496',k*(12+(i%2)*2),-25,12-i*8,3,4,3)})}); // ダンゴムシ
+MODEL.push(
+ g=>{zoo(g,{b:'#3b2430',l:'#6b4250',arm:'#1f1218',ao:{r:3,l:9},ft:'#1f1218',fs:4,eye:{e:.42,h:.1,s:4.2}});const c=new THREE.Mesh(new THREE.SphereGeometry(28.4,30,18,0,6.284,0,1.5),mat('#4a2738',{roughness:.18}));c.rotation.x=-1.05;c.castShadow=true;g.add(c);ball(g,'#1f1218',0,6,-27,.9,22,3.4);
+  both(k=>{for(let i=0;i<=22;i++){const t=i/22,q=-1.15+t*3.5;ball(g,'#1f1218',k*(5+Math.cos(q)*12.5),39+Math.sin(q)*16.5,21+t*6,4.5-t*2.9)}cone(g,'#1f1218',k*13,42,25,2.2,7,.1,0,k*1.3)})}, // クワガタ(左右の大あご)
+ g=>{zoo(g,{b:'#a8481f',l:'#e08a4a',arm:'#7a2f12',ao:{r:3,l:9},ft:'#7a2f12',fs:4,eye:{e:.42,h:.12,s:4.2}});
+  tail(g,'#8f3a17',[[0,-6,-29,9],[0,5,-38,8.4],[0,18,-41,7.8],[0,30,-37,7.2],[0,39,-28,6.6],[0,44,-17,6]]);ball(g,'#5a1f0c',0,45,-6,6.4,6,7);cone(g,'#2b0f07',0,41.5,4,2.6,13,2.1);
+  both(k=>{ball(g,'#8f3a17',k*29,-3,16,5);ball(g,'#c05a28',k*33,3,24,8.5,7,9);cone(g,'#c05a28',k*30,8,33,3.4,13,1.2,0,k*.3);cone(g,'#8f3a17',k*37,5,33,2.8,11,1.3,0,-k*.2)})}); // サソリ(はさみと、しっぽの毒針)
 // 1匹は数十個の部品でできているので、動かない部分をまとめて1つの形にしておく(色は頂点に持たせる)。描画が軽くなる
 const BAKE=[],BM={};
 function merge(root,skip){const L={},inv=root.matrixWorld.clone().invert(),M=new THREE.Matrix4(),N=new THREE.Matrix3(),v=new THREE.Vector3();
