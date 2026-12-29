@@ -18,10 +18,10 @@ const snare=(c,to,nb,t,v=1)=>{osc(c,to,'triangle',240,150,t,.13,v*.55);hiss(c,to
 const hat=(c,to,nb,t,v,d=.045)=>hiss(c,to,nb,'highpass',8200,8200,.7,t,d,v);
 const cym=(c,to,nb,t,v)=>hiss(c,to,nb,'highpass',5200,3600,.6,t,1.6,v);
 const tom=(c,to,nb,m,t,v)=>{osc(c,to,'sine',hz(m),hz(m-9),t,.34,v);hiss(c,to,nb,'lowpass',900,300,.7,t,.06,v*.4)};
-// ---------- 曲 ----------  タイトルとキャラ選択は自作。終点「戦闘開始！」と戦場「最果てのドラゴン」は こんとどぅふぇ https://conte-de-fees.com/
-// 対戦3曲目(own)は、ユーザーが Suno で作った曲(2026-12-30)。1回目の対戦はこの曲、そのあとはステージの曲と交互
+// ---------- 曲 ----------  キャラ選択は自作。タイトル「飛んだ！？」、終点「戦闘開始！」「Last Horizon」、戦場「最果てのドラゴン」「Messiah」は こんとどぅふぇ https://conte-de-fees.com/
+// 対戦3曲目(own)は、ユーザーが Suno で作った曲(2026-12-30)。対戦のたびに、この曲、ステージの新しい曲、ステージの前からの曲、の順に流れる
 // [ファイル, ループの始まり, ループの長さ, 再生開始, 音量]
-const TRACK={title:['bgm-title.mp3',.15,52.60272108843537,.25,1],menu:['bgm-menu.mp3',.15,31.475396825396825,.25,.9],space:['battle.dat',.15,101.64868480725623,.25,.95,[0,1635056]],field:['battle.dat',27.68,84.70569160997732,0,.95,[1635056]],own:['battle3.dat',40,161.62,0,.95]},TR={};
+const TRACK={title:['title.dat',62.6,72,0,.75],menu:['bgm-menu.mp3',.15,31.475396825396825,.25,.9],space:['battle.dat',.15,101.64868480725623,.25,.95,[0,1635056]],field:['battle.dat',27.68,84.70569160997732,0,.95,[1635056]],own:['battle3.dat',40,161.62,0,.85],space2:['battle2.dat',12.8,93.7847,0,.95,[0,1725797]],field2:['battle2.dat',30.2,96,0,.8,[1725797]]},TR={};
 const loadSong=n=>TR[n]||(TR[n]=fetch(TRACK[n][0]).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>ac.decodeAudioData(TRACK[n][5]?b.slice(...TRACK[n][5]):b)).catch(e=>{delete TR[n];throw e}));
 let bgmNow=null,bgmWant=null;
 async function bgm(name,vol=1){bgmWant=name;if(!ac)return;if(bgmNow&&bgmNow.name===name){duck(vol);return}if(bgmNow){const o=bgmNow;bgmNow=null;o.g.gain.setTargetAtTime(0,ac.currentTime,.12);o.s.stop(ac.currentTime+.8)}if(!name)return;let b;try{b=await loadSong(name)}catch(e){return}if(bgmWant!==name||bgmNow)return;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.loop=true;const k=TRACK[name];s.loopStart=k[1];s.loopEnd=k[1]+k[2];g.gain.value=vol*k[4];s.connect(g).connect(bgmG);s.start(0,k[3]);bgmNow={name,s,g}}
