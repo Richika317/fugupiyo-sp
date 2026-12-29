@@ -136,10 +136,10 @@ const UC=420; // ウンキャンの待ち時間 7秒
 const quiet=()=>W.demo;
 function fighter(i,c,x,demo){return{i,c,s:CH[c],hu:-1,peer:null,nm:'',x,y:-RAD-90,vx:0,vy:0,face:x<0?1:-1,g:CH[c].gm,cool:0,rate:G.rate?0:100,stock:demo||G.rule?99:G.stock,ko:0,fall:0,stun:0,hs:0,inv:0,land:0,uc:G.uc?0:1e9,out:0,dead:false,sq:0,rot:0,on:null,by:-1,hitT:0,hc:0,k:0,drop:0,n:CH[c].duck?3:CH[c].armor?1:0,nt:0,sz:1,sh:0,idle:0,hold:0,bc:0,rt:0,ink:0,it:0,lt:0,pl:0,po:-1,fl:0,bb:0,rv:0,ch:0,co:-1,stk:0,so:0,stt:0,slp:0,nb:0,nbh:0,tz:0,di:0,tb:0,tbo:-1,tbc:0,nz:0,hl:0,bo:0,bt:0,bi:0,rf:0,fu:false,lx:x,ln:null,nf:null,ai:{cool:R(10,40),dest:null,dt:0}}}
 // チーム戦(ユーザーの希望): G.team  0=なし 1=1・3番目 対 2・4番目 2=前半 対 後半 3=1番目 対 みんな。味方のうんちと体当たりは当たらない
-const TEAMN=['赤','青'],COL0=[...COL],TCOL=[['#ff4657','#ff8b3d','#ff6fb5','#ffb03a','#e0352b','#ff7a6b','#d84a8a','#ff9d7a'],['#3a8dff','#22c3e6','#7f7bff','#2fd1b0','#2c5fe0','#69b7ff','#5a4fd6','#7ad9ff']];
+const TEAMN=['赤','青'],COL0=[...COL],TCOL=['#ff3347','#2f7dff'];
 const teamOf=(k,n)=>!G.team?k:G.team===1?k%2:G.team===2?+(k>=n/2):+(k>0);
 const al=(i,j)=>i===j||!!G.team&&!!W.tm&&W.tm[i]!=null&&W.tm[i]===W.tm[j],isFoe=(a,b)=>!al(a.i,b.i);
-function setCol(tm){const c=[0,0];COL0.forEach((v,i)=>{COL[i]=tm&&tm[i]!=null?TCOL[tm[i]][c[tm[i]]++%8]:v})}
+function setCol(tm){COL0.forEach((v,i)=>{COL[i]=tm&&tm[i]!=null?TCOL[tm[i]]:v})} // チーム戦では、パネルもふちどりもうんちも、チームでおなじ色
 function world(slots,demo){const st=ST[G.stage];Object.assign(B,st.b);const fs=[];let h=0;
  const on=slots.filter(s=>s.r!=='off').length,mw=st.mk()[0].w*.86;
  slots.forEach((s,i)=>{if(s.r==='off')return;const f=fighter(i,s.c,on>4?-mw+2*mw*fs.length/(on-1):st.sp[fs.length],demo);if(s.r==='you')f.hu=h++;f.peer=s.p||null;f.nm=s.n||'';fs.push(f)});

@@ -20,7 +20,7 @@ with sync_playwright() as p:
         tot+=cmp(g,'ひとりで: カーソルを合わせる',[('c%d'%i,'info(%d)'%i) for i in list(range(N))+[-1]])
         tot+=cmp(g,'ひとりで: キャラを変える',[('c%d'%i,'cfg.slots.forEach(s=>s.c=%d);selUI()'%i) for i in list(range(N))+[-1]])
         tot+=cmp(g,'ひとりで: コイン、ルール、音量',[('0',"dropCoin();cfg.rule=0;cfg.stock=3;cfg.mute=false;selUI();lbl()"),('coin',"hold(0,'1P');selUI()"),('coin2',"hold(1,'CPU');selUI()"),('drop',"dropCoin();selUI()"),('rule',"cfg.rule=1;cfg.time=5;selUI()"),('mute',"cfg.mute=true;lbl();selUI()"),('re',"cfg.rule=0;cfg.mute=false;lbl();selUI()")])
-        g.evaluate("cfg.slots.forEach((s,i)=>s.c=[50,35,87,22][i]);selUI();info(50)");g.wait_for_timeout(200);g.screenshot(path='/home/claude/t/fix-sel-%d.png'%w)
+        g.evaluate("cfg.slots.forEach((s,i)=>s.c=[50,35,87,22][i%4]);selUI();info(50)");g.wait_for_timeout(200);g.screenshot(path='/home/claude/t/fix-sel-%d.png'%w)
         g.evaluate("menu();goOnline()");g.wait_for_timeout(700)
         tot+=cmp(g,'オンラインの入口: お知らせと部屋の数',[('0',"$('onMsg').textContent='';$('rooms').replaceChildren(mkEl('span','','いま開いている部屋はありません。'))"),('m1',"$('onMsg').textContent='つないでいます…'"),('m2',"$('onMsg').textContent='部屋主とつながりませんでした。別の回線（Wi-Fiなど）でためすと、つながることがあります。'"),('r',"$('rooms').replaceChildren(...[1,2,3,4,5,6,7,8].map(i=>btn('ああああああああああの部屋（'+i+'/8・試合中）',null,()=>0)))"),('r0',"$('rooms').replaceChildren()")],skip=('#rooms>',))
         g.screenshot(path='/home/claude/t/fix-on-%d.png'%w);g.evaluate("cfg.name='あ'");g.wait_for_timeout(500);g.click('#mkRoom');g.wait_for_function("view==='room'",timeout=9000);g.evaluate("cfg.fill=8;ch()");g.wait_for_timeout(300)
