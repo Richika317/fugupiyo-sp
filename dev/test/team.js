@@ -1,0 +1,5 @@
+// チーム戦: 味方に当たらない、チームが残り1つで終わる: node ../t/team.js sim.js
+const fs=require('fs');new Function(fs.readFileSync(process.argv[2],'utf8')+`;const SND=new Proxy({},{get:()=>()=>{},set:()=>true});function clearInput(){}
+let bad=0,n=0,win=[0,0],un=0,k0=knock,g0=graze;const chk=(f,by)=>{if(by!==f.i&&al(f.i,by))bad++};knock=(f,x,y,k,by,...r)=>{chk(f,by);return k0(f,x,y,k,by,...r)};graze=(f,by,d)=>{chk(f,by);return g0(f,by,d)};
+for(let k=0;k<72;k++){const N=[4,4,3,8][k%4];G={stage:k%2,stock:2,rate:1,lv:2,rule:+(k%5===4),kb:1,uc:1,time:1,team:1+k%3};W=world([...Array(N).keys()].map(i=>({c:(k*N+i)%CH.length,r:'cpu'})));W.cd=0;const L=W.tm.slice();while(!W.over&&W.t<20000)step();n++;if(!W.over){un++;continue}const w=W.order[0];win[L[w.i]]++;if(W.order.length!==N||new Set(W.order).size!==N)bad+=100;if(!G.rule&&W.fs.some(f=>!f.dead&&L[f.i]!==L[w.i]))bad+=1000;const m=W.order.map(f=>L[f.i]);if(!G.rule&&m.lastIndexOf(m[0])>=m.indexOf(1-m[0])&&m.includes(1-m[0]))bad+=1e4}
+console.log('試合',n,'味方に当たった・まちがい',bad,'終わらない',un,'勝ち 赤/青',win.join('/'))`)()
