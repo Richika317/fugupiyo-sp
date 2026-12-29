@@ -59,7 +59,7 @@ const EX=['ink','fl','bb','rv','ch','co','n','sh','hold','stk','so','slp','rf','
 const exIn=(f,a)=>EX.forEach((k,i)=>{if((k==='hold'||k==='frz'||k==='pf')&&f.hu>=0)return;f[k]=Array.isArray(a)?int(a[i],k==='co'?-1:0,600):k==='co'?-1:0});
 function sendSnap(){if(!NET.room)return;const s={m:NET.h.m,q:++NET.q,t:W.t,cd:W.cd,ov:W.over,tl:W.tl,
  f:W.fs.map(f=>[r1(f.x),r1(f.y),r2(f.vx),r2(f.vy),f.on?1:0,r2(f.g),r1(f.rate),f.stock,f.ko,f.out,f.dead?1:0,f.fall,f.hc,f.k,f.hitT,f.stun,Math.min(f.uc,UC),f.inv,f.hs,...exOut(f)]),
- p:W.ps.slice(-60).map(p=>[p.id,p.o,Math.round(p.x),Math.round(p.y),r1(p.vx),r1(p.vy),p.age,...(p.st||p.sp||W.fs.find(f=>f.i===p.o)?.s.rnd||p.r!==W.fs.find(f=>f.i===p.o)?.s.pr?[Math.round(p.r),...(p.st||p.sp?[p.st||0,p.sp?1:0]:[])]:[])]),e:W.ev};
+ p:W.ps.slice(-120).map(p=>[p.id,p.o,Math.round(p.x),Math.round(p.y),r1(p.vx),r1(p.vy),p.age,...(p.st||p.sp||W.fs.find(f=>f.i===p.o)?.s.rnd||p.r!==W.fs.find(f=>f.i===p.o)?.s.pr?[Math.round(p.r),...(p.st||p.sp?[p.st||0,p.sp?1:0]:[])]:[])]),e:W.ev};
  if(W.zn.length)s.z=W.zn.slice(-32).map(z=>[z.id,z.k,z.o,Math.round(z.x),Math.round(z.y),z.l]);
  // 1回に送れるのは4KBまで。はみ出すときは古いうんちから省く
  const room=3700-bytes(NET.h)-bytes({n:cfg.name});for(let n=bytes(s);n>room&&s.p.length;n=bytes(s))s.p.splice(0,Math.ceil((n-room)/34));if(s.z&&bytes(s)>room)delete s.z;
@@ -73,7 +73,7 @@ function applySnap(s){if(!Array.isArray(s.f)||!Array.isArray(s.p)||!Array.isArra
    if(hit||back||out||dead){Object.assign(f,{x,y,vx,vy,g,on:null,stun:int(a[15],0,99),hs:int(a[18],0,12)});if(G.uc)f.uc=int(a[16],0,UC);f.hitT=int(a[14],0,60);NET.hist={};if(back){f.frz=REVD;f.pf=0;f.vx=f.vy=0;clearInput(f.hu,true)}}
    else if(h){const ex=x-h.x,ey=y-h.y,eu=vx-h.vx,ew=vy-h.vy,eg=g-h.g,q=Math.hypot(ex,ey)>90?1:.22;f.x+=ex*q;f.y+=ey*q;f.vx+=eu*q;f.vy+=ew*q;f.g=clamp(f.g+eg*q,0,f.s.gm);for(const k in NET.hist){const z=NET.hist[k];z.x+=ex*q;z.y+=ey*q;z.vx+=eu*q;z.vy+=ew*q;z.g+=eg*q}}}
   else{f.vx=vx;f.vy=vy;f.g=g;f.stun=int(a[15],0,99);f.hs=int(a[18],0,12);f.uc=G.uc?int(a[16],0,UC):1e9;f.gon=!!a[4];if(Math.abs(vx)>1)f.face=sg(vx);if(hit)f.hitT=int(a[14],0,60);if(back||Math.hypot(x-f.x,y-f.y)>160){f.x=x;f.y=y;f.ex=f.ey=0}else{f.ex=x-f.x;f.ey=y-f.y}}});
- const have=new Map(W.ps.map(p=>[p.id,p])),L=[];for(const a of s.p.slice(0,60)){if(!Array.isArray(a))continue;const id=int(a[0],0,1e9),o=int(a[1],0,7),x=num(a[2],-2e3,2e3),y=num(a[3],-2e3,2e3);let p=have.get(id);const mine=W.fs[o]&&W.fs[o].hu>=0;
+ const have=new Map(W.ps.map(p=>[p.id,p])),L=[];for(const a of s.p.slice(0,120)){if(!Array.isArray(a))continue;const id=int(a[0],0,1e9),o=int(a[1],0,7),x=num(a[2],-2e3,2e3),y=num(a[3],-2e3,2e3);let p=have.get(id);const mine=W.fs[o]&&W.fs[o].hu>=0;
   if(!p){const g=mine&&W.ps.find(q=>q.id<0&&!q.used);if(g){g.used=true;p={...g,id}}else{p={id,x,y,a:R(0,6),age:0};if(!mine)SND.fire()}}
   if(mine){p.x+=(x-p.x)*.15;p.y+=(y-p.y)*.15}else{p.x+=(x-p.x)*.5;p.y+=(y-p.y)*.5}p.o=o;p.vx=num(a[4],-40,40);p.vy=num(a[5],-40,40);p.l=1;p.age=int(a[6],0,1e5);const cs=W.fs[o]?W.fs[o].s:CH[0];p.r=cs.grow?Math.min(50,17+p.age*.5):a.length>7?num(a[7],8,90,30):cs.pr;p.b=cs.bnc;p.st=int(a[8],0,6);p.sp=int(a[9],0,1);L.push(p)}
  W.zn=(Array.isArray(s.z)?s.z:[]).slice(0,32).filter(Array.isArray).map(z=>({id:int(z[0],0,1e9),k:int(z[1],0,4),o:int(z[2],0,7),x:num(z[3],-2e3,2e3),y:num(z[4],-2e3,2e3),l:int(z[5],0,400)}));
