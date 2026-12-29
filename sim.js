@@ -20,7 +20,7 @@ const R=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),sg
 //       hom:追尾 boo:ブーメラン mine:機雷 grow:大きくなる pg:重力 ray:一直線
 const mk=(n,t,d,o)=>({n,t,d,wt:1,kick:1,up:1,sh:1,pw:1,ram:1,gm:5,rg:1,air:1,pd:1,rd:1,pk:1,cd:14,gr:1,fr:.97,pr:30,def:1,thorn:0,bnc:0,rec:1,cnt:1,way:0,hom:0,boo:0,mine:0,grow:0,cost:1,back:0,split:0,wave:0,acc:0,zap:1,stn:1,drain:0,pull:0,lift:0,prc:0,boom:0,rnd:0,last:0,chg:0,rage:0,orb:0,ucd:1,ghost:0,spout:0,combo:0,refl:0,bolt:0,quake:0,bouncy:0,butt:1,root:1,rdef:1,alt:0,dna:0,wall:0,drop2:0,burst:0,turn:0,hi:0,gulp:0,clear:0,still:0,near:0,lose:0,rlift:0,nk:0,duck:0,bury:0,cheese:0,rush:0,hold:0,all:0,armor:0,ink:0,feather:0,dust:0,side:1,hop:0,heal:0,mini:0,clock:0,rsz:0,dice:0,magic:0,pong:0,drl:0,thru:0,fwd:0,shotg:0,dango:0,fart:0,down:0,puff:0,tongue:0,juggle:0,roll:0,nut:0,shell:0,shock:0,neck:0,bat:0,snow:0,bomb:0,big:0,powder:0,stick:0,mikan:0,nap:0,twin:0,echo:0,pg:.012,ray:0,...o});
 const CH=[
- mk('ひよこ','ばんのう','クセがなく、地上でも空中でもほどよくたまる',{pw:1.1,wt:0.77,rg:3,air:1.651,kick:1.3,ram:0.95,gm:9,pd:1.022,rd:1.022}),
+ mk('ひよこ','ばんのう','クセがなく、地上でも空中でもほどよくたまる',{pw:1.1,wt:0.77,rg:3,air:1.651,kick:1.3,ram:0.95,gm:9,pd:1.12,rd:1.022}),
  mk('ふぐ','うんち機雷','うんちがその場に浮いて残る。体当たりされるとトゲで返す',{pw:0.864,mine:1,sh:1.1,thorn:1,wt:0.92,rg:0.759,air:0.809,kick:1.048,gm:6,ram:1.012,pd:1.022,rd:1.022}),
  mk('アヒル','子アヒル','子アヒルが3匹ついてくる。うんちに当たりそうなとき、1匹ずつ身代わりになる',{pw:0.7,kick:1.041,wt:0.97,rg:0.672,air:1.479,duck:1,ram:0.93}),
  mk('うずら','3方向うんち','1回で3つ飛ばす。1つは弱めで、たまるのが遅い',{cnt:3,way:.3,pw:0.741,pr:21,rg:1.485,air:0.816,wt:0.82,kick:1.033,ram:0.876,gm:5}),
