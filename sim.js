@@ -22,7 +22,7 @@ const R=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),sg
 //       hi:高所で強い gulp:当てられると回復 clear:透明 still:静止で強い near:近いほど強い lose:相手の弾を消す rlift:体当たりで打ち上げ
 //       dango:3秒とどまって、6方向に散らばる
 //       hom:追尾 boo:ブーメラン mine:機雷 grow:大きくなる pg:重力 ray:一直線
-const mk=(n,t,d,o)=>({n,t,d,wt:1,kick:1,up:1,sh:1,pw:1,ram:1,gm:5,rg:1,air:1,pd:1,rd:1,pk:1,cd:14,gr:1,fr:.97,pr:30,def:1,thorn:0,bnc:0,rec:1,cnt:1,way:0,hom:0,boo:0,mine:0,grow:0,cost:1,back:0,split:0,wave:0,acc:0,zap:1,stn:1,drain:0,pull:0,lift:0,prc:0,boom:0,rnd:0,last:0,chg:0,rage:0,orb:0,ucd:1,ghost:0,spout:0,combo:0,refl:0,bolt:0,quake:0,bouncy:0,butt:1,root:1,rdef:1,alt:0,dna:0,wall:0,drop2:0,burst:0,turn:0,hi:0,gulp:0,clear:0,still:0,near:0,lose:0,rlift:0,nk:0,duck:0,bury:0,cheese:0,rush:0,hold:0,all:0,armor:0,ink:0,feather:0,dust:0,side:1,hop:0,heal:0,mini:0,clock:0,rsz:0,dice:0,magic:0,pong:0,drl:0,thru:0,fwd:0,shotg:0,dango:0,cling:0,fart:0,down:0,puff:0,tongue:0,juggle:0,roll:0,nut:0,shell:0,shock:0,neck:0,bat:0,snow:0,bomb:0,big:0,powder:0,stick:0,mikan:0,nap:0,twin:0,echo:0,pg:.012,ray:0,...o});
+const mk=(n,t,d,o)=>({n,t,d,wt:1,kick:1,up:1,sh:1,pw:1,ram:1,gm:5,rg:1,air:1,pd:1,rd:1,pk:1,cd:14,gr:1,fr:.97,pr:30,def:1,thorn:0,bnc:0,rec:1,cnt:1,way:0,hom:0,boo:0,mine:0,grow:0,cost:1,back:0,split:0,wave:0,acc:0,zap:1,stn:1,drain:0,pull:0,lift:0,prc:0,boom:0,rnd:0,last:0,chg:0,rage:0,orb:0,ucd:1,ghost:0,spout:0,combo:0,refl:0,bolt:0,quake:0,bouncy:0,butt:1,root:1,rdef:1,alt:0,dna:0,wall:0,drop2:0,burst:0,turn:0,hi:0,gulp:0,clear:0,still:0,near:0,lose:0,rlift:0,nk:0,duck:0,bury:0,cheese:0,rush:0,hold:0,all:0,armor:0,ink:0,feather:0,dust:0,side:1,hop:0,heal:0,mini:0,clock:0,rsz:0,dice:0,magic:0,pong:0,drl:0,thru:0,fwd:0,shotg:0,dango:0,cling:0,glide:0,fart:0,down:0,puff:0,tongue:0,juggle:0,roll:0,nut:0,shell:0,shock:0,neck:0,bat:0,snow:0,bomb:0,big:0,powder:0,stick:0,mikan:0,nap:0,twin:0,echo:0,pg:.012,ray:0,...o});
 const CH=[
  mk('ひよこ','ばんのう','クセがなく、地上でも空中でもほどよくたまる',{pw:1.082,wt:0.77,rg:2.952,air:1.625,kick:1.279,ram:0.935,gm:9,pd:1.102,rd:1.006}),
  mk('ふぐ','うんち機雷','うんちがその場に浮いて残る。体当たりされるとトゲで返す',{pw:0.888,mine:1,sh:1.1,thorn:1,wt:0.92,rg:0.78,air:0.832,kick:1.077,gm:6,ram:1.04,pd:1.051,rd:1.051}),
@@ -51,7 +51,7 @@ const CH=[
  mk('うし','とっしんうんち','ほかのうんちを消しながら進む。撃って突進してから0.5秒は、うんちをくらっても無敵',{pw:1,prc:1,ram:1.1,wt:1.23,rg:0.671,pr:35,air:0.37,kick:0.7,gm:3,pd:0.931,rd:0.931}),
  mk('ハリネズミ','全方位うんち','6方向に飛ばす。1つは弱く、たまるのが遅い',{wt:0.90,cnt:6,way:1.047,pw:0.97,pr:18,rg:0.686,air:0.377,thorn:1,kick:0.852,gm:9,ram:0.97,pd:0.973,rd:0.973}),
  mk('ねずみ','チーズ','当てた相手にチーズがつく。3秒のあいだ、うんちが全部そこへ曲がっていく',{kick:1.45,wt:0.73,pr:17,pw:0.56,cd:7,rg:2.487,air:1.369,cheese:1,ram:0.897,gm:6,pd:0.984,rd:0.984}),
- mk('リス','うんちドリル','うんちが地面にうまる（4個まで）。ふまれるとドリルになって上へ連続で当たり、最後に爆発',{cd:4,gm:7,pw:0.482,pr:16,sh:1.35,rg:2.022,air:1.112,wt:0.86,nut:1,kick:1.227,ram:0.896,pd:0.96,rd:0.96}),
+ mk('リス','うんちドリル','うんちが地面にうまる（4個まで）。ふまれるとドリルになり、最後に爆発。落ちるときは、モモンガのように横へすべって飛ぶ',{glide:1,cd:4,gm:7,pw:0.482,pr:16,sh:1.35,rg:2.022,air:1.112,wt:0.86,nut:1,kick:1.227,ram:0.896,pd:1.03,rd:1.03}),
  mk('カピバラ','みかん','うんちを当てるたび、頭にみかんがのる。3つで、巨大みかんが相手を追いかけて落ちる',{root:.72,wt:1.11,pw:1.016,kick:0.7,mikan:1,rg:0.913,air:0.503,ram:1.118,gm:4,pd:1.016,rd:1.016}),
  mk('アライグマ','うんちどろぼう','当てると相手のうんちを1個うばう',{drain:1,pw:0.843,wt:1.01,rg:1.311,air:0.722,kick:0.973,ram:0.944,gm:5}),
  mk('ナマケモノ','ためこみ','うんちを撃ってから、次を撃つまでの時間が長いほど、次のうんちが大きくなり、強くふっとばす。3秒で最大、大きさ1.5倍、ふっとばし2倍',{wt:1.00,gr:.68,sh:.5,pw:1.205,cd:20,rg:1.2,nap:1,air:0.66,kick:.7,ram:1.052,gm:5,pd:1.042,rd:1.042}),
@@ -94,7 +94,7 @@ const CH=[
  mk('ツバメ','つばめがえし','飛んでいる途中で、相手の方へ急に曲がる',{turn:1,sh:1.2,kick:1.34,wt:0.73,pw:0.781,rg:0.819,air:1.802,ram:0.931}),
  mk('ワシ','きゅうこうか','相手より高い所から撃つほど強くなる',{pw:0.91,wt:1.00,hi:1,air:1.2,rg:0.546,kick:1.252,ram:0.892,gm:5,pd:0.991,rd:0.991}),
  mk('ペリカン','まるのみ','うんちを当てられると、自分のゲージが増える',{pw:0.91,gulp:1.5,def:.92,wt:1.02,rg:0.54,air:1.184,kick:0.945,ram:0.945,pd:0.987,rd:0.987}),
- mk('カメレオン','見えないうんち','うんちがまったく見えない。自分にも見えない',{pw:0.993,wt:0.83,clear:1,sh:1.05,rg:2.497,air:1.373,kick:1.17,ram:0.95,gm:7}),
+ mk('カメレオン','見えないうんち','うんちがまったく見えない。自分にも見えない。ステージの横や裏に2秒はりつき、その間は体もすける',{cling:2,pw:0.993,wt:0.83,clear:1,sh:1.05,rg:2.497,air:1.373,kick:1.17,ram:0.95,gm:7,pd:1.05,rd:1.05}),
  mk('ヘビ','にょろにょろ追尾','くねくね曲がりながら、相手を追いかける',{wt:0.97,wave:1,hom:.024,sh:.9,pw:0.828,rg:1.613,air:0.888,kick:1.078,gm:6,ram:1.014,pd:1.016,rd:1.016}),
  mk('イカ','スミ','当てると、相手の画面にスミがつく。ついているあいだ、うんちをくらうたびにふえていく',{kick:1.24,air:1.278,rg:0.73,pw:0.7,wt:0.92,ink:1,ram:0.912,pd:0.982,rd:0.982}),
  mk('エビ','ぴょんぴょん体当たり','地面でよくはねる。はねたあと1秒以内に体当たりすると、相手が1.4倍ふっとぶ',{wt:0.75,bouncy:.62,hop:1,pw:1.019,rg:2.076,air:2.076,kick:1.228,ram:0.95,gm:9,pd:1.02,rd:1.02}),
@@ -113,7 +113,7 @@ const CH=[
  mk('ツチノコ','へんしん','うんちを撃つたびに、体の大きさが半分から2倍まで、ランダムで変わる。大きいほど重く、体当たりも強い',{rsz:1,wt:0.95,pw:0.757,ram:1.051,rg:1.348,air:0.743,kick:1.001,gm:4,pd:1.016,rd:1.016}),
  mk('サイコロムシ','サイコロ','撃つたびにサイコロをふる。1から6の、出た数だけうんちが飛ぶ',{dice:1,wt:0.70,pw:.75,pr:21,cd:18,rg:3,air:1.65,kick:1.3,ram:0.95,gm:9}),
  mk('マジシャン','きえるうんち','うんちが飛んでいる途中でパッと消えて、相手の後ろから出てくる',{magic:1,wt:1.12,pw:1.03,cd:18,air:0.36,rg:0.654,kick:0.9,ram:1.133,gm:3,pd:0.924,rd:0.924}),
- mk('ピンポンガエル','ピンポンうんち','うんちが赤い枠や足場で、8回までピンポン玉のようにはね返る',{pong:1,bnc:8,pg:0,sh:1.2,wt:0.75,pw:0.727,pr:24,cd:18,rg:1.702,air:0.937,kick:1.131,ram:0.95,pd:1.01,rd:1.01}),
+ mk('ピンポンガエル','ピンポンうんち','うんちが画面のはしや足場で、8回までピンポン玉のようにはね返る',{pong:1,bnc:8,pg:0,sh:1.2,wt:0.75,pw:0.727,pr:24,cd:18,rg:1.702,air:0.937,kick:1.131,ram:0.95,pd:1.01,rd:1.01}),
  mk('イッカク','ドリルうんち','うんちがドリルになって、当たった相手をおしながら5回連続で当たる。5回目でふっとばす',{drl:1,wt:1.26,pw:1.054,cd:20,rg:0.366,sh:1.1,air:0.43,kick:0.9,gm:2,ram:1.159}),
  mk('チーター','まえうんち','うんちが後ろではなく、自分が飛ぶのと同じ前の方に出る。左右どちらのクリックでも、カーソルの方へ飛ぶ',{fwd:1,wt:1.11,pw:1.09,sh:1.75,kick:1.45,ram:1.199,pr:26,rg:0.55,air:0.3,gm:3,pd:0.75,rd:0.75}),
  mk('ハト','げりショット','ゆるいうんちが、ショットガンのように12こ飛び散る。近くで当てるほど強い。反動も大きい',{shotg:1,near:1,wt:0.86,pw:0.202,pr:11,pg:.1,sh:1.35,cd:28,kick:1.45,rg:0.883,air:1.943,ram:0.95,gm:6,pd:1.12,rd:1.12}),
@@ -208,6 +208,8 @@ function knock(f,nx,ny,k,by,dmg,zap=1){dmg=dmgOf(by,dmg);if(f.s.armor&&f.n){k*=.
 // ふっとばさない玉: ％と、ごく短いしびれだけ。相手の速さも足場もそのまま
 function graze(f,by,dmg){dmg=dmgOf(by,dmg);if(f.s.armor&&f.n)dmg*=.8;if(G.rate)f.rate=Math.min(150,Math.round((f.rate+dmg*.56)*10)/10);f.stun=Math.max(f.stun,Math.round(5*f.s.stn));f.by=by;f.hc++;f.cb=0;if(f.s.armor&&f.n&&f.rate>50){f.n=0;ev(8,f.x,f.y)}}
 // ---------- 1体の動き(歩きはない。慣性だけ) ----------
+// リス: モモンガのように飛ぶ。落ちるときはゆっくりになり、横へ動いていれば、その向きへすべっていく。[vx,vy] を返す
+const GLV=1.5,GLX=3.4;function glide(f,vx,vy){if(!f.s.glide||vy<=0)return[vx,vy];if(vy>GLV)vy-=(vy-GLV)*.18;if(Math.abs(vx)>.4&&Math.abs(vx)<GLX)vx+=sg(vx)*.05;return[vx,vy]}
 function body(f,c){const r_=rad(f);if(f.rv>0&&!f.peer&&c.fire)c={...c,ax:-c.ax,ay:-c.ay}; // 粉をあびていると、逆の向きに撃つ
  // 復活: 光る台に乗って、上から降りてくる(REVD フレーム。その間は撃てない)。降りたら、撃つか2秒(REVW)たつまで、台の上にいられる
  if(f.frz>0){f.frz--;f.vx=f.vy=0;f.y=-400-REVH*(f.frz/REVD)**2;if(!f.frz)f.pf=REVW;if(f.hu>=0)clearInput(f.hu);return false}
@@ -219,19 +221,19 @@ function body(f,c){const r_=rad(f);if(f.rv>0&&!f.peer&&c.fire)c={...c,ax:-c.ax,a
  else if(c.fire&&!can&&!f.stun&&!f.cool&&f.g>=f.s.cost-(f.peer?.12:0)){const l=Math.hypot(c.ax,c.ay)||1;f.bs=Math.hypot(f.vx,f.vy);f.br=BRACE;f.bc=c.ch||0;f.sx=c.ax/l;f.sy=c.ay/l;f.sq=1;f.vx=f.vy=0;if(f.hu>=0)clearInput(f.hu);return true}
  else if(c.fire&&(can||!f.stun&&!f.cool)){f.bs=9;if(can){f.stun=0;f.hitT=0;f.uc=UC*f.s.ucd;f.g=Math.max(f.s.cost,f.g);f.vx*=.25;f.vy*=.25;if(!W.guest){ev(4,f.x,f.y,f.i);if(f.s.shock){ev(7,f.x,f.y,f.i);blastAt(f.x,f.y,200,BASE_KNOCK*.8,8,f.i)}}}shot=shoot(f,c);if(f.hu>=0)clearInput(f.hu)}
  if(f.cl>0){f.cl--;f.cp--;f.vx=f.vy=0;f.g=Math.min(f.s.gm,f.g+RG_AIR*f.s.air);return shot} // さる: つかまっている
- f.vy+=G0*f.s.gr*(f.fl>0?.45:1);if(!f.on&&f.s.rec<1&&f.hitT){f.vx*=f.s.rec;f.vy*=f.s.rec}
+ f.vy+=G0*f.s.gr*(f.fl>0?.45:1);if(f.s.glide&&!f.on&&!f.stun)[f.vx,f.vy]=glide(f,f.vx,f.vy);if(!f.on&&f.s.rec<1&&f.hitT){f.vx*=f.s.rec;f.vy*=f.s.rec}
  const py0=f.y;f.x+=f.vx;f.y+=f.vy;f.g=Math.min(f.s.gm,f.g+(f.on?RG_GROUND*f.s.rg:RG_AIR*f.s.air));
  const was=f.on;f.on=null;let tch=0; // tch: 台の横や裏にふれた
  for(const s of W.sol){if(s.thin&&(f.drop||f.vy<0||(was!==s&&py0>s.y-r_+3)||Math.abs(f.x-s.x)>s.w+8))continue;const px=clamp(f.x,s.x-s.w,s.x+s.w),py=clamp(f.y,s.y,s.y+s.h),dx=f.x-px,dy=f.y-py,d=Math.hypot(dx,dy);
   if(d>=r_+(was===s&&f.vy>=0?3:0))continue;
   if(f.y<=s.y&&Math.abs(dx)<r_*.6){if(f.vy>=(s.dy||0)-.5){f.y=s.y-r_*(Math.abs(dx)>0?Math.sqrt(1-(dx/r_)**2):1);
     if(f.vy>2.4){if(f.s.quake&&f.vy>4.6&&!W.guest&&!f.stun){W.shake=Math.max(W.shake,12);burst(f.x-60,s.y,6,'#d8b98a',4);burst(f.x+60,s.y,6,'#d8b98a',4);for(const o of W.fs)if(o!==f&&!o.dead&&!o.out&&!o.inv&&o.on){knock(o,sg(o.x-f.x)*.45,-.9,BASE_KNOCK*.72,f.i,6);ev(3,o.x,o.y)}}
-     if(f.vy>4){f.sq=.7;burst(f.x,s.y,4,'#ffffff',2,{g:0})}if(f.bb>0){f.vy=-Math.max(clamp(f.vy*1.3,8.8,12),f.vy*.92);f.vx*=1.08;if(!W.guest&&G.rate)f.rate=Math.min(150,f.rate+1)}else{f.vy*=-(f.s.bouncy||(f.s.cling?0:.34));if(f.s.cling)f.on=s;if(f.s.hop)f.bo=60}}else{f.vy=0;f.on=s}
+     if(f.vy>4){f.sq=.7;burst(f.x,s.y,4,'#ffffff',2,{g:0})}if(f.bb>0){f.vy=-Math.max(clamp(f.vy*1.3,8.8,12),f.vy*.92);f.vx*=1.08;if(!W.guest&&G.rate)f.rate=Math.min(150,f.rate+1)}else{f.vy*=-(f.s.bouncy||(f.s.cling===1?0:.34));if(f.s.cling===1)f.on=s;if(f.s.hop)f.bo=60}}else{f.vy=0;f.on=s}
     f.vx*=f.s.fr;if(dx)f.vx+=sg(dx)*.12}}
   else if(!s.thin&&d<.01){ // 速すぎて板の中に入ったら、いちばん近い面から外へ出す
    const L=f.x-(s.x-s.w),Q=s.x+s.w-f.x,T=f.y-s.y,U=s.y+s.h-f.y,m=Math.min(L,Q,T,U);tch=+(m!==T);if(m===T){f.y=s.y-r_;f.vy=-Math.abs(f.vy)*.3}else if(m===U){f.y=s.y+s.h+r_;f.vy=Math.abs(f.vy)*.4}else if(m===L){f.x=s.x-s.w-r_;f.vx=-Math.abs(f.vx)*.4}else{f.x=s.x+s.w+r_;f.vx=Math.abs(f.vx)*.4}}
   else{const l=d||1,nx=d?dx/l:0,ny=d?dy/l:-1;f.x=px+nx*r_;f.y=py+ny*r_;const vn=f.vx*nx+f.vy*ny;if(vn<0){tch=1;const e=f.s.bouncy?1.95:f.s.cling?1:1.45;f.vx-=e*vn*nx;f.vy-=e*vn*ny}}}
- if(f.s.cling){if(f.on){f.cp=CLING;if(f.on!==was)f.vx=0}else if(tch&&(f.cp??CLING)>0){f.cl=f.cp??=CLING;f.vx=f.vy=0;f.rot=0}} // さる: ふれたらピタッと止まる
+ if(f.s.cling){if(f.on){f.cp=CLING;if(f.on!==was&&f.s.cling===1)f.vx=0}else if(tch&&(f.cp??CLING)>0){f.cl=f.cp??=CLING;f.vx=f.vy=0;f.rot=0}} // さる: ふれたらピタッと止まる(カメレオンは cling:2。横と裏だけで、はりついている間は体がすける)
  f.rot+=f.on?f.vx/r_:f.vx*(f.hitT?.05:.012);if(f.on&&Math.abs(f.vx)<.35||!f.on&&!f.hitT){const w=Math.round(f.rot/6.283)*6.283;f.rot+=(w-f.rot)*.09}
  return shot}
 function moveSol(){for(const s of W.sol)if(s.mv){const[x,y]=s.mv(W.t);s.dx=x-s.x;s.dy=y-s.y;s.x=x;s.y=y;for(const f of W.fs)if(f.on===s){f.x+=s.dx;f.y+=s.dy}}}
@@ -407,7 +409,7 @@ function clearShot(f,t){for(const s of W.sol)for(let i=1;i<12;i++){const x=f.x+(
 // CPU: この速さで飛んだら、どこに着くかの予想。need = もどるのに要りそうなうんちの数(0 なら足場に着いて止まれる)
 function landOf(f,vx,vy,X=f.x,Y=f.y){const g=G0*f.s.gr*(f.fl>0?.45:1),r_=RAD,k=kickOf(f),rs=k*k/g*.7,base=tac(f.s).rn>1?2:1;let x=X,y=Y,m=null,gap=0; // base: もどるのが得意なキャラ(1発で遠くまで進める)は、1発残っていれば外へ出てよい
  for(const s of W.sol)if(!s.thin&&(!m||Math.abs(x-s.x)<Math.abs(x-m.x)))m=s;
- for(let t=0;t<170;t++){vy+=g;const y0=y;x+=vx;y+=vy;
+ for(let t=0;t<(f.s.glide?320:170);t++){vy+=g;if(f.s.glide)[vx,vy]=glide(f,vx,vy);const y0=y;x+=vx;y+=vy;
   if(vy>=0)for(const s of W.sol)if(Math.abs(x-s.x)<s.w+r_*.5&&y0<=s.y-r_+4&&y>=s.y-r_){const ex=x+vx*f.s.fr/(1-f.s.fr)*.8,over=Math.abs(ex-s.x)-s.w;return{s,x:ex,t,need:over>-6?1+Math.floor(Math.max(0,over)/rs):0}}
   for(const s of W.sol)if(!s.thin&&Math.abs(x-s.x)<s.w+r_*.5&&y>s.y-r_+4&&y<s.y+s.h+r_)return{need:base+1,bump:t+1}; // 足場の横や下にぶつかる
   if(m&&!gap&&y>m.y-r_&&Math.abs(x-m.x)>m.w)gap=Math.abs(x-m.x)-m.w;
@@ -418,11 +420,11 @@ function landOf(f,vx,vy,X=f.x,Y=f.y){const g=G0*f.s.gr*(f.fl>0?.45:1),r_=RAD,k=k
 function oneShot(f,X,Y,N){const g=G0*f.s.gr*(f.fl>0?.45:1),k=kickOf(f);let b=null,bs=1e9;for(let i=0;i<N;i++){const an=i/N*6.2832,ux=Math.cos(an),uy=Math.sin(an),vy=uy*k*(uy<0?f.s.up:1);if(vy<0&&Y-vy*vy/(2*g)<B.t+60)continue;const q=landOf(f,ux*k*f.s.side,vy,X,Y);if(q.need)continue;const sc=q.t+Math.abs(q.x-q.s.x)/q.s.w*18+(q.s.thin?10:0);if(sc<bs){bs=sc;b=[ux*f.s.side,uy]}}return b}
 // 1発で着けないとき(台の下にいるなど): まず台にぶつからない所へ出て、そこからもう1発で着ける向きをさがす。2発目の分のうんちがたまるまでの時間も見る
 function twoShot(f){const g=G0*f.s.gr*(f.fl>0?.45:1),k=kickOf(f),lim=B.b-45,gap=Math.max(BRACE+4,f.s.cd+2);let b=null,bs=1e9;for(let i=0;i<20;i++){const an=i/20*6.2832,ux=Math.cos(an),uy=Math.sin(an);let vx=ux*k*f.s.side,vy=uy*k*(uy<0?f.s.up:1),x=f.x,y=f.y;if(vy>2)continue;
- for(let t=1;t<=96;t++){vy+=g;x+=vx;y+=vy;if(y>lim||x<B.l+50||x>B.r-50||W.sol.some(s=>!s.thin&&Math.abs(x-s.x)<s.w+RAD+4&&y>s.y-RAD&&y<s.y+s.h+RAD+4))break;
+ for(let t=1;t<=96;t++){vy+=g;if(f.s.glide)[vx,vy]=glide(f,vx,vy);x+=vx;y+=vy;if(y>lim||x<B.l+50||x>B.r-50||W.sol.some(s=>!s.thin&&Math.abs(x-s.x)<s.w+RAD+4&&y>s.y-RAD&&y<s.y+s.h+RAD+4))break;
   if(t<gap||t%10)continue;if(f.g-f.s.cost+RG_AIR*f.s.air*t<f.s.cost+.03||t+y*.1>=bs)continue;if(oneShot(f,x,y,12)){bs=t+y*.1;b=[ux*f.s.side,uy];break}}}return b}
 // 台の真下にいるとき: 上へ撃つと台の裏に頭をぶつけて、勢いが消えて落ちる。まず、ぶつからずに横へ抜ける向きをさがす(抜けたときに、なるべく高く、速く)
 function outShot(f){const s=W.sol.find(s=>!s.thin&&Math.abs(f.x-s.x)<s.w+RAD+4&&f.y>s.y);if(!s)return null;const g=G0*f.s.gr*(f.fl>0?.45:1),k=kickOf(f);let b=null,bs=1e9;
- for(let i=0;i<40;i++){const an=i/40*6.2832,ux=Math.cos(an),uy=Math.sin(an);let vx=ux*k*f.s.side,vy=uy*k*(uy<0?f.s.up:1),x=f.x,y=f.y;for(let t=1;t<150;t++){vy+=g;x+=vx;y+=vy;if(y>B.b-30)break;const over=Math.abs(x-s.x)-s.w-RAD;if(over<2&&y>s.y-RAD&&y<s.y+s.h+RAD+2)break;if(over>10){const top=vy<0?y-vy*vy/(2*g):y,sc=top+t*.4+Math.max(0,Math.abs(vx)-3)*8;if(sc<bs){bs=sc;b=[ux*f.s.side,uy]}break}}}return b}
+ for(let i=0;i<40;i++){const an=i/40*6.2832,ux=Math.cos(an),uy=Math.sin(an);let vx=ux*k*f.s.side,vy=uy*k*(uy<0?f.s.up:1),x=f.x,y=f.y;for(let t=1;t<150;t++){vy+=g;if(f.s.glide)[vx,vy]=glide(f,vx,vy);x+=vx;y+=vy;if(y>B.b-30)break;const over=Math.abs(x-s.x)-s.w-RAD;if(over<2&&y>s.y-RAD&&y<s.y+s.h+RAD+2)break;if(over>10){const top=vy<0?y-vy*vy/(2*g):y,sc=top+t*.4+Math.max(0,Math.abs(vx)-3)*8;if(sc<bs){bs=sc;b=[ux*f.s.side,uy]}break}}}return b}
 // CPUの最終確認: 撃った反動で上の線を越えそうなら撃たない。足場の外へ流されるなら、もどる分のうんちが残るときだけ撃つ(もどれないキャラは、外へ出ない)
 function think(f){if(f.br>0||f.frz>0)return Z;if(f.hold>0&&(f.stun||f.g<f.s.cost))f.hold=0;
  if(f.hold>0){const t=near(f,f.x,f.y);if(!t||t.inv){f.hold=0;return Z}const d=Math.hypot(t.x-f.x,t.y-f.y),lv=W.demo?1:G.lv;
@@ -441,7 +443,7 @@ function canBack(f,vx,vy){if(!landOf(f,vx,vy).need)return 2;const g=G0*f.s.gr*(f
 // 向き n にうんちを撃ったときの反動でも、もどれるか
 const recoilOK=(f,n)=>{const k=kickOf(f),ux=-Math.cos(n),uy=-Math.sin(n);return canBack(f,ux*k*f.s.side,uy*k*(uy<0?f.s.up:1))};
 // うんちをまっすぐ当てる向き(先読みと重力つき)
-function aimAt(f,t,lv){const s=f.s,v=SHOT*shOf(f);let dx=t.x-f.x,dy=t.y-f.y;const T=Math.min(50,Math.hypot(dx,dy)/v+BRACE);dx+=t.vx*T*.8;dy+=t.vy*T*.8+(t.on?0:.5*G0*t.s.gr*T*T*.6);if(!s.ray)dy-=.5*s.pg*T*T;return Math.atan2(dy,dx)+R(-1,1)*[.42,.2,.06][lv]}
+function aimAt(f,t,lv){const s=f.s,v=SHOT*shOf(f);let dx=t.x-f.x,dy=t.y-f.y;const T=Math.min(50,Math.hypot(dx,dy)/v+BRACE);dx+=t.vx*T*.8;dy+=t.vy*T*.8+(t.on?0:.5*G0*t.s.gr*T*T*.6);if(!s.ray)dy-=.5*s.pg*T*T;return Math.atan2(dy,dx)+R(-1,1)*([.42,.2,.06][lv]+(t.s.cling===2&&t.cl>0?.3:0))}
 // 守り(ユーザーの希望): 次に当たると倒されそうなとき、来る体当たりやうんちに向けてうんちを出し、相手をつきはなす・うんちを相殺する。
 // 相殺できないうんち(つきぬける・消えないもの)は、横へよける。撃ったあと、もどれないなら撃たない
 function guard(f,lv){const a=f.ai,s=f.s;if(!lv||W.t<(a.gt||0)||f.rv>0)return null;let n=null,cut=true;
@@ -478,7 +480,8 @@ function plan(f){const lv=W.demo?1:G.lv,a=f.ai;a.cool--;a.rec=1;a.chg=false;if(f
  const apex=v=>f.y-(v<0?v*v/(2*g):0); // このままだとどこまで上がるか
  const go=(vx,vy,w=wait)=>{const q=Math.hypot(vx,vy)||1;if(vy<0&&apex(vy/q*kick*(f.s.up||1))<B.t+45)return Z;a.cool=w*R(.8,1.3);const n=Math.atan2(-vy,-vx/f.s.side)+R(-err,err);return{fire:true,ax:Math.cos(n),ay:Math.sin(n)}};
  // 今の勢いは消えるので、反動の速さだけで (dx,dy) に届く向きを探す
- const aim=(dx,dy)=>{let b=null,bd=1e9;for(let t=8;t<=84;t+=4){const vx=dx/t,vy=dy/t-.5*g*t,e=Math.abs(Math.hypot(vx/f.s.side,vy)-kick)+t*.012;if(e<bd){bd=e;b=[vx,vy]}}return b};
+ const aim=(dx,dy)=>{let b=null,bd=1e9;if(f.s.glide){for(let i=0;i<32;i++){const an=i/32*6.2832,ux=Math.cos(an),uy=Math.sin(an);let vx=ux*kick*f.s.side,vy=uy*kick*(uy<0?f.s.up:1),x=0,y=0;for(let t=1;t<130;t++){vy+=g;[vx,vy]=glide(f,vx,vy);x+=vx;y+=vy;const e=Math.hypot(x-dx,y-dy)+t*.25;if(e<bd){bd=e;b=[ux*f.s.side*kick,uy*kick]}}}return b}
+  for(let t=8;t<=84;t+=4){const vx=dx/t,vy=dy/t-.5*g*t,e=Math.abs(Math.hypot(vx/f.s.side,vy)-kick)+t*.012;if(e<bd){bd=e;b=[vx,vy]}}return b};
  if(lv&&f.vy<0&&apex(f.vy)<B.t+25&&f.y<-60)return go(-f.vx*.5,9,6); // 上へ飛び出しそうなら下へふかす
  const eh=pullCombo(f,lv,aim,go)||edgeHunt(f,lv,go,aim);if(eh)return eh;
  // 着地点の予想
