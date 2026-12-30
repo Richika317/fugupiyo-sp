@@ -222,7 +222,7 @@ function plate(f,x,y,z){f.pp=f.rate>(f.pr??0)+.05?Math.min(1,.45+(f.rate-f.pr)*.
  // 数字
  if(f.dead)text('アウト',156,40,28,'#c9cfdb',6);else{const v=f.out?0:f.rate,a=Math.floor(v),d=Math.floor(v*10+.01)%10,c=G.mode===1?['#ffd400','#e4ebfa','#f0a35a'][rankOf(f)-1]||'#ffffff':f.pp>.62?'#fff':G.rate?rateCol(v):'#fff',sz=(a>99?45:57)*(1+(f.pp||0)*.42);
   cx.save();cx.translate(172+jx,42+jy);cx.transform(1,0,-.2,1,0,0);const g=lgr(0,-26,0,24,'#ffffff',c,c==='rgb(255,255,255)'||c==='#fff'?'#b9c6e6':c);
-  for(const[s,X,Y,S,L,al]of G.mode===1?[[rankOf(f),-4,0,57,10,'right'],['位',0,9,25,7,'left']]:[[a,0,0,sz,10,'right'],['.'+d,-1,11,24,7,'left'],['%',20,11,20,6,'left']]){cx.font=`400 ${S}px ${FONT}`;cx.textAlign=al;cx.lineWidth=L;cx.strokeStyle='#050816';cx.strokeText(s,X,Y);cx.fillStyle=g;cx.fillText(s,X,Y)}cx.restore()}
+  for(const[s,X,Y,S,L,al]of G.mode===2&&f.out?[[Math.ceil(f.out/60),-4,0,50,10,'right'],['秒',0,9,22,7,'left']]:G.mode===1?[[rankOf(f),-4,0,57,10,'right'],['位',0,9,25,7,'left']]:[[a,0,0,sz,10,'right'],['.'+d,-1,11,24,7,'left'],['%',20,11,20,6,'left']]){cx.font=`400 ${S}px ${FONT}`;cx.textAlign=al;cx.lineWidth=L;cx.strokeStyle='#050816';cx.strokeText(s,X,Y);cx.fillStyle=g;cx.fillText(s,X,Y)}cx.restore()}
  // 残機
  if(G.mode)text(modeTag(f),122,0,28,'#ffd400',7);else if(G.rule)text((f.ko-f.fall>0?'+':'')+(f.ko-f.fall),190,0,26,'#fff',7);else if(!f.dead){const many=f.stock>5;for(let k=0;k<(many?1:f.stock);k++)if(im.complete){const X=120+k*22;cx.beginPath();cx.arc(X,-1,10.5,0,6.3);cx.fillStyle=C;cx.fill();cx.lineWidth=2;cx.strokeStyle='#fff';cx.stroke();cx.drawImage(im,X-12,-13.5,24,24)}if(many)text('×'+f.stock,136,0,20,'#fff',5,'left')}
  // ウンキャンのたまりぐあい
