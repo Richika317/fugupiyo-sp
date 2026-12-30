@@ -254,23 +254,24 @@ function modeView(x0,x1,y0,y1){if(G.mode===3){const q=brBox();return[q.l-70,q.r+
  let L=W.fs.filter(f=>f.hu>=0);if(W.party&&L.some(f=>!f.fin))L=L.filter(f=>!f.fin);if(!L.length)L=[raceOrd()[0]];const X=L.map(f=>f.x),Y=L.map(f=>f.y);const a=Math.min(...X),b=Math.max(...X);let g=-1e9;for(const s of W.sol)if(!s.thin&&s.k==='wood'&&s.x+s.w>a-150&&s.x-s.w<b+450)g=Math.max(g,s.y);if(g<-1e8)g=0;
  return[a-400,b+(W.party?480:700),Math.min(...Y)-240,Math.max(Math.max(...Y)+120,g+110)]} // 高く飛んでも、下の地面が見えるように
 // 画面の上: レースはコースのどこにいるか、サッカーは点と時間
-function modeHud(w,h){if(W.cd>128)return;const u=clamp(w/1280,.62,1.15);
+function modeHud(w,h){const m=topM(w,h);cx.save();cx.translate(0,m);modeHud_(w,h-m,m);cx.restore()}
+function modeHud_(w,h,m){if(W.cd>128)return;const u=clamp(w/1280,.62,1.15);
  if(G.mode===3){const n=W.fs.filter(f=>!f.dead).length,y=36*u+4,q=brBox();quad([w/2-120*u,y-30*u],[w/2+134*u,y-30*u],[w/2+120*u,y+30*u],[w/2-134*u,y+30*u],'#0b0d18e0');text('のこり',w/2-68*u,y+1,24*u,'#fff',6);text(n+'',w/2+20*u,y+2,50*u,n<3?'#ff8a5a':'#ffd400',10);text('匹',w/2+76*u,y+5*u,24*u,'#fff',6);if(!W.over&&W.cd<50){const c=Math.ceil((BRW-W.rt)/60);if(c>0)text(`枠がちぢむまで ${c}`,w/2,y+52*u,22*u,'#ffb0b8',6);else if(W.rt<BRW+150)text('枠がちぢんでいくよ！',w/2,y+52*u,24*u,'#ff5a6e',7)}
-  const me=W.party?null:W.fs.find(f=>f.hu===0);if(me&&me.dead&&!W.over)text('脱落…　さいごまで見よう',w/2,h*.2,30*u,'#fff',8);return}
- if(G.mode===1){const bw=Math.round(Math.min(760,w*.5)),bh=Math.round(bw*.085+10),x0=Math.round(w/2-bw/2-20*u),y0=8,M=mapOf(bw,bh);cx.fillStyle='#0b0d18cc';cx.fillRect(x0-6,y0-4,bw+12,bh+8);cx.drawImage(M.c,x0,y0,bw,bh);
+  const me=W.party?null:W.fs.find(f=>f.hu===0);if(me&&me.dead&&!W.over)text('脱落…　さいごまで見よう',w/2,Math.max(h*.2,36*u+4+92*u),30*u,'#fff',8);return}
+ if(G.mode===1){const bw=Math.round(Math.min(760,w*.5)),bh=Math.round(bw*.085+10),x0=Math.round(m?w/2-bw/2:Math.min(w/2-bw/2-20*u,w-212-bw)),y0=8,M=mapOf(bw,bh);cx.fillStyle='#0b0d18cc';cx.fillRect(x0-6,y0-4,bw+12,bh+8);cx.drawImage(M.c,x0,y0,bw,bh);
   for(const f of raceOrd().reverse().sort((a,b)=>(a.hu>=0)-(b.hu>=0))){if(f.out)continue;const r=(f.hu>=0?13:9)*Math.max(.8,u),x=x0+M.X(Math.min(f.x,goalX()+350)),y=y0+clamp(M.Y(f.y),r*.6,bh-2),im=FACE[f.c];cx.beginPath();cx.arc(x,y,r,0,6.3);cx.fillStyle=COL[f.i];cx.fill();cx.lineWidth=f.hu>=0?2.5:1.5;cx.strokeStyle='#fff';cx.stroke();if(im.complete)cx.drawImage(im,x-r*1.05,y-r*1.1,r*2.1,r*2.1)}
   const y=y0+bh-14*u;const me=W.party?null:W.fs.find(f=>f.hu===0);if(me){const r=rankOf(me),z=66*u;text(r+'',24*u,20+z*.62,z*1.25,['#ffd400','#dfe6f5','#f0a35a'][r-1]||'#ffffff',12,'left');cx.font=`400 ${z*1.25}px ${FONT}`;text('位',30*u+cx.measureText(r+'').width,20+z*.86,z*.55,'#fff',8,'left')}
   text(tms(W.rt||0),w/2,y+38*u,22*u,'#fff',6);if(W.re&&!W.over)text(`のこり ${Math.max(0,Math.ceil((W.re-W.rt)/60))}秒`,w/2,y+68*u,26*u,'#ff8a5a',7);else if(me&&me.gd>0)text(`逆転モード！ ${Math.ceil(me.gd/60)}`,w/2,y+68*u,30*u,'#ffc21a',8);else if(W.rt<230&&W.cd<50)text('やじるしの方へすすもう！ →',w/2,y+68*u,24*u,'#ffd400',7);
   if(me&&me.fin&&!W.over){const t=W.rt-me.fin;if(t<150)slam(`${rankOf(me)}位でゴール！`,w/2,h*.36,Math.min(84*u,w/9),'#ffd400',1+Math.max(0,.3-t*.03),'#e60019')}}
  else{const y=40*u+4,z=52*u;for(const k of[0,1]){const s=k?1:-1,x=w/2+s*118*u;quad([x-62*u,y-32*u],[x+72*u,y-32*u],[x+62*u,y+32*u],[x-72*u,y+32*u],TCOL[k]);text(TEAMN[k],x+s*34*u,y,22*u,'#fff',6);text(W.sc[k]+'',x-s*22*u,y+2,z,'#fff',10)}
   const q=Math.ceil(W.tl/60);quad([w/2-50*u,y-26*u],[w/2+58*u,y-26*u],[w/2+50*u,y+26*u],[w/2-58*u,y+26*u],'#0b0d18e6');if(G.mode===4)text(`${G.vp}点先取`,w/2,y+1,19*u,'#fff',5);else text(Math.floor(q/60)+':'+String(q%60).padStart(2,'0'),w/2,y+1,30*u,q<=10?'#ff5a4a':'#fff',6);if(G.mode===4&&W.bl.h>2&&!(W.gt>0))text(`ラリー ${W.bl.h}${W.bl.h>5?'　ボールが速くなる！':''}`,w/2,y+52*u,22*u,W.bl.h>12?'#ff6a4a':W.bl.h>5?'#ffd400':'#fff',7);if(W.gd)text('延長！ 次の1点で勝ち',w/2,y+52*u,24*u,'#ffd400',7);
-  if(RP.on)rpHud(w,h,u);else if(W.gt>0&&!W.over&&rpT()<0)slam(G.mode===4?'ポイント！':'ゴール！',w/2,h*.36,Math.min(120*u,w/7),'#fff',1+Math.max(0,W.gt-GTT()+10)*.06,TCOL[W.gs2]||'#ffd400')}}
+  if(RP.on)rpHud(w,h,u,m);else if(W.gt>0&&!W.over&&rpT()<0)slam(G.mode===4?'ポイント！':'ゴール！',w/2,h*.36,Math.min(120*u,w/7),'#fff',1+Math.max(0,W.gt-GTT()+10)*.06,TCOL[W.gs2]||'#ffd400')}}
 // リプレイの画面: 左上に「リプレイ」、下に決めた人の顔と名前
-function rpHud(w,h,u){const t=rpT(),k=Math.min(1,t/10),f=W.fs.find(f=>f.i===(W.gs<0?-1:W.gs%10)),own=W.gs>=10,C=f?COL[f.i]:'#ffd400';if(t<9){cx.globalAlpha=1-t/9;cx.fillStyle='#fff';cx.fillRect(0,0,w,h);cx.globalAlpha=1}
- const bh=26*u;cx.fillStyle='#0b0d18';cx.fillRect(0,0,w,0);quad([0,18*u],[236*u,18*u],[218*u,70*u],[0,70*u],'#e60019');if(W.t%50<32){cx.beginPath();cx.arc(30*u,44*u,9*u,0,6.3);cx.fillStyle='#fff';cx.fill()}text('リプレイ',52*u,45*u,32*u,'#fff',6,'left');
+function rpHud(w,h,u,m){const t=rpT(),k=Math.min(1,t/10),f=W.fs.find(f=>f.i===(W.gs<0?-1:W.gs%10)),own=W.gs>=10,C=f?COL[f.i]:'#ffd400';if(t<9){cx.globalAlpha=1-t/9;cx.fillStyle='#fff';cx.fillRect(0,-m,w,h+m);cx.globalAlpha=1}
+ cx.save();if(m)cx.translate(0,62*u);quad([0,18*u],[236*u,18*u],[218*u,70*u],[0,70*u],'#e60019');if(W.t%50<32){cx.beginPath();cx.arc(30*u,44*u,9*u,0,6.3);cx.fillStyle='#fff';cx.fill()}text('リプレイ',52*u,45*u,32*u,'#fff',6,'left');cx.restore();
  const y=h-HM-104*u,x=w/2-300*u*k,W_=600*u*k;quad([x+24*u,y],[x+W_+24*u,y],[x+W_-4*u,y+84*u],[x-4*u,y+84*u],'#0b0d18e8');quad([x+24*u,y],[x+130*u,y],[x+102*u,y+84*u],[x-4*u,y+84*u],C);if(k<1)return;
  if(f){const im=bigOf(f.c);if(im.complete)cx.drawImage(im,x+2*u,y-30*u,118*u,118*u);text(own?'オウンゴール…':G.mode===4?'決めたのは':'ゴールを決めたのは',x+134*u,y+22*u,19*u,own?'#ffb0b8':'#ffe14a',5,'left');text(`${tag(f)}　${f.s.n}`,x+134*u,y+56*u,Math.min(34*u,440*u/[...(tag(f)+f.s.n)].length),'#fff',7,'left')}else text(G.mode===4?'だれもさわれなかった！':'ゴール！',x+134*u,y+43*u,30*u,'#fff',7,'left');
- if(!NET.room)small('押すとスキップ',w-18*u,h-HM-24*u,15*u,'right')}
+ if(!NET.room)small('押すとスキップ',w-18*u,m?h-HM-120*u:h-HM-24*u,m?20*u:15*u,'right')}
 const modeTag=f=>G.mode===1||G.mode===3?'':f.ko?f.ko+'点':'';
 const modeRes=f=>G.mode===3?`たおした ${f.ko}`:G.mode===1?(f.fin?tms(f.fin):`あと${Math.max(1,Math.round((goalX()-f.x)/50))}m`):`${G.mode===4?'決めた':'ゴール'} ${f.ko}`;
 const modeBtns=dis=>MODEN.map((n,i)=>{const b=btn(n,(dis?NET.h.g:cfg).mode===i,()=>{cfg.mode=i;ch()});b.classList.add('mB');b.disabled=!!dis;return b});

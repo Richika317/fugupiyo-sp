@@ -2,7 +2,10 @@
 const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,FONT='"Dela Gothic One","M PLUS Rounded 1c",sans-serif';
 let mode='menu',view='home',paused=false,touched=false,tapShoot=false;
 let cfg={slots:[{c:0,r:'you'},{c:1,r:'cpu'},{c:7,r:'off'},{c:10,r:'off'},{c:3,r:'off'},{c:4,r:'off'},{c:5,r:'off'},{c:6,r:'off'}],stage:0,rule:0,stock:3,time:2,rate:1,kb:1,uc:1,lv:1,team:0,stm:1,mode:0,mute:false,lock:true,kd:0,pf:0,gq:0,qa:0,vb:70,vs:70,fill:0,pub:1,name:'ぴよ'+Math.floor(R(10,99))};
-try{const s=JSON.parse(localStorage.getItem('fugupiyoDX'));if(s&&s.slots&&(s.slots.length===4||s.slots.length===8)){if(s.slots.length===4)s.slots.push(...cfg.slots.slice(4)); /* 4匹までだったころの保存 */if(s.kb)Object.assign(cfg,s);else Object.assign(cfg,{slots:s.slots,mute:s.mute,name:s.name});cfg.stage=Math.min(1,cfg.stage|0)}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('fugupiyoDX'));if(s&&s.slots&&(s.slots.length===4||s.slots.length===8)){if(s.slots.length===4)s.slots.push(...cfg.slots.slice(4)); /* 4匹までだったころの保存 */if(s.kb)Object.assign(cfg,s);else Object.assign(cfg,{slots:s.slots,mute:s.mute,name:s.name});cfg.stage=cfg.stage===1?1:0}}catch(e){}
+// 保存がこわれていても、かならず始まるように、選べる値だけを通す
+for(const[k,L,d]of[['rule',[0,1],0],['stock',[1,2,3,4,5],3],['time',[1,2,3,5],2],['rate',[0,1],1],['kb',[.8,1,1.25],1],['uc',[0,1],1],['lv',[0,1,2],1],['pf',[0,1,2],0]])if(!L.includes(cfg[k]))cfg[k]=d;
+if(typeof cfg.name!=='string'||!cfg.name)cfg.name='ぴよ'+Math.floor(R(10,99));cfg.slots=cfg.slots.map((s,i)=>s&&typeof s==='object'?s:{c:-1,r:i?'cpu':'you'});
 cfg.qa=0;cfg.stm=[1,2,3].includes(cfg.stm)?cfg.stm:1;cfg.vp=[3,5,7,10].includes(cfg.vp)?cfg.vp:5;cfg.mode=[0,1,2,3,4].includes(cfg.mode)?cfg.mode:0;cfg.team=[0,1,2,3].includes(cfg.team)?cfg.team:0;
 for(const k of['vb','vs'])cfg[k]=typeof cfg[k]==='number'&&cfg[k]>=0&&cfg[k]<=100?cfg[k]:70;
 cfg.fill=[0,4,8].includes(cfg.fill)?cfg.fill:0;cfg.pub=cfg.pub===0?0:1;cfg.slots.forEach((s,i)=>{s.c=Number.isInteger(s.c)&&s.c>=-1&&s.c<CH.length?s.c:-1;s.r=i?(s.r==='off'?'off':'cpu'):(s.r==='cpu'?'cpu':'you')});
@@ -151,7 +154,8 @@ function qWatch(d){if(cfg.gq||qStop||mode!=='play'||paused||document.hidden||W.c
  if(qb&&av>qb*.93&&t===3){qStop=true;qSet(1);return} // いちばん軽くしても変わらないなら、原因は画質ではないので戻す
  if((ql>qn*.22||av>19.5)&&t<3){qb=qb||av;qSet(t+1);return}qn=qs=ql=0}
 const tmpM=new THREE.Matrix4(),tmpQ=new THREE.Quaternion(),tmpE=new THREE.Euler(),tmpP=new THREE.Vector3(),tmpS=new THREE.Vector3();
-let VW=1,VH=1,HM=40;
+let VW=1,VH=1,HM=40,tgB=-1;
+const topM=(w,h)=>w<620&&h>w?56:0; // スマホの縦: 「音量」「ポーズ」にかぶらないように、上の表示を下げる
 // 大きくふっとんで場外へ出そうなとき、客席が「おおっ」とどよめく
 let crit=null,slow=0,tw=-1;
 function drama(){if(mode!=='play'||paused||tw===W.t)return;tw=W.t;const al=W.fs.filter(f=>!f.dead);
@@ -282,11 +286,11 @@ function overlay(w,h,dpr){cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,w,h)
  if(W.flash&&!calm){const q=1-(W.t-W.flash.t)/16;if(q>0&&q<=1){cx.globalAlpha=q*.34;cx.fillStyle=W.flash.c;cx.fillRect(0,0,w,h);cx.globalAlpha=1}}
  critFx(w,h);starKO(w,h);screenKO(w,h);
  if(W.party)ptInk(s);else{const f=W.fs.find(f=>f.hu===0);const v=f&&!f.out&&!f.dead?f.ink:0;inkV=Math.abs(v-inkV)<.02?v:inkV+(v-inkV)*(v>inkV?.3:.08);if(inkV>0)inkBlot(w,h,inkV)}
- const n=W.fs.length,rows=Math.ceil(n/Math.max(4,Math.floor(w/130))),per=Math.ceil(n/rows),cw=Math.min(290,(w-10)/per),z=clamp(cw/232,.36,1.22),rh=112*z,dh=rows===1&&z>=.9?36:0;HM=rows*rh*.72+dh;
+ const n=W.fs.length,rows=Math.ceil(n/Math.max(4,Math.floor(w/(h<520?80:130))))/* スマホの横は、コートがかくれないように1段 */,per=Math.ceil(n/rows),cw=Math.min(290,(w-10)/per),z=clamp(cw/232,.36,1.22),rh=112*z,dh=rows===1&&z>=.9?36:0;HM=rows*rh*.72+dh;{const q=Math.round(8+dh+86*z+(rows-1)*rh+30*z);if(tgB!==q){tgB=q;$('tg').style.bottom=Math.max(h<520?0:118,q)+'px'}}const mt=topM(w,h);
  W.fs.forEach((f,i)=>{const row=Math.floor(i/per),inRow=row<rows-1?per:n-per*(rows-1);const X=w/2+cw*(i%per-inRow/2)+(cw-216*z)/2;plate(f,X,h-8-dh-86*z-(rows-1-row)*rh,z);if(dh&&!f.dead)plateD(f,X,h-dh-3,cw-10)});
- if(!G.mode&&!G.rule&&!W.over&&W.t>=LATE()&&W.t<LATE()+200)text('ここから、だんだんふっとびやすくなる！',w/2,70,24,'#ffd400',7);
- if(G.mode)modeHud(w,h);else if(G.rule&&!W.over){const q=Math.ceil(W.tl/60);text(Math.floor(q/60)+':'+String(q%60).padStart(2,'0'),w/2,34,q<=10?48:38,q<=10?'#ff5a4a':'#fff',8)}
- const m=Math.min(96,w/7.4);if(G.rule&&!W.over&&W.cd<50&&W.tl>0&&W.tl<=300){const q=1-(W.tl%60||60)/60;cx.globalAlpha=.75*Math.min(1,(1-q)*3);slam(Math.ceil(W.tl/60),w/2,h*.36,m*2.3,'#fff',1+Math.max(0,.25-q)*2);cx.globalAlpha=1}if(W.over)finish(w,h,W.over);$('tg').style.visibility=W.cd>128?'hidden':'';if(W.cd>128)versus(w,h,206-W.cd);else if(W.cd>50){const q=((W.cd-50)%26)/26;cx.globalAlpha=Math.min(1,(1-q)*5);slam(Math.ceil((W.cd-50)/26),w/2,h*.36,m*2.1,'#fff',1+Math.max(0,q-.7)*5);cx.globalAlpha=1}else if(W.cd>0)slam('GO!',w/2,h*.36,m*2,'#ffd400',1+Math.max(0,W.cd-42)*.12,'#e60019');if(W.over)slam(G.mode?['','レース終了！','試合終了！','決着！','試合終了！'][G.mode]:G.rule&&W.tl===0?'タイムアップ！':'そこまで！',w/2,h*.36,m*1.5,'#fff',1+Math.max(0,8-W.over)*.2,'#e60019')}
+ if(!G.mode&&!G.rule&&!W.over&&W.t>=LATE()&&W.t<LATE()+200)text('ここから、だんだんふっとびやすくなる！',w/2,70+mt*.6,Math.min(24,w/21),'#ffd400',7);
+ if(G.mode)modeHud(w,h);else if(G.rule&&!W.over){const q=Math.ceil(W.tl/60);text(Math.floor(q/60)+':'+String(q%60).padStart(2,'0'),w/2,34+mt,q<=10?48:38,q<=10?'#ff5a4a':'#fff',8)}
+ const m=Math.min(96,w/7.4);if(G.rule&&!W.over&&W.cd<50&&W.tl>0&&W.tl<=300){const q=1-(W.tl%60||60)/60;cx.globalAlpha=.75*Math.min(1,(1-q)*3);slam(Math.ceil(W.tl/60),w/2,h*.36,m*2.3,'#fff',1+Math.max(0,.25-q)*2);cx.globalAlpha=1}if(W.over)finish(w,h,W.over);$('tg').style.visibility=W.cd>128||RP.on?'hidden':'';if(W.cd>128)versus(w,h,206-W.cd);else if(W.cd>50){const q=((W.cd-50)%26)/26;cx.globalAlpha=Math.min(1,(1-q)*5);slam(Math.ceil((W.cd-50)/26),w/2,h*.36,m*2.1,'#fff',1+Math.max(0,q-.7)*5);cx.globalAlpha=1}else if(W.cd>0)slam('GO!',w/2,h*.36,m*2,'#ffd400',1+Math.max(0,W.cd-42)*.12,'#e60019');if(W.over)slam(G.mode?['','レース終了！','試合終了！','決着！','試合終了！'][G.mode]:G.rule&&W.tl===0?'タイムアップ！':'そこまで！',w/2,h*.36,m*1.5,'#fff',1+Math.max(0,8-W.over)*.2,'#e60019')}
 // ---------- 入力 ----------
 // キーボード: 矢印で向き、スペースで💩。向きは cfg.kd=0 なら「飛ぶ向き」、1 なら「うんちの向き」
 const KY={on:false,at:-1e9,x:0,y:0,t:0,n:0};
@@ -407,7 +411,7 @@ function ptDraw(){const L=ptOn(),left=L.filter(p=>!p.ok).length,at={};PT.s.forEa
  const l=PT.s[PT.last]||L[0];info(l?l.c:0);$('panels').style.setProperty('--n',ptN());$('panels').toggleAttribute('data-many',ptN()>4);
  $('panels').replaceChildren(...PT.s.slice(0,ptN()).map((p,i)=>{const cpu=!p&&i<ptCap()&&L.length,d=mkEl('div','panel'+(p||cpu?'':' off'));d.style.setProperty('--c',COL[i]);d.style.cursor='default';d.dataset.p=p?i+1+'P':cpu?'CPU':'';d.append(mkEl('span','who',p?i+1+'P':cpu?'CPU':i+1+'P'),img(p?p.c:-1),mkEl('b','',p?nm(p.c):cpu?'ランダム':''));if(p&&p.ok)d.append(mkEl('em','ok','準備OK'));if(!p&&!cpu)d.append(mkEl('em','join','コントローラーを\nつないでボタンを押す'));const u=mkEl('div','pw');u.append(d,mkEl('p','desc',p?dsc(p.c):''));return u}));
  $('selMsg').textContent='';
- const go=$('go');go.classList.toggle('rdy',L.length>0&&!left);go.textContent=!L.length?'コントローラーをつないで、ボタンを押してね':L.length<2&&!cfg.pf?'あと1人つないでね':left?`Aで準備完了！（あと${left}人）`:'はじまります！'}
+ const go=$('go');go.classList.toggle('rdy',L.length>0&&!left);go.classList.toggle('msg',!L.length||left>0);go.textContent=!L.length?'コントローラーをつないで、ボタンを押してね':L.length<2&&!cfg.pf?'あと1人つないでね':left?`Aで準備完了！（あと${left}人）`:'はじまります！'}
 function ptStart(){save();G={...cfg};PT.go=0;for(const p of PT.s)if(p){p.ok=false;p.x=p.y=p.hold=p.kt=0;p.q=null}
  const w=world(PT.s.map((p,i)=>p?{c:rnd(p.c),r:'you'}:{c:rnd(-1),r:i<ptCap()?'cpu':'off'}));w.party=1;for(const f of w.fs)if(f.hu>=0)f.hu=f.i;beginMatch(w)}
 function ptRes(){PT.at=PT.resT===W?PT.at:performance.now();PT.resT=W;const L=ptOn();$('again').hidden=true;$('resW').hidden=true;$('back').hidden=L.length>0;$('back').textContent='キャラ選択画面へ';
