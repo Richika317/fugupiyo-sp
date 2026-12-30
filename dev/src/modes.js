@@ -45,7 +45,8 @@ function rpSwap(){const t=rpT();if(t<0||mode!=='play')return null;const i=rpAt(t
 // 点が入った。決めた人は、点を入れたチームで、4秒以内に最後にさわった人。だれもさわっていなければオウンゴール(10+番号)
 function point(t){const b=W.bl,l=b.lt||[],lt=b.ltt||[],f=l[t]>=0&&W.t-lt[t]<240?W.fs.find(f=>f.i===l[t]):null;W.sc[t]++;W.gs2=t;W.gs=f?f.i:b.by>=0?10+b.by:-1;W.gt=GTT();if(f)f.ko++;ev(15,b.x,b.y,t)}
 function goalWait(){if(--W.gt===0){if(G.mode===4?Math.max(...W.sc)>=G.vp:W.gd){soccEnd();return}W.camInit=false;resetRound()}}
-function resetRound(){kickPos(W);Object.assign(W.bl,newBall());W.ps=[];W.zn=[];for(const f of W.fs)Object.assign(f,{vx:0,vy:0,rot:0,stun:0,hs:0,hitT:0,br:0,on:null,g:f.s.gm,rate:G.rate?0:100,cl:0,th:0,dr:0,dl:0,hold:0,hc:f.hc+1,ink:0,stk:0,tb:0,rv:0});W.cd=76}
+// 仕切り直し(ユーザーの希望): バーストして待っている人も、していない人も、全員が光る台で復活してから始まる
+function resetRound(){kickPos(W);Object.assign(W.bl,newBall());W.ps=[];W.zn=[];for(const f of W.fs)Object.assign(f,{vx:0,vy:0,rot:0,stun:0,hs:0,hitT:0,br:0,on:null,g:f.s.gm,rate:G.rate?0:100,cl:0,th:0,dr:0,dl:0,hold:0,hc:f.hc+1,ink:0,stk:0,tb:0,rv:0,out:0,frz:REVD,pf:0,inv:30,land:0,by:-1,ec:null,n:f.s.duck?3:f.s.armor?1:0,nt:0,tz:0,di:0,tbc:0,nz:0,hl:0,bo:0,bt:0,bi:0,rf:0,nb:0,pl:0,fl:0,bb:0,ch:0,rt:0,idle:0,stt:0,slp:0,nd:0,nl:null,mem:null,dp:null,cp:CLING,cool:0,y:outY(f)-400-REVH});for(const f of W.fs)if(f.hu>=0)clearInput(f.hu,true);W.cd=76}
 // ---------- バトルロイヤル ----------(ユーザーの希望)  能力もうんちも全員同じ。うんちに1発当たると脱落。最後の1匹が勝ち。四角い枠が、だんだんちぢむ
 const BRS=mk('','みんな同じ','能力はみんな同じ。うんちに1発当たると脱落',{pr:21,sh:.92,rg:.8,air:1.3}),BR0=[1960,1080],BR1=[330,290],BRW=480,BRT=60*60,BRL=66; // はじめの大きさ、最後の大きさ、ちぢみ始めるまで、ちぢみきるまでの時間
 const brBox=()=>{const k=clamp(((W&&W.rt||0)-BRW)/BRT,0,1),w=BR0[0]+(BR1[0]-BR0[0])*k,h=BR0[1]+(BR1[1]-BR0[1])*k,cy=-540+120*k;return{k,l:-w/2,r:w/2,t:cy-h/2,b:cy+h/2,w,h}};
