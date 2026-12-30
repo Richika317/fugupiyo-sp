@@ -128,7 +128,14 @@ function mfly(f,ux,uy,S,T,hit){let au=0;const g=G0*f.s.gr*(f.fl>0?.45:1),r=rad(f
 const hasG=f=>f.g>=f.s.cost;
 function mfire(f,ux,uy,e){const n=Math.atan2(-uy,-ux)+R(-e,e);return{fire:true,ax:Math.cos(n),ay:Math.sin(n),ch:f.s.hold?.35:0}}
 function modeThink(f){if(f.br>0||f.frz>0||f.fin)return Z;f.hold=0;const lv=G.lv,a=f.ai;if(f.stun>0)return f.uc<=0&&f.stun>[50,30,18][lv]&&Math.random()<[.02,.06,.15][lv]?{fire:true,ax:G.mode===1?-.75:R(-1,1),ay:.7}:Z;
- a.cool--;if(f.cool||!hasG(f)||a.cool>0||W.gt>0)return Z;return G.mode===4?vbThink(f,lv,a):G.mode===3?brThink(f,lv,a):G.mode===1?raceThink(f,lv,a):soccThink(f,lv,a)}
+ if(Math.hypot(f.vx,f.vy)>.6){a.id=0;a.li=[75,50,32][lv]*R(.4,1.25)}else a.id=(a.id||0)+1;a.cool--;if(f.cool||!hasG(f)||W.gt>0)return Z;
+ const c=a.cool>0?Z:modeAI(f,lv,a);return c.fire||a.id<(a.li??30)||f.g<Math.min(f.s.gm,f.s.cost+1)-.05||G.mode===1?c:fidget(f,lv,a)}
+const modeAI=(f,lv,a)=>G.mode===4?vbThink(f,lv,a):G.mode===3?brThink(f,lv,a):G.mode===1?raceThink(f,lv,a):soccThink(f,lv,a);
+// ずっと止まっているCPUをなくす(ユーザーの希望): 出番がないときも、持ち場のまわりを動きまわる。サッカーはボールについていき、バレーは自分の場所の近く、バトロワは枠のまん中より
+function fidget(f,lv,a){const S=W.sol,t=W.tm?W.tm[f.i]:0;let tx,lim=1e9;if(G.mode===3){const q=brBox();tx=clamp(f.x*.6+R(-330,330),q.l+70,q.r-70)}
+ else{const M=W.fs.filter(o=>W.tm[o.i]===t),k=M.indexOf(f),n=M.length,own=t?1:-1;if(G.mode===4){tx=own*clamp((n>1?190+k*430/(n-1):330)+R(-130,130),70,VX-20);lim=VX+40}else{tx=clamp(W.bl.x*(.75-.4*k/Math.max(1,n))+own*(90+k*95)+R(-150,150),-GX,GX);lim=GX+GD-40}}
+ const P=G.mode===3?W.ps.filter(p=>p.o!==f.i):[];let b=null,bs=1e9;for(let i=0;i<18;i++){const n=-2.75+i*.139,ux=Math.cos(n),uy=Math.sin(n);let hit=0;const c=mfly(f,ux,uy,S,130,P.length?(x,y,vx,vy,k)=>{for(const p of P)if(k<BRL-p.age&&Math.hypot(p.x+p.vx*k-x,p.y+p.vy*k-y)<rad(f)+p.r+10)hit=1;return hit}:null);if(c.pit||hit)continue;const x=c.x+(c.vx||0)*8,u=Math.abs(x-tx)+(Math.abs(x)>lim?900:0)+R(0,40);if(u<bs){bs=u;b=[ux,uy]}}
+ a.id=0;a.cool=6;return b?mfire(f,b[0],b[1],[.2,.1,.04][lv]):Z}
 // バトルロイヤル: 24方向をためして、「自分の通り道に、うんちが来ない」「うんちが相手に当たる」がいちばんよいものを撃つ
 function brThink(f,lv,a){const E=W.fs.filter(o=>o!==f&&!o.dead),P=W.ps.filter(p=>p.o!==f.i&&p.l>0&&Math.hypot(p.x-f.x,p.y-f.y)<760),r=rad(f),S=W.sol;if(!E.length)return Z;
  const dist=(p,x,y,t)=>Math.hypot(p.x+p.vx*t-x,p.y+p.vy*t+.5*f.s.pg*t*t-y)-r-p.r*.82;
@@ -167,7 +174,7 @@ function soccThink(f,lv,a){const b=W.bl,t=W.tm[f.i],dir=t?-1:1,mates=W.fs.filter
  a.cool=[30,14,6][lv];const m=rad(f)+BALL;
  // 外へ落ちそうなら、まずもどる
  {const q=saveMe(f,S,e,GX+GD-20,0);if(q)return q}let bb=null,bs=.22;
- if(rk<2||danger||back&&b.x*dir<0)for(let i=0;i<28;i++){const n=i/28*6.283,ux=Math.cos(n),uy=Math.sin(n),c=mfly(f,ux,uy,S,70,(x,y,vx,vy,k)=>{const p=P[Math.min(77,k-1)];return Math.hypot(p[0]-x,p[1]-y)<m});if(!c.hit||Math.abs(c.x)>GX+GD-30&&c.vx*c.x>0)continue;
+ if(rk<3||danger||back&&b.x*dir<0)for(let i=0;i<28;i++){const n=i/28*6.283,ux=Math.cos(n),uy=Math.sin(n),c=mfly(f,ux,uy,S,70,(x,y,vx,vy,k)=>{const p=P[Math.min(77,k-1)];return Math.hypot(p[0]-x,p[1]-y)<m});if(!c.hit||Math.abs(c.x)>GX+GD-30&&c.vx*c.x>0)continue;
   const p=P[Math.min(77,c.t-1)],[nx,ny]=L3(p[0]-c.x,p[1]-c.y),[wx,wy]=L3(gx-p[0],gy-p[1]),sp=c.vx*nx+c.vy*ny,v=(nx*wx+ny*wy*.6)*sp/9-c.t*.004-(nx*dir<-.2?.6:0);if(v>bs){bs=v;bb=[ux,uy]}}
  if(bb)return mfire(f,bb[0],bb[1],e);
  // うんちは、じゃまな相手に当てる
