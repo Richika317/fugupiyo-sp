@@ -170,7 +170,7 @@ function drama(){if(mode!=='play'||paused||tw===W.t)return;tw=W.t;const al=W.fs.
   if(n>(f.cs||0)+8&&!W.over&&willBurst(f,0)){const last=!G.rule&&al.length===2&&f.stock<=1;crit={x:f.x,y:f.y,t:W.t,last,i:f.i};if(last&&!NET.room&&!calm)slow=30}f.cs=n}}
 function crowdWatch(){if(mode!=='play'||W.over||paused)return;for(const f of W.fs){const n=f.stun>0&&!f.out&&!f.dead?f.stun:0;if(n>(f.cw||0)+8&&willBurst(f,0))SND.oh();f.cw=n}}
 function render(){const un=G.mode&&W&&!W.demo?rpSwap():null;try{render_()}finally{if(un)un()}} // リプレイ中は、覚えておいた場面に入れかえて描く
-function render_(){if(mode==='menu'&&!$('sel').hidden)return;crowdWatch();drama();const w=innerWidth,h=innerHeight,Q=QT[qTier()],pd=devicePixelRatio||1,dpr=Math.min(Q[0],pd);if(VW!==w||VH!==h||ov.width!==Math.round(w*dpr)){VW=w;VH=h;DL.castShadow=!!Q[2];rd.setPixelRatio(dpr*Q[1]);rd.setSize(w,h);ov.style.height=h+'px';cam.aspect=w/h;ov.width=Math.round(w*dpr);ov.height=Math.round(h*dpr)}
+function render_(){if(!innerWidth||!innerHeight)return; /* 大きさを変えている間や最小化で、幅か高さが0になる一瞬。描くと計算がこわれる */if(mode==='menu'&&!$('sel').hidden)return;crowdWatch();drama();const w=innerWidth,h=innerHeight,Q=QT[qTier()],pd=devicePixelRatio||1,dpr=Math.min(Q[0],pd);if(VW!==w||VH!==h||ov.width!==Math.round(w*dpr)){VW=w;VH=h;DL.castShadow=!!Q[2];rd.setPixelRatio(dpr*Q[1]);rd.setSize(w,h);ov.style.height=h+'px';cam.aspect=w/h;ov.width=Math.round(w*dpr);ov.height=Math.round(h*dpr)}
  if(built!==W)rebuild();
  // カメラ
  const mn=mode==='menu',wide=w>860,top=0,bot=mn?(wide?h*.98:h*.5):h-HM,uh=Math.max(70,bot-top),oy=top+uh/2,vw=mn&&wide?w*.56:w;

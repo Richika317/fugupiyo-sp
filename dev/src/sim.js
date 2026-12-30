@@ -374,7 +374,9 @@ function moveFx(){for(const p of W.fx){if(p.f){p.x2+=p.f.x-p.x;p.y2+=p.f.y-p.y;p
 // 爆発: まわりの相手も飛ばす
 function blast(p){const o=ownerOf(p),w=(o?o.s.pw:1)*(p.m||1);ev(9,p.x,p.y,p.o);blastAt(p.x,p.y,300,BASE_KNOCK*(.35+.65*w)*.88,8.5*w,p.o)}
 const Z={fire:false,ax:0,ay:0};
-function control(f){if(W.cd>49||W.over||f.fin)return Z;if(f.hu>=0)return human(f.hu,f);if(f.peer)return remote(f);return G.mode?modeThink(f):think(f)}
+// 向きが数でない入力は、捨てる(1つ入ると、体当たりで全員にうつって、試合がこわれる)
+function control(f){const q=control_(f);return q&&(!q.fire||isFinite(q.ax)&&isFinite(q.ay)&&(q.ch===undefined||isFinite(q.ch)))?q:Z}
+function control_(f){if(W.cd>49||W.over||f.fin)return Z;if(f.hu>=0)return human(f.hu,f);if(f.peer)return remote(f);return G.mode?modeThink(f):think(f)}
 const teamPt=t=>G.mode===2||G.mode===4?W.sc[t]:W.fs.reduce((n,f)=>n+(W.tm[f.i]===t?f.ko-f.fall:0),0); // 時間制のチームの点
 function step(){W.t++;if(G.mode&&!W.demo&&rpT()>=0){rpTick();modeStep();moveFx();return} /* リプレイ中は、試合を止める */if(W.cd>0){W.cd--;if(!W.demo){if(W.cd%26===23&&W.cd>50&&W.cd<128)SND.cnt(Math.ceil((W.cd-50)/26));if(W.cd===49)SND.go()}}
  moveSol();
