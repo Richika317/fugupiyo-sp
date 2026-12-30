@@ -147,10 +147,16 @@ function brThink(f,lv,a){const E=W.fs.filter(o=>o!==f&&!o.dead),P=W.ps.filter(p=
  for(let i=0;i<24;i++){const n=i/24*6.283+R(0,.2),h=hitV(n);if(!danger&&h<.35)continue;const[m]=safe(-Math.cos(n),-Math.sin(n)),v=h+(m<4?-3:m<22?-.5:0)+(danger?Math.min(m,60)/60:0);if(v>bs){bs=v;bb=n}}
  a.cool=[46,24,11][lv]*(danger?.3:1)*R(.7,1.4);if(bb===null)return !f.on||Math.random()>.12||f.g<f.s.gm-.1?Z:mfire(f,-sg(f.x-(brBox().l+brBox().r)/2||1)*R(.2,.8),-1,.2);const e=[.26,.12,.05][lv];return{fire:true,ax:Math.cos(bb+R(-e,e)),ay:Math.sin(bb+R(-e,e)),ch:0}}
 function raceThink(f,lv,a){const S=W.sol.filter(s=>Math.abs(s.x-f.x-350)<s.w+1000),V=5,sc=c=>c.pit?-1e4+c.x:c.x-c.t*V+(c.au?[60,160,260][lv]:0)-c.wall*60+(c.land?Math.min(c.vx||0,7)*12:-120),e=[.2,.08,.025][lv];
- if(W.t-(a.pt||0)>170){if(a.pt&&f.x-a.px<130)a.esc=2;a.pt=W.t;a.px=f.x} if(a.esc>1&&f.on&&f.g<Math.min(f.s.gm-.05,f.s.cost*2.2))return Z; // 進めていないときは、上へ高く飛んでから前へ
+ if(a.px===undefined||f.x>a.px+130||f.x<a.px-500){a.px=f.x;a.pt=W.t}else if(W.t-a.pt>170){a.esc=2;a.pt=W.t} /* 行きづまり: 「いちばん前まで行った所」から進めていないとき(行ったり来たりも、行きづまり) */ if(a.esc>1&&f.on&&f.g<Math.min(f.s.gm-.05,f.s.cost*2.2))return Z; // 進めていないときは、上へ高く飛んでから前へ
  if(a.esc>0&&f.g>=f.s.cost*2-.01||a.esc>0&&a.esc<2){a.esc--;a.cool=14;return mfire(f,a.esc?-.08:.62,a.esc?-1:-.78,e)}
  if(f.on&&f.vx>6.5&&S.some(s=>f.x+f.vx*12<s.x+s.w-20&&Math.abs(s.y-f.y-rad(f))<8))return Z; // いい勢いですべっている間は、そのまま
- let b=null,bs=-1e9;for(let i=0;i<26;i++){const n=-3.0+i*.125,ux=Math.cos(n),uy=Math.sin(n),v=sc(mfly(f,ux,uy,S,150));if(v>bs){bs=v;b=[ux,uy]}}
+ // すぐ前に、足より高いかべがあるなら、「それをこえられるか」をいちばんに考える(時間だけでくらべると、低くぶつかるほうを選びつづけて、重い動物が進めなくなる)
+ let bar=1e9;for(const s of S){const L=s.x-s.w;if(!s.thin&&!s.mv&&!s.roof&&s.k!=='door'&&s.y>-500/* 天井からのかべは、下をくぐる */&&L>f.x&&L<f.x+330&&s.y<f.y+rad(f)-8&&s.y+s.h>f.y-10&&L<bar)bar=L}
+ const wal=bar<1e9,ov=c=>wal&&!c.pit&&c.x>bar&&(c.land||c.t>90);
+ let b=null,bs=-1e9,can=0,au=0;for(let i=0;i<26;i++){const n=-3.0+i*.125,ux=Math.cos(n),uy=Math.sin(n),c=mfly(f,ux,uy,S,150),v=sc(c)+(ov(c)?700:0);if(ov(c))can=1;if(c.au)au=1;if(v>bs){bs=v;b=[ux,uy]}}
+ if(wal&&bar-f.x<250&&!au){const up=f.g>=Math.min(f.s.gm-.05,f.s.cost*2);
+  if(!f.on){const c=mfly(f,null,0,S,150);if(ov(c))return Z;if(can){a.cool=6;return mfire(f,b[0],b[1],e*.6)}if(!c.pit&&f.vy>-2&&f.g>=f.s.cost*2){a.cool=8;return mfire(f,.12,-1,e*.6)}if(!c.pit)return Z}
+  else if(!can){if(!up)return Z;a.cool=8;return mfire(f,.1,-1,e*.6)}} // ひと飛びでこえられないなら、まず真上へ。空中でもう1回撃ってこえる
  a.cool=[24,11,4][lv];if(!f.on){const c=mfly(f,null,0,S,150),v=sc(c);if(!c.pit&&(bs<v+190||f.g<f.s.cost*2||lv<1))return Z;if(c.pit&&bs<-5e3&&f.vy<1)return Z}
  else if(bs<f.x-600)return Z;return mfire(f,b[0],b[1],e)}
 // 外へ落ちそうなら、台(まん中 cx、半分の幅 lim)へもどる向きをさがす。だいじょうぶなら null

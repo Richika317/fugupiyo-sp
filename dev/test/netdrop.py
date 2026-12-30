@@ -14,7 +14,7 @@ with sync_playwright() as p:
         for g in P:g.click('#go')
         C.wait_for_function("mode==='play'",timeout=15000);A.wait_for_function('W.cd<40',timeout=90000);A.wait_for_timeout(1500)
         q="[mode,view,G.mode,W.t,W.fs.length,W.fs.filter(f=>f.peer).length,W.fs.filter(f=>f.dead).length,W.bl?W.sc.join('-'):''].join(' ')"
-        print(N[md],'3人',A.evaluate(q),'/',C.evaluate(q));C.close();A.wait_for_timeout(5000);print('  Cがぬけた',A.evaluate(q),'/',B.evaluate(q),er)
+        print(N[md],'3人',A.evaluate(q),'/',C.evaluate(q));C.close();A.wait_for_timeout(9000);print('  Cがぬけた',A.evaluate(q),'/',B.evaluate(q),er)
         if md in(2,4):
             A.evaluate("point(0);0");B.wait_for_timeout(1800);print('  リプレイ中',A.evaluate('rpT()'),B.evaluate('rpT()'))
         t0=B.evaluate('W.t');A.close();B.wait_for_timeout(9000);print('  部屋主が消えた',B.evaluate("[mode,view,W.t,document.body.innerText.replace(/\\n+/g,' ').slice(0,0),($('note')||{}).textContent||'',NET.room?'部屋あり':'部屋なし'].join(' ')"),er);c.close()
