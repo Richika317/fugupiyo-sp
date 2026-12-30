@@ -1,7 +1,7 @@
 'use strict';
 // ===== レースとサッカー =====  動き(反動、ウンキャン、体当たり、特技)は対戦とまったく同じ。ここには、コース、ボール、勝ち負け、CPU、見た目をまとめてある
-// G.mode  0=対戦 1=レース 2=サッカー
-const MODEN=['対戦','レース','サッカー'],GOW=['たたかう！','レース開始！','キックオフ！'],MSN=[['終点','戦場'],['宇宙コース','遺跡コース'],['ひろい','足場あり']];
+// G.mode  0=対戦 1=レース 2=サッカー 3=バトルロイヤル
+const MODEN=['対戦','レース','サッカー','バトロワ'],GOW=['たたかう！','レース開始！','キックオフ！','バトル開始！'],MSN=[['終点','戦場'],['宇宙コース','遺跡コース'],['ひろい','足場あり'],['ひろい','足場あり']];
 // ---------- コース ----------  gr=地面 th=うすい足場 wl=かべ(飛びこえる) mvg=動く足場 dr=上下する門 dash=加速パネル pad=トランポリン。x0〜x1 で書く
 const gr=(x0,x1,y=0,h=95)=>({x:(x0+x1)/2,y,w:(x1-x0)/2,h,k:'wood'}),wl=(x,y0,y1,w=26)=>({x,y:y0,w,h:y1-y0,k:'wall'}),th=(x,y,w=95)=>thin(x,y,w);
 const mvg=(x,y,w,dx,dy,T,p=0)=>({...thin(x,y,w),mv:t=>[x+Math.sin(t*6.283/T+p)*dx,y+Math.sin(t*6.283/T+p)*dy]}),dr=(x,y,h,dy,T,p=0)=>({x,y,w:24,h,k:'door',mv:t=>[x,y+Math.sin(t*6.283/T+p)*dy]});
@@ -17,8 +17,15 @@ const RC=[
 // ---------- サッカー場 ----------(ユーザーの希望)  かべはない。人は外に出るとバーストして、10秒後にもどる。ボールだけは、見えない線(左右 GX、上 BTOP)ではね返る。ゴールは左右の下。赤は左を守り、右へ攻める
 const GX=820,GY=175,GD=130,BALL=46,BTOP=-660,SOUT=600;
 const SC=[0,1].map(k=>({b:{l:-1230,r:1230,t:-840,b:400},mk:()=>[{x:0,y:0,w:GX+GD+10,h:95,k:'wood'},...(k?[th(-400,-200,110),th(400,-200,110),th(0,-350,120)]:[])],gm:[]}));
+// ---------- バトルロイヤル ----------(ユーザーの希望)  能力もうんちも全員同じ。うんちに1発当たると脱落。最後の1匹が勝ち。四角い枠が、だんだんちぢむ
+const BRS=mk('','みんな同じ','能力はみんな同じ。うんちに1発当たると脱落',{pr:21,sh:.92,rg:.8,air:1.3}),BR0=[1960,1080],BR1=[330,290],BRW=480,BRT=60*60,BRL=66; // はじめの大きさ、最後の大きさ、ちぢみ始めるまで、ちぢみきるまでの時間
+const brBox=()=>{const k=clamp(((W&&W.rt||0)-BRW)/BRT,0,1),w=BR0[0]+(BR1[0]-BR0[0])*k,h=BR0[1]+(BR1[1]-BR0[1])*k,cy=-540+120*k;return{k,l:-w/2,r:w/2,t:cy-h/2,b:cy+h/2,w,h}};
+const zw=(w,h,f)=>({x:0,y:0,w,h,k:'zone',mv:()=>f(brBox())}),BT=400;
+const BRC=[0,1].map(k=>({b:{l:-1300,r:1300,t:-1400,b:320},mk:()=>[zw(1300,BT,q=>[0,q.b]),zw(1300,BT,q=>[0,q.t-BT]),zw(BT/2,2000,q=>[q.l-BT/2,-1600]),zw(BT/2,2000,q=>[q.r+BT/2,-1600]),...(k?[[-.3,.27],[.3,.27],[0,.5]].map(([x,y])=>({...thin(0,0,95),mv:()=>{const q=brBox();return q.w<620?[x*q.w,3000]:[x*q.w,q.b-y*q.h]}})):[])],gm:null}));
+function brOut(f,p){if(f.dead||W.over)return;const o=ownerOf(p);if(o&&o!==f)o.ko++;f.dead=true;f.hold=0;if(f.hu>=0)clearInput(f.hu);W.order.unshift(f);ev(17,f.x,f.y,f.i);const L=W.fs.filter(q=>!q.dead);if(L.length<2){W.order.unshift(...L);W.over=1;SND.win()}}
 const RLIM=240*60,TOPK=.22,RAFTER=45*60; // レース: 4分で打ち切り。だれかがゴールしたら、あと45秒。反動が弱い動物は、レースのときだけ少し強くしてある(sim.js の kickOf)
 function modeInit(w){const n=w.fs.length;w.gm=stg().gm;w.tl=0;
+ if(G.mode===3){w.rt=0;const n=w.fs.length;w.fs.forEach((f,k)=>{f.s={...BRS,n:CH[f.c].n};f.g=f.s.gm;f.n=0;f.x=n>1?-860+1720*k/(n-1):0;f.y=k%2?-520:-RAD-60;f.inv=190;f.face=f.x<0?1:-1});const W0=W;W=w;moveSol();W=W0;return}
  if(G.mode===1){w.rt=0;w.re=0;w.top=-1;w.it=ITX[G.stage].map(()=>0);w.fs.forEach((f,k)=>{f.x=-330+k*Math.min(62,440/n);f.face=1;f.rk=0;f.fin=0;f.rb=f.gd=0});const W0=W;W=w;w.ip=items();W=W0}
  else{w.sc=[0,0];w.gt=0;w.gd=0;w.tl=G.time*3600;w.bl=newBall();kickPos(w)}}
 // ボールは、はじめは画面の上にいて、GO と同時に降ってくる
@@ -37,7 +44,7 @@ const goalX=()=>RC[G.stage].len;
 const prog=f=>f.fin?1e6-f.fin:f.x,raceOrd=()=>[...W.fs].sort((a,b)=>prog(b)-prog(a)),rankOf=f=>1+W.fs.filter(o=>o!==f&&prog(o)>prog(f)).length;
 const tms=t=>`${Math.floor(t/3600)}:${String(Math.floor(t/60)%60).padStart(2,'0')}.${Math.floor(t%60/6)}`;
 // 落ちた・外に出た: 残機はへらず、その場に近い所から、光る台でもどる
-function modeOut(f,quietly){
+function modeOut(f,quietly){if(G.mode===3){const q=brBox();f.x=clamp(f.x,q.l+30,q.r-30);f.y=clamp(f.y,q.t+30,q.b-30);f.vx=f.vy=0;f.hc++;return}
  if(!quietly){ev(2,clamp(f.x,B.l,B.r),clamp(f.y,B.t,B.b),f.i);const k=W.fs.find(o=>o.i===f.by);if(k&&k!==f&&G.mode===1)k.ko++}f.fall++;f.ec=null;if(f.hu>=0)clearInput(f.hu);if(G.mode===2){f.x=0;f.y=-400;f.vx=f.vy=0;f.out=SOUT;return}const c=[...stg().cp[f.rk||0]];c.top=f.y<=B.t;f.x=c[0];f.y=c[1]-300;f.vx=f.vy=0;f.gd=0;f.out=quietly?14:c.top?62:34}
 // 加速パネルとトランポリン(参加者の端末でも、自分の分は計算する)
 const DASHW=62,PADW=52;
@@ -45,7 +52,7 @@ function gimmick(f){if(!W.gm)return;if(G.mode===1){const q=9.5*(1+(f.rb||0)*1.3+
   if(k==='dash'){if(f.on&&Math.abs(d)<8&&!(f.gc>W.t)){f.gc=W.t+30;f.vx=Math.max(f.vx,14*(1+(f.rb||0)*1.5));f.vy=-2.6;f.on=null;f.stun=0;f.face=1;if(!farX(f.x)){burst(f.x,f.y+14,12,'#3ad1ff',7);if(!W.demo)SND.star()}}}
   else if(d<16&&d>-12&&f.vy>=-1&&!(f.gc>W.t)){f.gc=W.t+16;f.y=y-rad(f)-4;f.vy=-13;f.vx=clamp(f.vx*1.05,-7,7);if(f.vx>-1)f.vx=Math.max(f.vx,3.6);f.on=null;f.sq=1;if(!farX(f.x)){burst(f.x,y,12,'#ff8fd0',6);if(!W.demo)SND.pop()}}}}
 // ---------- 1フレームの進行(部屋主・ひとり用) ----------
-function modeStep(){if(G.mode===1)raceStep();else soccStep()}
+function modeStep(){if(G.mode===3){if(W.cd<50&&!W.over)W.rt++}else if(G.mode===1)raceStep();else soccStep()}
 function raceStep(){if(W.cd>49||W.over)return;W.rt++;W.top=raceOrd()[0].i;rubber();for(let i=0;i<W.it.length;i++){if(W.it[i]>0){W.it[i]--;continue}const[x,y]=W.ip[i],L=W.fs.filter(f=>!f.out&&!f.fin&&f.i!==W.top&&!(f.gd>0)&&Math.hypot(f.x-x,f.y-y)<rad(f)+34);if(L.length)takeGold(L.sort((a,b)=>a.x-b.x)[0],i)}const S=stg(),L=goalX();
  for(const f of W.fs){if(f.out)continue;if(!f.fin&&f.on)for(let i=(f.rk||0)+1;i<S.cp.length;i++)if(f.x>S.cp[i][0]-60&&f.on)f.rk=i;
   if(!f.fin&&f.x>L){f.fin=W.rt;f.stun=0;ev(13,L,f.y-60,f.i);if(!W.re)W.re=Math.min(RLIM,W.rt+RAFTER)}}
@@ -73,10 +80,10 @@ function soccStep(){const b=W.bl;if(W.over)return;if(W.gt>0){if(--W.gt===0){if(W
  if(W.tl>0&&--W.tl===0){if(W.sc[0]===W.sc[1]&&!W.gd){W.gd=1;W.tl=3600}else soccEnd()}}
 function soccEnd(){W.over=1;W.order=[...W.fs].sort((a,b)=>W.sc[W.tm[b.i]]-W.sc[W.tm[a.i]]||W.tm[a.i]-W.tm[b.i]||b.ko-a.ko);SND.win(1)}
 // ---------- オンライン ----------  部屋主 → 参加者
-const modeOutS=()=>G.mode===1?[W.rt,W.re,...W.fs.flatMap(f=>[f.rk||0,f.fin||0,f.gd||0]),...W.it]:[r1(W.bl.x),r1(W.bl.y),r2(W.bl.vx),r2(W.bl.vy),W.sc[0],W.sc[1],W.gt,W.gd];
-function modeIn(a){if(!Array.isArray(a))return;if(G.mode===1){W.rt=int(a[0],0,1e6);W.re=int(a[1],0,1e6);W.fs.forEach((f,i)=>{f.rk=int(a[2+i*3],0,stg().cp.length-1);f.fin=int(a[3+i*3],0,1e6);f.gd=int(a[4+i*3],0,400)});W.it=W.it.map((_,i)=>int(a[2+W.fs.length*3+i],0,ITR))}
+const modeOutS=()=>G.mode===3?[W.rt]:G.mode===1?[W.rt,W.re,...W.fs.flatMap(f=>[f.rk||0,f.fin||0,f.gd||0]),...W.it]:[r1(W.bl.x),r1(W.bl.y),r2(W.bl.vx),r2(W.bl.vy),W.sc[0],W.sc[1],W.gt,W.gd];
+function modeIn(a){if(!Array.isArray(a))return;if(G.mode===3){W.rt=int(a[0],0,1e6);return}if(G.mode===1){W.rt=int(a[0],0,1e6);W.re=int(a[1],0,1e6);W.fs.forEach((f,i)=>{f.rk=int(a[2+i*3],0,stg().cp.length-1);f.fin=int(a[3+i*3],0,1e6);f.gd=int(a[4+i*3],0,400)});W.it=W.it.map((_,i)=>int(a[2+W.fs.length*3+i],0,ITR))}
  else{const b=W.bl,x=num(a[0],-2e3,2e3),y=num(a[1],-2e3,2e3),q=Math.hypot(x-b.x,y-b.y)>160?1:.35;b.x+=(x-b.x)*q;b.y+=(y-b.y)*q;b.vx=num(a[2],-40,40);b.vy=num(a[3],-40,40);W.sc=[int(a[4],0,99),int(a[5],0,99)];W.gt=int(a[6],0,200);W.gd=int(a[7],0,1)}}
-function modeGuest(){if(G.mode===1){if(W.cd<50&&!W.over)W.rt++;W.top=raceOrd()[0].i;rubber();for(const f of W.fs)if(!(f.hu>=0)&&f.gd>0)f.gd--}else if(!W.over&&W.cd<50&&!(W.gt>0))ballMove(W.bl)}
+function modeGuest(){if(G.mode===3){if(W.cd<50&&!W.over)W.rt++;return}if(G.mode===1){if(W.cd<50&&!W.over)W.rt++;W.top=raceOrd()[0].i;rubber();for(const f of W.fs)if(!(f.hu>=0)&&f.gd>0)f.gd--}else if(!W.over&&W.cd<50&&!(W.gt>0))ballMove(W.bl)}
 // ---------- CPU ----------
 // 反動 (ux,uy) で飛んだら、どこに着くか。ux==null なら、今の勢いのまま。hit(x,y,vx,vy,t) が true を返したら、そこで止まる
 function mfly(f,ux,uy,S,T,hit){let au=0;const g=G0*f.s.gr*(f.fl>0?.45:1),r=rad(f),k=kickOf(f);let x=f.x,y=f.y,vx=f.vx,vy=f.vy,wall=0,t0=0;if(ux!=null){vx=ux*k*f.s.side;vy=uy*k*(uy<0?f.s.up:1);t0=BRACE}
@@ -92,7 +99,16 @@ function mfly(f,ux,uy,S,T,hit){let au=0;const g=G0*f.s.gr*(f.fl>0?.45:1),r=rad(f
 const hasG=f=>f.g>=f.s.cost;
 function mfire(f,ux,uy,e){const n=Math.atan2(-uy,-ux)+R(-e,e);return{fire:true,ax:Math.cos(n),ay:Math.sin(n),ch:f.s.hold?.35:0}}
 function modeThink(f){if(f.br>0||f.frz>0||f.fin)return Z;f.hold=0;const lv=G.lv,a=f.ai;if(f.stun>0)return f.uc<=0&&f.stun>[50,30,18][lv]&&Math.random()<[.02,.06,.15][lv]?{fire:true,ax:G.mode===1?-.75:R(-1,1),ay:.7}:Z;
- a.cool--;if(f.cool||!hasG(f)||a.cool>0||W.gt>0)return Z;return G.mode===1?raceThink(f,lv,a):soccThink(f,lv,a)}
+ a.cool--;if(f.cool||!hasG(f)||a.cool>0||W.gt>0)return Z;return G.mode===3?brThink(f,lv,a):G.mode===1?raceThink(f,lv,a):soccThink(f,lv,a)}
+// バトルロイヤル: 24方向をためして、「自分の通り道に、うんちが来ない」「うんちが相手に当たる」がいちばんよいものを撃つ
+function brThink(f,lv,a){const E=W.fs.filter(o=>o!==f&&!o.dead),P=W.ps.filter(p=>p.o!==f.i&&p.l>0&&Math.hypot(p.x-f.x,p.y-f.y)<760),r=rad(f),S=W.sol;if(!E.length)return Z;
+ const dist=(p,x,y,t)=>Math.hypot(p.x+p.vx*t-x,p.y+p.vy*t+.5*f.s.pg*t*t-y)-r-p.r*.82;
+ const safe=(ux,uy)=>{let m=99,tt=99;mfly(f,ux,uy,S,46,(x,y,vx,vy,t)=>{for(const p of P){const d=dist(p,x,y,t);if(d<m){m=d;if(d<12&&t<tt)tt=t}}return m<0});return[m,tt]};
+ const[m0,t0]=f.on?(()=>{let m=99,tt=99;for(let t=1;t<46;t+=2)for(const p of P){const d=dist(p,f.x,f.y,t);if(d<m)m=d;if(d<14&&t<tt)tt=t}return[m,tt]})():safe(null,0);
+ const danger=m0<14&&t0<[13,24,36][lv]&&Math.random()<[.55,.85,.97][lv],hitV=n=>{const vx=Math.cos(n)*SHOT,vy=Math.sin(n)*SHOT;let b=0;for(const o of E){let m=1e9,T=0;for(let t=4;t<BRL;t+=3){const x=f.x+vx*t,y=f.y+vy*t,k=t+BRACE,oy=o.on?o.y:Math.min(o.y+o.vy*k+.5*G0*k*k,brBox().b-RAD),d=Math.hypot(x-o.x-o.vx*k*(o.on?.4:1),y-oy);if(d<m){m=d;T=t}}if(m<62)b=Math.max(b,(1.25-m/62)*(1.3-T/78)*(clearShot(f,o)?1:.2)+(o.stun>12?.3:0))}return b};
+ if(!danger&&f.g<[3.2,2.6,2.2][lv]+(E.length>3?.8:0))return Z;let bb=null,bs=danger?-9:.5;
+ for(let i=0;i<24;i++){const n=i/24*6.283+R(0,.2),h=hitV(n);if(!danger&&h<.35)continue;const[m]=safe(-Math.cos(n),-Math.sin(n)),v=h+(m<4?-3:m<22?-.5:0)+(danger?Math.min(m,60)/60:0);if(v>bs){bs=v;bb=n}}
+ a.cool=[46,24,11][lv]*(danger?.3:1)*R(.7,1.4);if(bb===null)return !f.on||Math.random()>.12||f.g<f.s.gm-.1?Z:mfire(f,-sg(f.x-(brBox().l+brBox().r)/2||1)*R(.2,.8),-1,.2);const e=[.26,.12,.05][lv];return{fire:true,ax:Math.cos(bb+R(-e,e)),ay:Math.sin(bb+R(-e,e)),ch:0}}
 function raceThink(f,lv,a){const S=W.sol.filter(s=>Math.abs(s.x-f.x-350)<s.w+1000),V=5,sc=c=>c.pit?-1e4+c.x:c.x-c.t*V+(c.au?[60,160,260][lv]:0)-c.wall*60+(c.land?Math.min(c.vx||0,7)*12:-120),e=[.2,.08,.025][lv];
  if(W.t-(a.pt||0)>170){if(a.pt&&f.x-a.px<130)a.esc=2;a.pt=W.t;a.px=f.x} if(a.esc>1&&f.on&&f.g<Math.min(f.s.gm-.05,f.s.cost*2.2))return Z; // 進めていないときは、上へ高く飛んでから前へ
  if(a.esc>0&&f.g>=f.s.cost*2-.01||a.esc>0&&a.esc<2){a.esc--;a.cool=14;return mfire(f,a.esc?-.08:.62,a.esc?-1:-.78,e)}
@@ -119,6 +135,7 @@ function soccThink(f,lv,a){const b=W.bl,t=W.tm[f.i],dir=t?-1:1,mates=W.fs.filter
 // ---------- 見た目 ----------
 // 長い地面は、対戦の台と同じ部品を横にならべて作る
 function solidMesh(s){if(!G.mode)return stageMesh(s);const g=new THREE.Group();g.position.set(s.x,-s.y,0);const bx=(w,h,d,x,y,z,m)=>{const a=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);a.position.set(x,y,z);g.add(a);return a},gm=(c,k=.8)=>mat(c,{emissive:lin(c),emissiveIntensity:k,roughness:.3});
+ if(s.k==='zone'){const m=mat('#ff2f4a',{transparent:true,opacity:.2,depthWrite:false}),e=gm('#ff5a6e',1);bx(s.w*2,s.h,170,0,-s.h/2,0,m);if(s.w>600){bx(s.w*2,10,10,0,-4,0,e);bx(s.w*2,10,10,0,-s.h+4,0,e)}else for(const k of[-1,1])bx(10,s.h,10,k*(s.w-4),-s.h/2,0,e);return g}
  if(s.k==='glass'){const m=mat('#9fd4ff',{transparent:true,opacity:.16,depthWrite:false});bx(s.w*2,s.h,150,0,-s.h/2,0,m);const e=gm('#6fc8ff',.5);if(s.w>s.h)bx(s.w*2,6,8,0,-s.h+3,60,e);else{const k=-sg(s.x);bx(6,s.h,8,k*(s.w-3),-s.h/2,60,e)}return g}
  if(s.k==='wall'||s.k==='door'){const d=s.k==='door',c=d?'#ff5a4a':G.stage?'#a08f78':'#454d86',e=d?'#ffd23a':G.stage?'#e2b04a':'#3ad1ff';const b=bx(s.w*2,s.h,150,0,-s.h/2,0,mat(c,{roughness:.6}));b.castShadow=b.receiveShadow=true;for(let y=16;y<s.h;y+=d?44:70)bx(s.w*2+4,d?14:6,154,0,-y,0,gm(e,d?.35:.5));return g}
  const n=s.thin?1:Math.max(1,Math.ceil(s.w/340));for(let i=0;i<n;i++)g.add(stageMesh({...s,x:-s.w+(i*2+1)*s.w/n,y:0,w:s.w/n}));return g}
@@ -150,7 +167,7 @@ let MAPC=null;function mapOf(W_,H_){const k=G.stage+'/'+W_;if(MAPC&&MAPC.k===k)r
  for(const s of W.sol){const[x,y]=s.mv?s.mv(0):[s.x,s.y];g.fillStyle=s.k==='door'?'#ff8a5a':s.k==='wall'?'#7f8cc4':s.thin?'#dfe6ff':'#c9d3f5';g.fillRect(X(x-s.w),Y(y),Math.max(3,X(x+s.w)-X(x-s.w)),s.thin?5:Math.max(5,Y(y+s.h)-Y(y)))}
  for(const[t,x,y]of W.gm){g.fillStyle=t==='pad'?'#ff5fa8':'#3ad1ff';g.fillRect(X(x)-6,Y(y)-6,12,6)}for(const[x,y]of W.ip){g.fillStyle='#ffc21a';g.beginPath();g.arc(X(x),Y(y),7,0,6.3);g.fill()}g.fillStyle='#ffd400';g.fillRect(X(goalX())-3,0,6,H_*2);return MAPC={k,c,X:x=>X(x)/2,Y:y=>Y(y)/2}}
 let ballM=null,gimM=[];const chk=()=>tex(128,128,(g,w)=>{for(let i=0;i<8;i++)for(let j=0;j<8;j++){g.fillStyle=(i+j)%2?'#ffffff':'#15182a';g.fillRect(i*w/8,j*w/8,w/8,w/8)}});
-function modeScene(){ballM=null;gimM=[];if(!G.mode||W.demo)return;const gm=(c,k=.8)=>mat(c,{emissive:lin(c),emissiveIntensity:k,roughness:.3}),bx=(p,w,h,d,x,y,z,m)=>{const a=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);a.position.set(x,y,z);p.add(a);return a};
+function modeScene(){ballM=null;gimM=[];if(!G.mode||W.demo||G.mode===3)return;const gm=(c,k=.8)=>mat(c,{emissive:lin(c),emissiveIntensity:k,roughness:.3}),bx=(p,w,h,d,x,y,z,m)=>{const a=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);a.position.set(x,y,z);p.add(a);return a};
  for(const[k,x,y]of W.gm){const g=new THREE.Group();g.position.set(x,-y,0);
   if(k==='dash'){bx(g,DASHW*2,5,150,0,2,0,mat('#141a3c'));const L=[];for(let i=0;i<3;i++){const s=new THREE.Shape();s.moveTo(-16,-58);s.lineTo(2,-58);s.lineTo(20,0);s.lineTo(2,58);s.lineTo(-16,58);s.lineTo(2,0);const a=new THREE.Mesh(new THREE.ShapeGeometry(s),new THREE.MeshBasicMaterial({color:lin('#3ad1ff'),transparent:true,side:THREE.DoubleSide,fog:false}));a.rotation.x=-Math.PI/2;a.position.set(-38+i*38,6,0);g.add(a);L.push(a);const u=a.clone();u.material=a.material;u.rotation.x=0;u.scale.set(.62,.42,1);u.position.set(-38+i*38,34,-60);g.add(u)}g.userData.d=L}
   else{bit(g,CYL,mat('#2a2f4d'),0,7,0,PADW*.8,14,PADW*.8);const t=bit(g,CYL,mat('#ff5fa8',{roughness:.3}),0,16,0,PADW,8,PADW);bit(g,CYL,gm('#ffffff',.5),0,20.5,0,PADW*.55,1.5,PADW*.55);g.userData.p=t}
@@ -163,14 +180,16 @@ function modeScene(){ballM=null;gimM=[];if(!G.mode||W.demo)return;const gm=(c,k=
   const l=bx(dyn,8,3,250,0,2,0,gm('#ffffff',.4));l.receiveShadow=false;
   ballM=new THREE.Group();const T=tex(512,256,(q,w,h)=>{q.fillStyle='#ffffff';q.fillRect(0,0,w,h);q.fillStyle='#20243c';for(let j=0;j<4;j++)for(let i=0;i<6;i++){const x=(i+(j%2)*.5)*w/6+w/12,y=(j+.5)*h/4,k=1/Math.max(.45,Math.sin(Math.PI*(j+.5)/4));q.beginPath();for(let a=0;a<5;a++)q.lineTo(x+Math.cos(a*1.257-1.57)*20*k,y+Math.sin(a*1.257-1.57)*20);q.fill();if(x>w-40){q.beginPath();for(let a=0;a<5;a++)q.lineTo(x-w+Math.cos(a*1.257-1.57)*20*k,y+Math.sin(a*1.257-1.57)*20);q.fill()}}});
   const b=new THREE.Mesh(new THREE.SphereGeometry(BALL,28,20),new THREE.MeshStandardMaterial({map:T,roughness:.35}));b.castShadow=true;ballM.add(b);ballM.userData.b=b;halo(ballM,'#ffffff',BALL*3.4,.6);dyn.add(ballM)}}
-function modeDraw(){const t=W.t;for(const g of gimM){if(g.userData.d)g.userData.d.forEach((a,i)=>a.material.opacity=.35+.65*Math.max(0,Math.sin(t*.18-i*1.1)))}if(G.mode===1&&gimM.ar){const n=gimM.ar.length;gimM.ar.forEach((g,i)=>g.userData.a.opacity=.45+.5*Math.max(0,Math.sin(t*.13-i*.9))**2);{const me=W.party?null:W.fs.find(f=>f.hu>=0),no=me&&me.i===W.top&&W.rt>60;gimM.it.forEach((g,i)=>{g.visible=!(W.it[i]>0);g.position.y=-W.ip[i][1]+Math.sin(t*.07+i)*7;g.userData.p.rotation.y=t*.05;g.scale.setScalar(no?.6:1+Math.sin(t*.12)*.06)});gimM.au.forEach((g,i)=>{const f=W.fs[i];g.visible=f.gd>0&&!f.out&&!(f.gd<50&&t%8<4);if(g.visible){g.position.set(f.x,-f.y,-8);g.scale.setScalar(rad(f)*(5.6+Math.sin(t*.4)*.5));if(t%2===0&&W.fx.length<300)W.fx.push({k:'dot',x:f.x-f.vx*1.5+R(-12,12),y:f.y-f.vy*1.5+R(-14,14),z:R(-20,-5),vx:0,vy:R(-.6,.2),vz:0,r:R(6,12),col:t%4?'#ffc21a':'#fff3b0',l:1,d:.04,g:0})}})}gimM.dg.opacity=.65+.3*Math.sin(t*.1);const H=W.fs.filter(f=>f.hu>=0),k=Math.max(0,...(H.length?H:W.fs).map(f=>f.rk||0));gimM.fl.forEach((g,i)=>{if(!g)return;const on=i<=k;if(g.userData.on!==on){g.userData.on=on;g.userData.m.color.copy(lin(on?'#ffd400':'#9aa3bf'));if(on&&W.rt>0&&!W.over&&H.length)SND.pick()}g.userData.k.rotation.y=Math.sin(t*.09+i)*.35})}
+function modeDraw(){if(G.mode===3)return;const t=W.t;for(const g of gimM){if(g.userData.d)g.userData.d.forEach((a,i)=>a.material.opacity=.35+.65*Math.max(0,Math.sin(t*.18-i*1.1)))}if(G.mode===1&&gimM.ar){const n=gimM.ar.length;gimM.ar.forEach((g,i)=>g.userData.a.opacity=.45+.5*Math.max(0,Math.sin(t*.13-i*.9))**2);{const me=W.party?null:W.fs.find(f=>f.hu>=0),no=me&&me.i===W.top&&W.rt>60;gimM.it.forEach((g,i)=>{g.visible=!(W.it[i]>0);g.position.y=-W.ip[i][1]+Math.sin(t*.07+i)*7;g.userData.p.rotation.y=t*.05;g.scale.setScalar(no?.6:1+Math.sin(t*.12)*.06)});gimM.au.forEach((g,i)=>{const f=W.fs[i];g.visible=f.gd>0&&!f.out&&!(f.gd<50&&t%8<4);if(g.visible){g.position.set(f.x,-f.y,-8);g.scale.setScalar(rad(f)*(5.6+Math.sin(t*.4)*.5));if(t%2===0&&W.fx.length<300)W.fx.push({k:'dot',x:f.x-f.vx*1.5+R(-12,12),y:f.y-f.vy*1.5+R(-14,14),z:R(-20,-5),vx:0,vy:R(-.6,.2),vz:0,r:R(6,12),col:t%4?'#ffc21a':'#fff3b0',l:1,d:.04,g:0})}})}gimM.dg.opacity=.65+.3*Math.sin(t*.1);const H=W.fs.filter(f=>f.hu>=0),k=Math.max(0,...(H.length?H:W.fs).map(f=>f.rk||0));gimM.fl.forEach((g,i)=>{if(!g)return;const on=i<=k;if(g.userData.on!==on){g.userData.on=on;g.userData.m.color.copy(lin(on?'#ffd400':'#9aa3bf'));if(on&&W.rt>0&&!W.over&&H.length)SND.pick()}g.userData.k.rotation.y=Math.sin(t*.09+i)*.35})}
  if(ballM&&W.bl){const b=W.bl;ballM.visible=!(W.gt>0)&&W.cd<50;gimM.ln.forEach((m,i)=>{const on=b.fl!==undefined&&(i===2?b.fy>.5:Math.abs(b.fx)>.5&&(i===0)===(b.x<0)),q=on?Math.max(0,1-(t-b.fl)/22):0;m.opacity=.2+.75*q});ballM.position.set(b.x,-b.y,0);ballM.userData.b.rotation.z=-b.rot}}
 // カメラ: レースは自分(みんなでは全員)を追いかけて、前の方を広く見せる。サッカーはいつも全体
-function modeView(x0,x1,y0,y1){if(G.mode===2)return[-GX-GD-60,GX+GD+60,-715,125];
+function modeView(x0,x1,y0,y1){if(G.mode===3){const q=brBox();return[q.l-70,q.r+70,q.t-90,q.b+45]}if(G.mode===2)return[-GX-GD-60,GX+GD+60,-715,125];
  let L=W.fs.filter(f=>f.hu>=0);if(W.party&&L.some(f=>!f.fin))L=L.filter(f=>!f.fin);if(!L.length)L=[raceOrd()[0]];const X=L.map(f=>f.x),Y=L.map(f=>f.y);const a=Math.min(...X),b=Math.max(...X);let g=-1e9;for(const s of W.sol)if(!s.thin&&s.k==='wood'&&s.x+s.w>a-150&&s.x-s.w<b+450)g=Math.max(g,s.y);if(g<-1e8)g=0;
  return[a-400,b+(W.party?480:700),Math.min(...Y)-240,Math.max(Math.max(...Y)+120,g+110)]} // 高く飛んでも、下の地面が見えるように
 // 画面の上: レースはコースのどこにいるか、サッカーは点と時間
 function modeHud(w,h){if(W.cd>128)return;const u=clamp(w/1280,.62,1.15);
+ if(G.mode===3){const n=W.fs.filter(f=>!f.dead).length,y=36*u+4,q=brBox();quad([w/2-120*u,y-30*u],[w/2+134*u,y-30*u],[w/2+120*u,y+30*u],[w/2-134*u,y+30*u],'#0b0d18e0');text('のこり',w/2-68*u,y+1,24*u,'#fff',6);text(n+'',w/2+20*u,y+2,50*u,n<3?'#ff8a5a':'#ffd400',10);text('匹',w/2+76*u,y+5*u,24*u,'#fff',6);if(!W.over&&W.cd<50){const c=Math.ceil((BRW-W.rt)/60);if(c>0)text(`枠がちぢむまで ${c}`,w/2,y+52*u,22*u,'#ffb0b8',6);else if(W.rt<BRW+150)text('枠がちぢんでいくよ！',w/2,y+52*u,24*u,'#ff5a6e',7)}
+  const me=W.party?null:W.fs.find(f=>f.hu===0);if(me&&me.dead&&!W.over)text('脱落…　さいごまで見よう',w/2,h*.2,30*u,'#fff',8);return}
  if(G.mode===1){const bw=Math.round(Math.min(760,w*.5)),bh=Math.round(bw*.085+10),x0=Math.round(w/2-bw/2-20*u),y0=8,M=mapOf(bw,bh);cx.fillStyle='#0b0d18cc';cx.fillRect(x0-6,y0-4,bw+12,bh+8);cx.drawImage(M.c,x0,y0,bw,bh);
   for(const f of raceOrd().reverse().sort((a,b)=>(a.hu>=0)-(b.hu>=0))){if(f.out)continue;const r=(f.hu>=0?13:9)*Math.max(.8,u),x=x0+M.X(Math.min(f.x,goalX()+350)),y=y0+clamp(M.Y(f.y),r*.6,bh-2),im=FACE[f.c];cx.beginPath();cx.arc(x,y,r,0,6.3);cx.fillStyle=COL[f.i];cx.fill();cx.lineWidth=f.hu>=0?2.5:1.5;cx.strokeStyle='#fff';cx.stroke();if(im.complete)cx.drawImage(im,x-r*1.05,y-r*1.1,r*2.1,r*2.1)}
   const y=y0+bh-14*u;const me=W.party?null:W.fs.find(f=>f.hu===0);if(me){const r=rankOf(me),z=66*u;text(r+'',24*u,20+z*.62,z*1.25,['#ffd400','#dfe6f5','#f0a35a'][r-1]||'#ffffff',12,'left');cx.font=`400 ${z*1.25}px ${FONT}`;text('位',30*u+cx.measureText(r+'').width,20+z*.86,z*.55,'#fff',8,'left')}
@@ -179,6 +198,6 @@ function modeHud(w,h){if(W.cd>128)return;const u=clamp(w/1280,.62,1.15);
  else{const y=40*u+4,z=52*u;for(const k of[0,1]){const s=k?1:-1,x=w/2+s*118*u;quad([x-62*u,y-32*u],[x+72*u,y-32*u],[x+62*u,y+32*u],[x-72*u,y+32*u],TCOL[k]);text(TEAMN[k],x+s*34*u,y,22*u,'#fff',6);text(W.sc[k]+'',x-s*22*u,y+2,z,'#fff',10)}
   const q=Math.ceil(W.tl/60);quad([w/2-50*u,y-26*u],[w/2+58*u,y-26*u],[w/2+50*u,y+26*u],[w/2-58*u,y+26*u],'#0b0d18e6');text(Math.floor(q/60)+':'+String(q%60).padStart(2,'0'),w/2,y+1,30*u,q<=10?'#ff5a4a':'#fff',6);if(W.gd)text('延長！ 次の1点で勝ち',w/2,y+52*u,24*u,'#ffd400',7);
   if(W.gt>0&&!W.over){const t=W.bl.x>0?0:1;slam('ゴール！',w/2,h*.36,Math.min(120*u,w/7),'#fff',1+Math.max(0,W.gt-100)*.06,TCOL[t])}}}
-const modeTag=f=>G.mode===1?'':f.ko?f.ko+'点':'';
-const modeRes=f=>G.mode===1?(f.fin?tms(f.fin):`あと${Math.max(1,Math.round((goalX()-f.x)/50))}m`):`ゴール ${f.ko}`;
+const modeTag=f=>G.mode===1||G.mode===3?'':f.ko?f.ko+'点':'';
+const modeRes=f=>G.mode===3?`たおした ${f.ko}`:G.mode===1?(f.fin?tms(f.fin):`あと${Math.max(1,Math.round((goalX()-f.x)/50))}m`):`ゴール ${f.ko}`;
 const modeBtns=dis=>MODEN.map((n,i)=>{const b=btn(n,(dis?NET.h.g:cfg).mode===i,()=>{cfg.mode=i;ch()});b.classList.add('mB');b.disabled=!!dis;return b});

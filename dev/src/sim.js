@@ -141,10 +141,10 @@ const teamOf=(k,n)=>!G.team?k:G.team===1?k%2:G.team===2?+(k>=n/2):+(k>0);
 const al=(i,j)=>i===j||!!G.team&&!!W.tm&&W.tm[i]!=null&&W.tm[i]===W.tm[j],isFoe=(a,b)=>!al(a.i,b.i);
 function setCol(tm){COL0.forEach((v,i)=>{COL[i]=tm&&tm[i]!=null?TCOL[tm[i]]:v})} // チーム戦では、パネルもふちどりもうんちも、チームでおなじ色
 // ---- レースとサッカー(modes.js)とのつなぎ ----
-const stg=()=>G.mode===1?RC[G.stage]:G.mode===2?SC[G.stage]:ST[G.stage];
+const stg=()=>G.mode===3?BRC[G.stage]:G.mode===1?RC[G.stage]:G.mode===2?SC[G.stage]:ST[G.stage];
 const farX=x=>G.mode===1&&Math.abs(x-W.cam.x)>1100; // レース: 画面から遠い所の音とゆれは出さない
 // 試合ごとの決まり。cfg は変えず、G だけを直す
-function modeG(){if(!G.mode)return;G.rule=1;if(G.mode===1){G.team=0;G.rate=0} /* レースでは％がたまらない(ユーザーの希望) */else G.team=G.stm||1}
+function modeG(){if(!G.mode)return;G.rule=1;if(G.mode===3){G.team=0;G.rate=0;return}if(G.mode===1){G.team=0;G.rate=0} /* レースでは％がたまらない(ユーザーの希望) */else G.team=G.stm||1}
 const outY=f=>G.mode===1?stg().cp[f.rk||0][1]+130:0,outX=f=>G.mode===1?stg().cp[f.rk||0][0]+R(-50,50):G.mode===2?(W.tm[f.i]?1:-1)*R(220,420):null;
 function world(slots,demo){if(!demo)modeG();const st=stg();Object.assign(B,st.b);const fs=[];let h=0;
  const on=slots.filter(s=>s.r!=='off').length,mw=st.mk()[0].w*.86;
@@ -175,7 +175,8 @@ const EV=[
  (x,y,i)=>{for(const c of[COL[i],'#ffd400','#ffffff'])burst(x,y,14,c,11,{box:1,d:.012});SND.star()}, // レースのゴール
  (x,y,i)=>{burst(x,y,10,'#ffffff',7);burst(x,y,6,COL[i],6);W.fx.push({k:'star',x,y,z:0,vx:0,vy:0,vz:0,col:COL[i],r:80,rot:R(0,3),l:1,d:.07,g:0});SND.hit()}, // ボールに当たる
  (x,y,i)=>{W.shake=40;W.flash={c:TCOL[i&1],t:W.t};W.fx.push({k:'pillar',x,y,z:0,vx:0,vy:0,vz:0,a:Math.atan2(-330-y,-x),col:TCOL[i&1],l:1,d:.014,g:0});SND.ko();for(const c of[TCOL[i&1],'#ffd400','#ffffff'])burst(x,y,26,c,20,{box:1,r:1.6,d:.011});W.fx.push({k:'star',x,y,z:0,vx:0,vy:0,vz:0,col:TCOL[i&1],r:330,rot:R(0,3),l:1,d:.035,g:0});SND.boom();SND.oh()}, // サッカーのゴール
- (x,y,i)=>{burst(x,y,22,'#ffc21a',10,{r:1.4});burst(x,y,10,'#ffffff',6);W.fx.push({k:'star',x,y,z:0,vx:0,vy:0,vz:0,col:'#ffc21a',r:170,rot:R(0,3),l:1,d:.05,g:0});SND.ucan()}]; // 金のうんちを取った
+ (x,y,i)=>{burst(x,y,22,'#ffc21a',10,{r:1.4});burst(x,y,10,'#ffffff',6);W.fx.push({k:'star',x,y,z:0,vx:0,vy:0,vz:0,col:'#ffc21a',r:170,rot:R(0,3),l:1,d:.05,g:0});SND.ucan()}, // 金のうんちを取った
+ (x,y,i)=>{W.shake=26;W.flash={c:COL[i],t:W.t};W.fx.push({k:'pillar',x,y,z:0,vx:0,vy:0,vz:0,a:-1.571,col:COL[i],l:1,d:.02,g:0});burst(x,y,26,COL[i],14,{r:1.5});burst(x,y,14,'#ffffff',9);W.fx.push({k:'star',x,y,z:0,vx:0,vy:0,vz:0,col:COL[i],r:240,rot:R(0,3),l:1,d:.04,g:0});SND.ko();SND.oh()}]; // バトルロイヤルの脱落
 function ev(k,x,y,i=0){x=Math.round(x);y=Math.round(y);if(!W.demo&&!farX(x))EV[k](x,y,i);else EVQ(k,x,y,i);
  W.ev.push([++W.eid,k,x,y,i,W.t]);if(W.ev.length>7)W.ev.shift()}
 function EVQ(k,x,y,i){const m=SND.mute,s=W.shake,q=W.flash;SND.mute=true;EV[k](x,y,i);SND.mute=m;if(!W.demo){W.shake=s;W.flash=q}}
@@ -259,7 +260,7 @@ function body(f,c){const r_=rad(f);if(f.dr>0){deathRoll(f);return false}if(f.dl>
  // 復活: 光る台に乗って、上から降りてくる(REVD フレーム。その間は撃てない)。降りたら、撃つか2秒(REVW)たつまで、台の上にいられる
  if(f.frz>0){f.frz--;f.vx=f.vy=0;f.y=outY(f)-400-REVH*(f.frz/REVD)**2;if(!f.frz)f.pf=REVW;if(f.hu>=0)clearInput(f.hu);return false}
  if(f.pf>0){if(!c.fire&&--f.pf>0){f.vx=f.vy=0;return false}f.pf=0}
- if(f.cool)f.cool--;if(f.stun)f.stun--;if(f.uc)f.uc--;if(f.inv){if(f.land&&!f.on&&f.land<90)f.land++;else{f.land=0;f.inv--}}if(f.hitT)f.hitT--;f.sq*=.9;if(f.drop)f.drop--;let shot=false;
+ if(f.cool)f.cool--;if(f.stun)f.stun--;if(f.uc)f.uc--;if(f.inv&&!(G.mode===3&&W.cd>49)){if(f.land&&!f.on&&f.land<90)f.land++;else{f.land=0;f.inv--}}if(f.hitT)f.hitT--;f.sq*=.9;if(f.drop)f.drop--;let shot=false;
  const can=f.stun>0&&f.uc<=0;
  if(f.th>0){if(f.stun>0||c.fire)f.th=0;else{hunt(f);return false}}
  if(f.br>0&&f.stun>0)f.br=0; // 踏んばっている間に攻撃されたら、撃つのは中止
@@ -339,7 +340,7 @@ function movePoo(p){const o=ownerOf(p),s0=o?o.s:CH[0],age=p.age;
  // ダンゴムシ: 大きさがもとのままなら、置いてあるうんち。3秒たつと6方向へ(飛び散ったほうは20)
  if(s0.dango&&p.r===s0.pr){p.vx=p.vy=0;p.a+=.03;if(++p.age>=DANGO){p.l=0;burst(p.x,p.y,10,COL[p.o],4);if(!W.guest&&o){for(let i=0;i<6;i++){const a=i*Math.PI/3,q=spawnPoo(o,a,p.m||1,0,0,20);q.x=p.x+Math.cos(a)*14;q.y=p.y+Math.sin(a)*14-4;q.vx=Math.cos(a)*SHOT*1.1;q.vy=Math.sin(a)*SHOT*1.1}ev(3,p.x,p.y)}}return}
  if(p.st===4&&p.tg>=0)mikanMove(p);
- p.x+=p.vx;p.y+=p.vy;p.vy+=s0.pg;p.a+=.09;p.age++;if(p.wait)return;
+ p.x+=p.vx;p.y+=p.vy;p.vy+=s0.pg;p.a+=.09;p.age++;if(G.mode===3&&p.age>BRL){p.l=0;return} /* バトロワ: うんちは遠くまでは届かない */if(p.wait)return;
  if(s0.pong&&p.b>0)pong(p);
  if(p.x<B.l-p.r||p.x>B.r+p.r||p.y<B.t-p.r||p.y>B.b+p.r){p.l=0;return}
  if(s0.orb&&o&&!o.dead&&!o.out){const dx=p.x-o.x,dy=p.y-o.y;if(Math.hypot(dx,dy)<190){const a=Math.atan2(dy,dx)+.085,q=Math.min(82,52+age*2),nx=o.x+Math.cos(a)*q,ny=o.y+Math.sin(a)*q;p.vx=-Math.sin(a)*7;p.vy=Math.cos(a)*7;p.x=nx;p.y=ny;return}}
@@ -385,7 +386,7 @@ function step(){W.t++;if(W.cd>0){W.cd--;if(!W.demo){if(W.cd%26===23&&W.cd>50&&W.
   if(ownerOf(p)?.s.prc)for(const f of W.fs)if(f.s.orb&&!al(f.i,p.o)&&!f.dead&&!f.out&&Math.hypot(p.x-f.x,p.y-f.y)<82+p.r)for(const q of W.ps)if(q.o===f.i&&q.l>0&&Math.hypot(q.x-f.x,q.y-f.y)<110){q.l=0;ev(3,q.x,q.y)} // とっしんうんちは、まわる護衛をまとめて消す
   for(const q of W.ps)if(q!==p&&!al(q.o,p.o)&&q.l>0&&Math.hypot(p.x-q.x,p.y-q.y)<(p.r+q.r)*.8){const lp=lightP(p),lq=lightP(q);if(lp||lq){if(lp&&!lq&&q.r>=BIGR){p.l=0;ev(3,p.x,p.y);break}if(lq&&!lp&&p.r>=BIGR){q.l=0;ev(3,q.x,q.y)}continue}
    const a=ownerOf(p),b=ownerOf(q),A=a&&a.s.prc||p.pc,C=b&&b.s.prc||q.pc;if(p.hw>W.t||q.hw>W.t)continue;const kp=!C&&orbKeep(p),kq=!A&&orbKeep(q);if((!A||C)&&!(p.st>3)&&!isBomb(p)&&!kp)p.l=0;if((!C||A)&&!(q.st>3)&&!isBomb(q)&&!kq)q.l=0;ev(3,(p.x+q.x)/2,(p.y+q.y)/2);break}
-  if(p.l>0&&!(p.hw>W.t))for(const f of W.fs){if(al(f.i,p.o)||f.dead||f.out||f.inv||p.hm>>f.i&1)continue;const dx=f.x-p.x,dy=f.y-p.y,d=Math.hypot(dx,dy);if(d>rad(f)+p.r*.82)continue;
+  if(p.l>0&&!(p.hw>W.t))for(const f of W.fs){if(al(f.i,p.o)||f.dead||f.out||f.inv||p.hm>>f.i&1)continue;const dx=f.x-p.x,dy=f.y-p.y,d=Math.hypot(dx,dy);if(d>rad(f)+p.r*.82)continue;if(G.mode===3){p.l=0;brOut(f,p);break}
    if(f.bi>0){if(isBomb(p))p.hm|=1<<f.i;else if(!orbKeep(p))p.l=0;ev(3,p.x,p.y);break}
    if(p.st===3){p.st=5;p.age=0;ev(3,p.x,p.y);break} // ふまれたら、ドリルになる
    if(p.st===1){inkUp(f,ownerOf(p));const q=ownerOf(p),w=q?q.s.pw:1;p.l=0;ev(7,p.x,p.y,p.o);blastAt(p.x,p.y+20,95,BASE_KNOCK*(.45+.75*w),11*w,p.o);break} // うめうんち
