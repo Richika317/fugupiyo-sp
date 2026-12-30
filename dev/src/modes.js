@@ -1,7 +1,7 @@
 'use strict';
 // ===== レースとサッカー =====  動き(反動、ウンキャン、体当たり、特技)は対戦とまったく同じ。ここには、コース、ボール、勝ち負け、CPU、見た目をまとめてある
-// G.mode  0=対戦 1=レース 2=サッカー 3=バトルロイヤル
-const MODEN=['対戦','レース','サッカー','バトロワ'],GOW=['たたかう！','レース開始！','キックオフ！','バトル開始！'],MSN=[['終点','戦場'],['宇宙コース','遺跡コース'],['ひろい','足場あり'],['ひろい','足場あり']];
+// G.mode  0=対戦 1=レース 2=サッカー 3=バトルロイヤル 4=バレー
+const MODEN=['対戦','レース','サッカー','バトロワ','バレー'],GOW=['たたかう！','レース開始！','キックオフ！','バトル開始！','プレイボール！'],MSN=[['終点','戦場'],['宇宙コース','遺跡コース'],['ひろい','足場あり'],['ひろい','足場あり'],['ひろい','足場あり']];
 // ---------- コース ----------  gr=地面 th=うすい足場 wl=かべ(飛びこえる) mvg=動く足場 dr=上下する門 dash=加速パネル pad=トランポリン。x0〜x1 で書く
 const gr=(x0,x1,y=0,h=95)=>({x:(x0+x1)/2,y,w:(x1-x0)/2,h,k:'wood'}),wl=(x,y0,y1,w=26)=>({x,y:y0,w,h:y1-y0,k:'wall'}),th=(x,y,w=95)=>thin(x,y,w);
 const mvg=(x,y,w,dx,dy,T,p=0)=>({...thin(x,y,w),mv:t=>[x+Math.sin(t*6.283/T+p)*dx,y+Math.sin(t*6.283/T+p)*dy]}),dr=(x,y,h,dy,T,p=0)=>({x,y,w:24,h,k:'door',mv:t=>[x,y+Math.sin(t*6.283/T+p)*dy]});
@@ -17,6 +17,35 @@ const RC=[
 // ---------- サッカー場 ----------(ユーザーの希望)  かべはない。人は外に出るとバーストして、10秒後にもどる。ボールだけは、見えない線(左右 GX、上 BTOP)ではね返る。ゴールは左右の下。赤は左を守り、右へ攻める
 const GX=820,GY=175,GD=130,BALL=46,BTOP=-660,SOUT=600;
 const SC=[0,1].map(k=>({b:{l:-1230,r:1230,t:-840,b:400},mk:()=>[{x:0,y:0,w:GX+GD+10,h:95,k:'wood'},...(k?[th(-400,-200,110),th(400,-200,110),th(0,-350,120)]:[])],gm:[]}));
+// ---------- バレー ----------(ユーザーの希望)  ネットをはさんで赤(左)と青(右)。ボールに当たるのは体当たりだけ。相手のコートに落とすと1点。人は、ネットの上もこえられない
+const VX=760,VNH=205,VC=[0,1].map(k=>({b:{l:-1190,r:1190,t:-860,b:400},mk:()=>[{x:0,y:0,w:VX+80,h:95,k:'wood'},{x:0,y:-VNH,w:7,h:VNH,k:'net'},...(k?[th(-390,-180,95),th(390,-180,95)]:[])],gm:null}));
+// ボールの動き。床に着いたら true
+// ラリーが続くほど(b.h=ネットをこえた回数)、ボールが速くなる
+const vbS=b=>1+Math.min(1.1,Math.max(0,(b.h||0)-3)*.055);
+function vbMove(b,sim){b.vy+=.09*vbS(b);b.vx*=.997;const x0=b.x;b.x+=b.vx;if(!sim&&x0*b.x<0)b.h=(b.h||0)+1;b.y+=b.vy;b.rot+=b.vx/BALL;const hit=(nx,ny,e)=>{const v=b.vx*nx+b.vy*ny;if(v>=0)return;b.vx-=(1+e)*v*nx;b.vy-=(1+e)*v*ny;if(!sim&&v<-3){b.fl=W.t;b.fx=nx;b.fy=ny}};
+ if(b.y<BTOP+BALL&&b.vy<0){b.y=BTOP+BALL;hit(0,1,.6)}if(Math.abs(b.x)>VX-BALL){const s=sg(b.x);b.x=s*(VX-BALL);hit(-s,0,.7)}
+ const px=clamp(b.x,-7,7),py=Math.max(b.y,-VNH),dx=b.x-px,dy=b.y-py,d=Math.hypot(dx,dy);if(d<BALL){const nx=d?dx/d:sg(b.vx)*-1||1,ny=d?dy/d:0;b.x=px+nx*BALL;b.y=py+ny*BALL;hit(nx,ny,.45)}
+ return b.y>=-BALL}
+// 体当たり: 当たった向きへ、かならずある程度の強さではね返る。下から当てると上がり、上から当てるとスパイクになる
+function vbTouch(b,x,y,vx,vy,s){const dx=b.x-x,dy=b.y-y,d=Math.hypot(dx,dy)||1,nx=dx/d,ny=dy/d,a=b.vx*nx+b.vy*ny,o=vx*nx+vy*ny;if(o-a<=0)return 0;const q=Math.max(o*1.12*(1+(s.ram-1)*.4)+Math.max(0,-a)*.5,5.4)*(vbS(b)**.6);b.vx+=nx*(q-a);b.vy+=ny*(q-a)-(ny<.3?.9:0);capB(b,16*vbS(b));return o-a}
+function vbStep(){const b=W.bl;if(W.over)return;if(W.gt>0){goalWait();return}if(W.cd>49)return;recRp();const land=vbMove(b);
+ for(const f of W.fs){if(f.dead||f.out)continue;const dx=b.x-f.x,dy=b.y-f.y,d=Math.hypot(dx,dy)||1,m=rad(f)+BALL;if(d>=m)continue;b.x=f.x+dx/d*m;b.y=f.y+dy/d*m;const v=vbTouch(b,f.x,f.y,f.vx,f.vy,f.s);if(!v)continue;f.vx-=dx/d*v*.2;f.vy-=dy/d*v*.2;ballHit(b,f.i);ev(v>8?14:3,b.x-dx/d*BALL,b.y-dy/d*BALL,f.i)}
+ if(land&&b.y>=-BALL-1)point(b.x<0?1:0)}
+function netWall(f){const t=W.tm[f.i],q=rad(f)+5;if(t?f.x<q:f.x>-q){f.x=t?q:-q;if(t?f.vx<0:f.vx>0)f.vx*=-.4}}
+// ---------- 得点とリプレイ(サッカーとバレー) ----------(ユーザーの希望)  決まった所(GTC)→リプレイ→仕切り直し。W.gt は残りのフレーム。リプレイは、それぞれの端末が自分で覚えておいた場面(RP.L)を見せる
+const ballG=()=>G.mode===2||G.mode===4,GTC=58,RPS=36,RPK=.42,RPH=26,RPN=()=>G.mode===4?115:170,GTT=()=>GTC+RPN()-RPS+Math.ceil(RPS/RPK)+RPH;
+const RP={L:[],end:false,on:false},RPF=['x','y','vx','vy','rot','face','sq','sz','on','stun','hitT','out','dead','inv','br','cool','sh','hold','frz','pf','cl','g','hs','n'];
+const rpT=()=>ballG()&&W.gt>0&&!W.demo?GTT()-W.gt-GTC:-1; // リプレイの何フレーム目か(まだなら負の数)
+function recRp(){if(typeof document==='undefined')return;if(W.cd>49){RP.L=[];return}const b=W.bl;RP.L.push({f:W.fs.map(f=>RPF.map(k=>f[k])),b:[b.x,b.y,b.rot],p:W.ps.map(p=>({...p}))});if(RP.L.length>RPN())RP.L.shift()}
+const rpAt=t=>{const N=RP.L.length,a=Math.max(0,N-RPS);return N?Math.min(N-1,Math.floor(t<a?t:a+(t-a)*RPK)):-1};
+// リプレイの間は、試合を止めて、時間だけ進める
+function rpTick(){const t=rpT(),i=rpAt(t);if(t===0){W.camInit=false;W.fx=[];W.shake=0;RP.end=false}if(i>=0&&i===RP.L.length-1&&!RP.end){RP.end=true;const q=RP.L[i].b;EV[15](q[0],q[1],W.gs2|0)}}
+function rpSwap(){const t=rpT();if(t<0||mode!=='play')return null;const i=rpAt(t);if(i<0)return null;const q=RP.L[i],F=W.fs.map(f=>RPF.map(k=>f[k])),ps=W.ps,zn=W.zn,b=W.bl;W.fs.forEach((f,j)=>RPF.forEach((k,n)=>f[k]=q.f[j][n]));for(const f of W.fs)f.hs=0;W.ps=q.p;W.zn=[];W.bl={...b,x:q.b[0],y:q.b[1],rot:q.b[2]};RP.on=true;RP.done=i===RP.L.length-1;
+ return()=>{W.fs.forEach((f,j)=>RPF.forEach((k,n)=>f[k]=F[j][n]));W.ps=ps;W.zn=zn;W.bl=b;RP.on=false}}
+// 点が入った。決めた人は、点を入れたチームで、4秒以内に最後にさわった人。だれもさわっていなければオウンゴール(10+番号)
+function point(t){const b=W.bl,l=b.lt||[],lt=b.ltt||[],f=l[t]>=0&&W.t-lt[t]<240?W.fs.find(f=>f.i===l[t]):null;W.sc[t]++;W.gs2=t;W.gs=f?f.i:b.by>=0?10+b.by:-1;W.gt=GTT();if(f)f.ko++;ev(15,b.x,b.y,t)}
+function goalWait(){if(--W.gt===0){if(G.mode===4?Math.max(...W.sc)>=G.vp:W.gd){soccEnd();return}W.camInit=false;resetRound()}}
+function resetRound(){kickPos(W);Object.assign(W.bl,newBall());W.ps=[];W.zn=[];for(const f of W.fs)Object.assign(f,{vx:0,vy:0,rot:0,stun:0,hs:0,hitT:0,br:0,on:null,g:f.s.gm,rate:G.rate?0:100,cl:0,th:0,dr:0,dl:0,hold:0,hc:f.hc+1,ink:0,stk:0,tb:0,rv:0});W.cd=76}
 // ---------- バトルロイヤル ----------(ユーザーの希望)  能力もうんちも全員同じ。うんちに1発当たると脱落。最後の1匹が勝ち。四角い枠が、だんだんちぢむ
 const BRS=mk('','みんな同じ','能力はみんな同じ。うんちに1発当たると脱落',{pr:21,sh:.92,rg:.8,air:1.3}),BR0=[1960,1080],BR1=[330,290],BRW=480,BRT=60*60,BRL=66; // はじめの大きさ、最後の大きさ、ちぢみ始めるまで、ちぢみきるまでの時間
 const brBox=()=>{const k=clamp(((W&&W.rt||0)-BRW)/BRT,0,1),w=BR0[0]+(BR1[0]-BR0[0])*k,h=BR0[1]+(BR1[1]-BR0[1])*k,cy=-540+120*k;return{k,l:-w/2,r:w/2,t:cy-h/2,b:cy+h/2,w,h}};
@@ -27,9 +56,9 @@ const RLIM=240*60,TOPK=.22,RAFTER=45*60; // レース: 4分で打ち切り。だ
 function modeInit(w){const n=w.fs.length;w.gm=stg().gm;w.tl=0;
  if(G.mode===3){w.rt=0;const n=w.fs.length;w.fs.forEach((f,k)=>{f.s={...BRS,n:CH[f.c].n};f.g=f.s.gm;f.n=0;f.x=n>1?-860+1720*k/(n-1):0;f.y=k%2?-520:-RAD-60;f.inv=190;f.face=f.x<0?1:-1});const W0=W;W=w;moveSol();W=W0;return}
  if(G.mode===1){w.rt=0;w.re=0;w.top=-1;w.it=ITX[G.stage].map(()=>0);w.fs.forEach((f,k)=>{f.x=-330+k*Math.min(62,440/n);f.face=1;f.rk=0;f.fin=0;f.rb=f.gd=0});const W0=W;W=w;w.ip=items();W=W0}
- else{w.sc=[0,0];w.gt=0;w.gd=0;w.tl=G.time*3600;w.bl=newBall();kickPos(w)}}
+ else{w.sc=[0,0];w.gt=0;w.gd=0;w.gs=-1;w.gs2=-1;RP.L=[];w.tl=G.mode===2?G.time*3600:0;const W0=W;W=w;w.bl=newBall();W=W0;kickPos(w)}}
 // ボールは、はじめは画面の上にいて、GO と同時に降ってくる
-const newBall=()=>({x:0,y:-880,vx:0,vy:5,rot:0,by:-1,bt:-1,lt:null});
+const newBall=()=>({x:G.mode===4?(W.gs2<0?R(-1,1)<0:W.gs2===1)?-330:330:0,y:-880,vx:0,vy:G.mode===4?3:5,rot:0,by:-1,bt:-1,lt:null,ltt:null,h:0}); // バレーは、点を取られたほうに降ってくる
 function kickPos(w){const c=[0,0],m=[0,0];for(const f of w.fs)m[w.tm[f.i]]++;for(const f of w.fs){const t=w.tm[f.i],q=c[t]++;f.x=(t?1:-1)*(m[t]>1?170+q*460/(m[t]-1):260);f.y=-RAD-90;f.face=t?-1:1}}
 function lane(x){let g=null,c=null;const near=s=>Math.abs(x-(s.mv?s.mv(0)[0]:s.x))<s.w+30;for(const s of W.sol)if(near(s)&&s.k==='wood'&&(g===null||s.y<g))g=s.y;for(const s of W.sol)if(near(s)&&s.k==='wall'&&Math.abs(s.x-x)<s.w+30){if(s.roof||s.y+s.h<(g??0)-60){if(c===null||s.y+s.h>c)c=s.y+s.h}else if(g===null||s.y<g)g=s.y}return{g,c}}
 // ---------- 逆転 ----------(ユーザーの希望: 前の人はおそめ、後ろの人は速め)
@@ -45,14 +74,14 @@ const prog=f=>f.fin?1e6-f.fin:f.x,raceOrd=()=>[...W.fs].sort((a,b)=>prog(b)-prog
 const tms=t=>`${Math.floor(t/3600)}:${String(Math.floor(t/60)%60).padStart(2,'0')}.${Math.floor(t%60/6)}`;
 // 落ちた・外に出た: 残機はへらず、その場に近い所から、光る台でもどる
 function modeOut(f,quietly){if(G.mode===3){const q=brBox();f.x=clamp(f.x,q.l+30,q.r-30);f.y=clamp(f.y,q.t+30,q.b-30);f.vx=f.vy=0;f.hc++;return}
- if(!quietly){ev(2,clamp(f.x,B.l,B.r),clamp(f.y,B.t,B.b),f.i);const k=W.fs.find(o=>o.i===f.by);if(k&&k!==f&&G.mode===1)k.ko++}f.fall++;f.ec=null;if(f.hu>=0)clearInput(f.hu);if(G.mode===2){f.x=0;f.y=-400;f.vx=f.vy=0;f.out=SOUT;return}const c=[...stg().cp[f.rk||0]];c.top=f.y<=B.t;f.x=c[0];f.y=c[1]-300;f.vx=f.vy=0;f.gd=0;f.out=quietly?14:c.top?62:34}
+ if(!quietly){ev(2,clamp(f.x,B.l,B.r),clamp(f.y,B.t,B.b),f.i);const k=W.fs.find(o=>o.i===f.by);if(k&&k!==f&&G.mode===1)k.ko++}f.fall++;f.ec=null;if(f.hu>=0)clearInput(f.hu);if(ballG()){f.x=0;f.y=-400;f.vx=f.vy=0;f.out=G.mode===4?180:SOUT;return}const c=[...stg().cp[f.rk||0]];c.top=f.y<=B.t;f.x=c[0];f.y=c[1]-300;f.vx=f.vy=0;f.gd=0;f.out=quietly?14:c.top?62:34}
 // 加速パネルとトランポリン(参加者の端末でも、自分の分は計算する)
 const DASHW=62,PADW=52;
-function gimmick(f){if(!W.gm)return;if(G.mode===1){const q=9.5*(1+(f.rb||0)*1.3+(f.gd>0?.35:0));if(Math.abs(f.vx)>q&&!f.stun)f.vx-=sg(f.vx)*(Math.abs(f.vx)-q)*.05;if(f.gd>0){f.gd--;f.g=f.s.gm}else f.g=clamp(f.g+(f.on?RG_GROUND*f.s.rg:RG_AIR*f.s.air)*3*(f.rb||0),0,f.s.gm)} /* 速い子が速くなりすぎないように、ゆるく止める */for(const[k,x,y]of W.gm){if(Math.abs(f.x-x)>(k==='dash'?DASHW:PADW)+8)continue;const d=y-rad(f)-f.y;
+function gimmick(f){if(G.mode===4){netWall(f);return}if(!W.gm)return;if(G.mode===1){const q=9.5*(1+(f.rb||0)*1.3+(f.gd>0?.35:0));if(Math.abs(f.vx)>q&&!f.stun)f.vx-=sg(f.vx)*(Math.abs(f.vx)-q)*.05;if(f.gd>0){f.gd--;f.g=f.s.gm}else f.g=clamp(f.g+(f.on?RG_GROUND*f.s.rg:RG_AIR*f.s.air)*3*(f.rb||0),0,f.s.gm)} /* 速い子が速くなりすぎないように、ゆるく止める */for(const[k,x,y]of W.gm){if(Math.abs(f.x-x)>(k==='dash'?DASHW:PADW)+8)continue;const d=y-rad(f)-f.y;
   if(k==='dash'){if(f.on&&Math.abs(d)<8&&!(f.gc>W.t)){f.gc=W.t+30;f.vx=Math.max(f.vx,14*(1+(f.rb||0)*1.5));f.vy=-2.6;f.on=null;f.stun=0;f.face=1;if(!farX(f.x)){burst(f.x,f.y+14,12,'#3ad1ff',7);if(!W.demo)SND.star()}}}
   else if(d<16&&d>-12&&f.vy>=-1&&!(f.gc>W.t)){f.gc=W.t+16;f.y=y-rad(f)-4;f.vy=-13;f.vx=clamp(f.vx*1.05,-7,7);if(f.vx>-1)f.vx=Math.max(f.vx,3.6);f.on=null;f.sq=1;if(!farX(f.x)){burst(f.x,y,12,'#ff8fd0',6);if(!W.demo)SND.pop()}}}}
 // ---------- 1フレームの進行(部屋主・ひとり用) ----------
-function modeStep(){if(G.mode===3){if(W.cd<50&&!W.over)W.rt++}else if(G.mode===1)raceStep();else soccStep()}
+function modeStep(){if(G.mode===3){if(W.cd<50&&!W.over)W.rt++}else if(G.mode===1)raceStep();else if(G.mode===4)vbStep();else soccStep()}
 function raceStep(){if(W.cd>49||W.over)return;W.rt++;W.top=raceOrd()[0].i;rubber();for(let i=0;i<W.it.length;i++){if(W.it[i]>0){W.it[i]--;continue}const[x,y]=W.ip[i],L=W.fs.filter(f=>!f.out&&!f.fin&&f.i!==W.top&&!(f.gd>0)&&Math.hypot(f.x-x,f.y-y)<rad(f)+34);if(L.length)takeGold(L.sort((a,b)=>a.x-b.x)[0],i)}const S=stg(),L=goalX();
  for(const f of W.fs){if(f.out)continue;if(!f.fin&&f.on)for(let i=(f.rk||0)+1;i<S.cp.length;i++)if(f.x>S.cp[i][0]-60&&f.on)f.rk=i;
   if(!f.fin&&f.x>L){f.fin=W.rt;f.stun=0;ev(13,L,f.y-60,f.i);if(!W.re)W.re=Math.min(RLIM,W.rt+RAFTER)}}
@@ -68,26 +97,25 @@ function ballMove(b){b.vy+=.12;b.vx*=.996;b.x+=b.vx;b.y+=b.vy;b.rot+=b.vx/BALL;c
  if(o>-BALL){const dy=b.y+GY;if(b.y>-GY+BALL*.5){ /* ゴールの中: 上のバーと、おくのあみ */if(o>0&&b.y<-GY+BALL){b.y=-GY+BALL;hit(0,1)}if(o>GD-BALL){b.x=s*(GX+GD-BALL);hit(-s,0,.2)}}
   else if(dy>0){const d=Math.hypot(o,dy)||1;if(d<BALL){const nx=s*o/d,ny=dy/d;b.x=s*GX+nx*BALL;b.y=-GY+ny*BALL;hit(nx,ny)}} /* ゴールの角 */
   else{b.x=s*(GX-BALL);hit(-s,0)}}}
-function ballHit(b,by){b.by=by;if(W.tm[by]!=null)(b.lt=b.lt||[-1,-1])[W.tm[by]]=by;b.bt=W.tm[by]??-1}
-function soccStep(){const b=W.bl;if(W.over)return;if(W.gt>0){if(--W.gt===0){if(W.gd){soccEnd();return}
-   kickPos(W);Object.assign(b,newBall());W.ps=[];W.zn=[];for(const f of W.fs)Object.assign(f,{vx:0,vy:0,rot:0,stun:0,hs:0,hitT:0,br:0,on:null,g:f.s.gm,rate:G.rate?0:100,cl:0,th:0,dr:0,dl:0,hold:0,hc:f.hc+1,ink:0,stk:0,tb:0,rv:0});W.cd=76}return}
- if(W.cd>49)return;ballMove(b);
+function ballHit(b,by){b.by=by;if(W.tm[by]!=null){(b.lt=b.lt||[-1,-1])[W.tm[by]]=by;(b.ltt=b.ltt||[0,0])[W.tm[by]]=W.t}b.bt=W.tm[by]??-1}
+function soccStep(){const b=W.bl;if(W.over)return;if(W.gt>0){goalWait();return}
+ if(W.cd>49)return;recRp();ballMove(b);
  for(const f of W.fs){if(f.dead||f.out)continue;const dx=b.x-f.x,dy=b.y-f.y,d=Math.hypot(dx,dy)||1,m=rad(f)+BALL;if(d>=m)continue;const nx=dx/d,ny=dy/d;b.x=f.x+nx*m;b.y=f.y+ny*m;const v=(f.vx-b.vx)*nx+(f.vy-b.vy)*ny;if(v<=0)continue; // 体当たり: 速いほど、よく飛ぶ
   const k=v*(.86+.25*(f.s.ram-1))*Math.min(1.15,f.s.wt**.3);b.vx+=nx*k;b.vy+=ny*k-(v>3?1.1:0);f.vx-=nx*v*.35;f.vy-=ny*v*.35;ballHit(b,f.i);if(v>3)ev(v>8?14:3,b.x-nx*BALL,b.y-ny*BALL,f.i)}
  /* うんちは、ボールを通りぬける(ユーザーの希望: タックルだけ当たる) */capB(b,15);
- if(Math.abs(b.x)>GX+BALL*.55&&b.y>-GY-20){const t=b.x>0?0:1;W.sc[t]++;W.gt=110;const f=W.fs.find(f=>f.i===(b.lt||[])[t]);if(f)f.ko++; /* 点は、入れたチームで最後にさわった人につく */ev(15,b.x,b.y,t);return}
+ if(Math.abs(b.x)>GX+BALL*.55&&b.y>-GY-20){point(b.x>0?0:1);return}
  // 同点で時間切れなら、延長1分(先に入れたほうが勝ち)
  if(W.tl>0&&--W.tl===0){if(W.sc[0]===W.sc[1]&&!W.gd){W.gd=1;W.tl=3600}else soccEnd()}}
 function soccEnd(){W.over=1;W.order=[...W.fs].sort((a,b)=>W.sc[W.tm[b.i]]-W.sc[W.tm[a.i]]||W.tm[a.i]-W.tm[b.i]||b.ko-a.ko);SND.win(1)}
 // ---------- オンライン ----------  部屋主 → 参加者
-const modeOutS=()=>G.mode===3?[W.rt]:G.mode===1?[W.rt,W.re,...W.fs.flatMap(f=>[f.rk||0,f.fin||0,f.gd||0]),...W.it]:[r1(W.bl.x),r1(W.bl.y),r2(W.bl.vx),r2(W.bl.vy),W.sc[0],W.sc[1],W.gt,W.gd];
+const modeOutS=()=>G.mode===3?[W.rt]:G.mode===1?[W.rt,W.re,...W.fs.flatMap(f=>[f.rk||0,f.fin||0,f.gd||0]),...W.it]:[r1(W.bl.x),r1(W.bl.y),r2(W.bl.vx),r2(W.bl.vy),W.sc[0],W.sc[1],W.gt,W.gd,W.gs,W.gs2,W.bl.h||0];
 function modeIn(a){if(!Array.isArray(a))return;if(G.mode===3){W.rt=int(a[0],0,1e6);return}if(G.mode===1){W.rt=int(a[0],0,1e6);W.re=int(a[1],0,1e6);W.fs.forEach((f,i)=>{f.rk=int(a[2+i*3],0,stg().cp.length-1);f.fin=int(a[3+i*3],0,1e6);f.gd=int(a[4+i*3],0,400)});W.it=W.it.map((_,i)=>int(a[2+W.fs.length*3+i],0,ITR))}
- else{const b=W.bl,x=num(a[0],-2e3,2e3),y=num(a[1],-2e3,2e3),q=Math.hypot(x-b.x,y-b.y)>160?1:.35;b.x+=(x-b.x)*q;b.y+=(y-b.y)*q;b.vx=num(a[2],-40,40);b.vy=num(a[3],-40,40);W.sc=[int(a[4],0,99),int(a[5],0,99)];W.gt=int(a[6],0,200);W.gd=int(a[7],0,1)}}
-function modeGuest(){if(G.mode===3){if(W.cd<50&&!W.over)W.rt++;return}if(G.mode===1){if(W.cd<50&&!W.over)W.rt++;W.top=raceOrd()[0].i;rubber();for(const f of W.fs)if(!(f.hu>=0)&&f.gd>0)f.gd--}else if(!W.over&&W.cd<50&&!(W.gt>0))ballMove(W.bl)}
+ else{const b=W.bl,x=num(a[0],-2e3,2e3),y=num(a[1],-2e3,2e3),q=Math.hypot(x-b.x,y-b.y)>160?1:.35;b.x+=(x-b.x)*q;b.y+=(y-b.y)*q;b.vx=num(a[2],-40,40);b.vy=num(a[3],-40,40);W.sc=[int(a[4],0,99),int(a[5],0,99)];{const g=int(a[6],0,500);if(!g||!(W.gt>0)||Math.abs(g-W.gt)>8)W.gt=g}W.gd=int(a[7],0,1);W.gs=int(a[8],-1,20);W.gs2=int(a[9],-1,1);b.h=int(a[10],0,999)}}
+function modeGuest(){if(G.mode===3){if(W.cd<50&&!W.over)W.rt++;return}if(G.mode===1){if(W.cd<50&&!W.over)W.rt++;W.top=raceOrd()[0].i;rubber();for(const f of W.fs)if(!(f.hu>=0)&&f.gd>0)f.gd--}else if(!W.over&&!(W.gt>0)){recRp();if(W.cd<50)G.mode===4?vbMove(W.bl):ballMove(W.bl)}else if(W.gt>1)W.gt--}
 // ---------- CPU ----------
 // 反動 (ux,uy) で飛んだら、どこに着くか。ux==null なら、今の勢いのまま。hit(x,y,vx,vy,t) が true を返したら、そこで止まる
 function mfly(f,ux,uy,S,T,hit){let au=0;const g=G0*f.s.gr*(f.fl>0?.45:1),r=rad(f),k=kickOf(f);let x=f.x,y=f.y,vx=f.vx,vy=f.vy,wall=0,t0=0;if(ux!=null){vx=ux*k*f.s.side;vy=uy*k*(uy<0?f.s.up:1);t0=BRACE}
- for(let t=1;t<=T;t++){vy+=g;if(f.s.glide)[vx,vy]=glide(f,vx,vy);const y0=y,x0=x;x+=vx;y+=vy;if(y<B.t+70||Math.abs(x)>B.r-60&&G.mode===2)return{pit:1,x,y,t:t+t0,wall};
+ for(let t=1;t<=T;t++){vy+=g;if(f.s.glide)[vx,vy]=glide(f,vx,vy);const y0=y,x0=x;x+=vx;y+=vy;if(y<B.t+70||Math.abs(x)>B.r-60&&ballG())return{pit:1,x,y,t:t+t0,wall};if(G.mode===4){const q=r+5;if(W.tm[f.i]?x<q:x>-q){x=W.tm[f.i]?q:-q;vx*=-.4}}
   if(W.gm)for(const p of W.gm)if(p[0]==='pad'&&Math.abs(x-p[1])<PADW&&vy>0&&y0<p[2]-r+2&&y>=p[2]-r-2){y=p[2]-r-4;vy=-13;vx=clamp(vx,3.6,7)}
   for(const s of S){let sx=s.x,sy=s.y;if(s.mv)[sx,sy]=s.mv(W.t+t0+t);if(Math.abs(x-sx)>=s.w+r*.75)continue;
    if(vy>=0&&y0<=sy-r+7&&y>=sy-r)return{land:1,x,y:sy-r,vx,t:t+t0,s,wall,au};if(s.thin)continue;
@@ -99,7 +127,7 @@ function mfly(f,ux,uy,S,T,hit){let au=0;const g=G0*f.s.gr*(f.fl>0?.45:1),r=rad(f
 const hasG=f=>f.g>=f.s.cost;
 function mfire(f,ux,uy,e){const n=Math.atan2(-uy,-ux)+R(-e,e);return{fire:true,ax:Math.cos(n),ay:Math.sin(n),ch:f.s.hold?.35:0}}
 function modeThink(f){if(f.br>0||f.frz>0||f.fin)return Z;f.hold=0;const lv=G.lv,a=f.ai;if(f.stun>0)return f.uc<=0&&f.stun>[50,30,18][lv]&&Math.random()<[.02,.06,.15][lv]?{fire:true,ax:G.mode===1?-.75:R(-1,1),ay:.7}:Z;
- a.cool--;if(f.cool||!hasG(f)||a.cool>0||W.gt>0)return Z;return G.mode===3?brThink(f,lv,a):G.mode===1?raceThink(f,lv,a):soccThink(f,lv,a)}
+ a.cool--;if(f.cool||!hasG(f)||a.cool>0||W.gt>0)return Z;return G.mode===4?vbThink(f,lv,a):G.mode===3?brThink(f,lv,a):G.mode===1?raceThink(f,lv,a):soccThink(f,lv,a)}
 // バトルロイヤル: 24方向をためして、「自分の通り道に、うんちが来ない」「うんちが相手に当たる」がいちばんよいものを撃つ
 function brThink(f,lv,a){const E=W.fs.filter(o=>o!==f&&!o.dead),P=W.ps.filter(p=>p.o!==f.i&&p.l>0&&Math.hypot(p.x-f.x,p.y-f.y)<760),r=rad(f),S=W.sol;if(!E.length)return Z;
  const dist=(p,x,y,t)=>Math.hypot(p.x+p.vx*t-x,p.y+p.vy*t+.5*f.s.pg*t*t-y)-r-p.r*.82;
@@ -116,13 +144,28 @@ function raceThink(f,lv,a){const S=W.sol.filter(s=>Math.abs(s.x-f.x-350)<s.w+100
  let b=null,bs=-1e9;for(let i=0;i<26;i++){const n=-3.0+i*.125,ux=Math.cos(n),uy=Math.sin(n),v=sc(mfly(f,ux,uy,S,150));if(v>bs){bs=v;b=[ux,uy]}}
  a.cool=[24,11,4][lv];if(!f.on){const c=mfly(f,null,0,S,150),v=sc(c);if(!c.pit&&(bs<v+190||f.g<f.s.cost*2||lv<1))return Z;if(c.pit&&bs<-5e3&&f.vy<1)return Z}
  else if(bs<f.x-600)return Z;return mfire(f,b[0],b[1],e)}
+// 外へ落ちそうなら、台(まん中 cx、半分の幅 lim)へもどる向きをさがす。だいじょうぶなら null
+function saveMe(f,S,e,lim,cx){const now=mfly(f,null,0,S,150);if(!(now.pit&&!f.on||f.on&&Math.abs(f.x+f.vx*14)>lim))return null;let g=null,gs=1e9;for(let i=0;i<30;i++){const n=i/30*6.283,ux=Math.cos(n),uy=Math.sin(n),c=mfly(f,ux,uy,S,150),u=(c.pit?3e3:0)+Math.abs(c.x+(c.vx||0)*10-cx)+c.t;if(u<gs){gs=u;g=[ux,uy]}}return gs>=3e3&&f.vy<0?Z:mfire(f,g[0],g[1],e*.6)}
+// バレー: ボールの落ちる所を読んで、「当たったあと、相手のコートに落ちる」向きをさがして飛ぶ
+function vbThink(f,lv,a){const b=W.bl,t=W.tm[f.i],own=t?1:-1,S=W.sol,e=[.24,.1,.03][lv],m=rad(f)+BALL,P=[],q={...b};for(let i=0;i<150;i++){const l=vbMove(q,1);P.push([q.x,q.y,q.vx,q.vy]);if(l)break}
+ const T=P.length,lx=P[T-1][0],M=W.fs.filter(o=>W.tm[o.i]===t&&!o.out),mine=lx*own>-20;a.cool=[22,10,4][lv];
+ {const q=saveMe(f,S,e,VX+50,own*330);if(q)return q}
+ const at=k=>P[Math.min(T-1,Math.max(0,k-1))],val=(x,y,vx,vy,k)=>{const p=at(k),c={x:p[0],y:p[1],vx:p[2],vy:p[3],rot:0,h:b.h},d=Math.hypot(c.x-x,c.y-y)||1;c.x=x+(c.x-x)/d*m;c.y=y+(c.y-y)/d*m;if(!vbTouch(c,x,y,vx,vy,f.s))return -.2;let top=c.y,i=0;for(;i<170;i++){if(vbMove(c,1))break;if(c.y<top)top=c.y}return c.x*own<0?1.1+Math.min(.3,Math.abs(c.x)/2500)-i/700:top<-300&&c.y>-60?.45-Math.abs(c.x)/3000:-.4};
+ const hit=(ux,uy)=>{const c=mfly(f,ux,uy,S,Math.min(100,T),(x,y,vx,vy,k)=>k<=T&&Math.hypot(at(k)[0]-x,at(k)[1]-y)<m);return c.hit?[val(c.x,c.y,c.vx,c.vy,c.t),c.t]:null};
+ const rk=[...M].sort((p,o)=>Math.abs(p.x-lx)-Math.abs(o.x-lx)).indexOf(f);
+ if(mine&&rk<2){let bb=null,bs=.2,s0=-1;if(f.on){for(let k=1;k<T;k++)if(Math.hypot(P[k-1][0]-f.x,P[k-1][1]-f.y)<m){s0=val(f.x,f.y,0,0,k);break}}else{const h=hit(null,0);if(h)s0=h[0]}
+  for(let i=0;i<30;i++){const n=i/30*6.283,h=hit(Math.cos(n),Math.sin(n));if(!h)continue;const v=h[0]-h[1]/400-(rk?.25:0);if(v>bs){bs=v;bb=n}}
+  if(s0>=bs-.15&&s0>.2)return Z;if(bb!==null&&(bs>.8||T<62||b.x*own>0&&T<85))return mfire(f,Math.cos(bb),Math.sin(bb),e)}
+ // 場所どり: 落ちる所の近く(1番手)か、自分の持ち場
+ const k=M.indexOf(f),tx=mine&&!rk?clamp(lx-own*-46,own>0?70:-VX,own>0?VX:-70):own*(M.length>1?190+k*430/(M.length-1):330);if(Math.abs(tx-f.x)<(mine&&!rk?48:130)||!f.on||f.g<(mine?1:2.5))return Z;
+ let g=null,gs=Math.abs(tx-f.x)-20;for(let i=0;i<22;i++){const n=-3.05+i*.139,ux=Math.cos(n),uy=Math.sin(n),c=mfly(f,ux,uy,S,120);if(c.pit)continue;const u=Math.abs(c.x+(c.vx||0)*8-tx)+(mine?Math.max(0,c.t-T+25)*4:0)+c.t*.4;if(u<gs){gs=u;g=[ux,uy]}}return g?mfire(f,g[0],g[1],e):Z}
 // サッカー: ①ボールに体当たりして敵のゴールへ ②うんちを当ててゴールへ ③ボールのうしろへまわる。チームでいちばん後ろの1匹は、守りが多め
 function soccThink(f,lv,a){const b=W.bl,t=W.tm[f.i],dir=t?-1:1,mates=W.fs.filter(o=>W.tm[o.i]===t&&!o.out),S=W.sol,e=[.3,.12,.04][lv],gx=dir*(GX+60),gy=-110;
  const P=[];{const q={...b,rot:0};for(let i=0;i<78;i++){q.vy+=.12;q.vx*=.996;q.x+=q.vx;q.y+=q.vy;if(q.y>-BALL){q.y=-BALL;q.vy*=-.72}if(Math.abs(q.x)>GX-BALL&&q.y<-GY){q.x=sg(q.x)*(GX-BALL);q.vx*=-.72}if(q.y<BTOP+BALL&&q.vy<0){q.y=BTOP+BALL;q.vy*=-.72}P.push([q.x,q.y])}} // ボールの先読み
  const near_=[...mates].sort((p,q)=>Math.hypot(p.x-b.x,p.y-b.y)-Math.hypot(q.x-b.x,q.y-b.y)),rk=near_.indexOf(f),back=mates.length>1&&mates.every(o=>o===f||o.x*dir>=f.x*dir),danger=b.x*dir<-250;
  a.cool=[30,14,6][lv];const m=rad(f)+BALL;
  // 外へ落ちそうなら、まずもどる
- const now=mfly(f,null,0,S,150);if(now.pit&&!f.on||f.on&&Math.abs(f.x+f.vx*14)>GX+GD-20){let g=null,gs=1e9;for(let i=0;i<30;i++){const n=i/30*6.283,ux=Math.cos(n),uy=Math.sin(n),c=mfly(f,ux,uy,S,150),u=(c.pit?3e3:0)+Math.abs(c.x+(c.vx||0)*10)+c.t;if(u<gs){gs=u;g=[ux,uy]}}if(gs>=3e3&&f.vy<0)return Z;return mfire(f,g[0],g[1],e*.6)}let bb=null,bs=.22;
+ {const q=saveMe(f,S,e,GX+GD-20,0);if(q)return q}let bb=null,bs=.22;
  if(rk<2||danger||back&&b.x*dir<0)for(let i=0;i<28;i++){const n=i/28*6.283,ux=Math.cos(n),uy=Math.sin(n),c=mfly(f,ux,uy,S,70,(x,y,vx,vy,k)=>{const p=P[Math.min(77,k-1)];return Math.hypot(p[0]-x,p[1]-y)<m});if(!c.hit||Math.abs(c.x)>GX+GD-30&&c.vx*c.x>0)continue;
   const p=P[Math.min(77,c.t-1)],[nx,ny]=L3(p[0]-c.x,p[1]-c.y),[wx,wy]=L3(gx-p[0],gy-p[1]),sp=c.vx*nx+c.vy*ny,v=(nx*wx+ny*wy*.6)*sp/9-c.t*.004-(nx*dir<-.2?.6:0);if(v>bs){bs=v;bb=[ux,uy]}}
  if(bb)return mfire(f,bb[0],bb[1],e);
@@ -135,6 +178,7 @@ function soccThink(f,lv,a){const b=W.bl,t=W.tm[f.i],dir=t?-1:1,mates=W.fs.filter
 // ---------- 見た目 ----------
 // 長い地面は、対戦の台と同じ部品を横にならべて作る
 function solidMesh(s){if(!G.mode)return stageMesh(s);const g=new THREE.Group();g.position.set(s.x,-s.y,0);const bx=(w,h,d,x,y,z,m)=>{const a=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);a.position.set(x,y,z);g.add(a);return a},gm=(c,k=.8)=>mat(c,{emissive:lin(c),emissiveIntensity:k,roughness:.3});
+ if(s.k==='net'){const N=tex(128,128,q=>{q.strokeStyle='#ffffff';q.lineWidth=5;for(let i=0;i<=128;i+=32){q.beginPath();q.moveTo(i,0);q.lineTo(i,128);q.moveTo(0,i);q.lineTo(128,i);q.stroke()}}),p=new THREE.Mesh(new THREE.PlaneGeometry(200,s.h*.62),new THREE.MeshBasicMaterial({map:N,transparent:true,side:THREE.DoubleSide,fog:false,depthWrite:false}));p.rotation.y=Math.PI/2;p.position.y=-s.h*.31;g.add(p);for(const z of[-100,100])bx(11,s.h+14,11,0,-s.h/2+4,z,gm('#ffd400',.3));bx(12,11,204,0,-3,0,gm('#ffffff',.6));bx(9,s.h*.62,8,0,-s.h*.31,98,mat('#e8ecf6'));return g}
  if(s.k==='zone'){const m=mat('#ff2f4a',{transparent:true,opacity:.2,depthWrite:false}),e=gm('#ff5a6e',1);bx(s.w*2,s.h,170,0,-s.h/2,0,m);if(s.w>600){bx(s.w*2,10,10,0,-4,0,e);bx(s.w*2,10,10,0,-s.h+4,0,e)}else for(const k of[-1,1])bx(10,s.h,10,k*(s.w-4),-s.h/2,0,e);return g}
  if(s.k==='glass'){const m=mat('#9fd4ff',{transparent:true,opacity:.16,depthWrite:false});bx(s.w*2,s.h,150,0,-s.h/2,0,m);const e=gm('#6fc8ff',.5);if(s.w>s.h)bx(s.w*2,6,8,0,-s.h+3,60,e);else{const k=-sg(s.x);bx(6,s.h,8,k*(s.w-3),-s.h/2,60,e)}return g}
  if(s.k==='wall'||s.k==='door'){const d=s.k==='door',c=d?'#ff5a4a':G.stage?'#a08f78':'#454d86',e=d?'#ffd23a':G.stage?'#e2b04a':'#3ad1ff';const b=bx(s.w*2,s.h,150,0,-s.h/2,0,mat(c,{roughness:.6}));b.castShadow=b.receiveShadow=true;for(let y=16;y<s.h;y+=d?44:70)bx(s.w*2+4,d?14:6,154,0,-y,0,gm(e,d?.35:.5));return g}
@@ -167,7 +211,13 @@ let MAPC=null;function mapOf(W_,H_){const k=G.stage+'/'+W_;if(MAPC&&MAPC.k===k)r
  for(const s of W.sol){const[x,y]=s.mv?s.mv(0):[s.x,s.y];g.fillStyle=s.k==='door'?'#ff8a5a':s.k==='wall'?'#7f8cc4':s.thin?'#dfe6ff':'#c9d3f5';g.fillRect(X(x-s.w),Y(y),Math.max(3,X(x+s.w)-X(x-s.w)),s.thin?5:Math.max(5,Y(y+s.h)-Y(y)))}
  for(const[t,x,y]of W.gm){g.fillStyle=t==='pad'?'#ff5fa8':'#3ad1ff';g.fillRect(X(x)-6,Y(y)-6,12,6)}for(const[x,y]of W.ip){g.fillStyle='#ffc21a';g.beginPath();g.arc(X(x),Y(y),7,0,6.3);g.fill()}g.fillStyle='#ffd400';g.fillRect(X(goalX())-3,0,6,H_*2);return MAPC={k,c,X:x=>X(x)/2,Y:y=>Y(y)/2}}
 let ballM=null,gimM=[];const chk=()=>tex(128,128,(g,w)=>{for(let i=0;i<8;i++)for(let j=0;j<8;j++){g.fillStyle=(i+j)%2?'#ffffff':'#15182a';g.fillRect(i*w/8,j*w/8,w/8,w/8)}});
-function modeScene(){ballM=null;gimM=[];if(!G.mode||W.demo||G.mode===3)return;const gm=(c,k=.8)=>mat(c,{emissive:lin(c),emissiveIntensity:k,roughness:.3}),bx=(p,w,h,d,x,y,z,m)=>{const a=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);a.position.set(x,y,z);p.add(a);return a};
+function vbScene(){const gm=(c,k=.8)=>mat(c,{emissive:lin(c),emissiveIntensity:k,roughness:.3}),bx=(w,h,d,x,y,z,m)=>{const a=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);a.position.set(x,y,z);dyn.add(a);return a};
+ for(const s of[-1,1]){const c=TCOL[s<0?0:1],f=new THREE.Mesh(new THREE.PlaneGeometry(VX,210),new THREE.MeshBasicMaterial({color:lin(c),transparent:true,opacity:.3,depthWrite:false,fog:false}));f.rotation.x=-Math.PI/2;f.position.set(s*VX/2,3,0);dyn.add(f);bx(8,4,214,s*VX,3,0,gm('#ffffff',.5))}for(const z of[-105,105])bx(VX*2,4,7,0,3,z,gm('#ffffff',.5));
+ const ln=()=>new THREE.MeshBasicMaterial({color:lin('#8fe0ff'),transparent:true,opacity:.2,depthWrite:false,fog:false}),H=-BTOP;gimM.ln=[ln(),ln(),ln()];[-1,1].forEach((s,i)=>{bx(5,H,5,s*VX,H/2,0,gimM.ln[i])});bx(VX*2,5,5,0,H,0,gimM.ln[2]);
+ ballM=new THREE.Group();const T=tex(512,256,(q,w,h)=>{const C=['#ffd23a','#2f6fe0','#ffffff'];for(let i=0;i<12;i++){q.fillStyle=C[i%3];q.fillRect(i*w/12,0,w/12+1,h)}q.strokeStyle='#1c2342';q.lineWidth=4;for(let i=0;i<12;i++){q.beginPath();q.moveTo(i*w/12,0);q.lineTo(i*w/12,h);q.stroke()}for(const y of[h*.34,h*.66]){q.beginPath();q.moveTo(0,y);q.lineTo(w,y);q.stroke()}}),b=new THREE.Mesh(new THREE.SphereGeometry(BALL,28,20),new THREE.MeshStandardMaterial({map:T,roughness:.4}));b.castShadow=true;ballM.add(b);ballM.userData.b=b;halo(ballM,'#ffffff',BALL*3.4,.6);dyn.add(ballM);
+ // ボールの落ちる所のしるし
+ const k=new THREE.Mesh(new THREE.RingGeometry(26,36,28),new THREE.MeshBasicMaterial({color:lin('#ffe14a'),transparent:true,opacity:.9,side:THREE.DoubleSide,depthWrite:false,fog:false}));k.rotation.x=-Math.PI/2;k.position.y=5;dyn.add(k);gimM.mk=k}
+function modeScene(){ballM=null;gimM=[];if(!G.mode||W.demo||G.mode===3)return;if(G.mode===4){vbScene();return}const gm=(c,k=.8)=>mat(c,{emissive:lin(c),emissiveIntensity:k,roughness:.3}),bx=(p,w,h,d,x,y,z,m)=>{const a=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);a.position.set(x,y,z);p.add(a);return a};
  for(const[k,x,y]of W.gm){const g=new THREE.Group();g.position.set(x,-y,0);
   if(k==='dash'){bx(g,DASHW*2,5,150,0,2,0,mat('#141a3c'));const L=[];for(let i=0;i<3;i++){const s=new THREE.Shape();s.moveTo(-16,-58);s.lineTo(2,-58);s.lineTo(20,0);s.lineTo(2,58);s.lineTo(-16,58);s.lineTo(2,0);const a=new THREE.Mesh(new THREE.ShapeGeometry(s),new THREE.MeshBasicMaterial({color:lin('#3ad1ff'),transparent:true,side:THREE.DoubleSide,fog:false}));a.rotation.x=-Math.PI/2;a.position.set(-38+i*38,6,0);g.add(a);L.push(a);const u=a.clone();u.material=a.material;u.rotation.x=0;u.scale.set(.62,.42,1);u.position.set(-38+i*38,34,-60);g.add(u)}g.userData.d=L}
   else{bit(g,CYL,mat('#2a2f4d'),0,7,0,PADW*.8,14,PADW*.8);const t=bit(g,CYL,mat('#ff5fa8',{roughness:.3}),0,16,0,PADW,8,PADW);bit(g,CYL,gm('#ffffff',.5),0,20.5,0,PADW*.55,1.5,PADW*.55);g.userData.p=t}
@@ -181,9 +231,11 @@ function modeScene(){ballM=null;gimM=[];if(!G.mode||W.demo||G.mode===3)return;co
   ballM=new THREE.Group();const T=tex(512,256,(q,w,h)=>{q.fillStyle='#ffffff';q.fillRect(0,0,w,h);q.fillStyle='#20243c';for(let j=0;j<4;j++)for(let i=0;i<6;i++){const x=(i+(j%2)*.5)*w/6+w/12,y=(j+.5)*h/4,k=1/Math.max(.45,Math.sin(Math.PI*(j+.5)/4));q.beginPath();for(let a=0;a<5;a++)q.lineTo(x+Math.cos(a*1.257-1.57)*20*k,y+Math.sin(a*1.257-1.57)*20);q.fill();if(x>w-40){q.beginPath();for(let a=0;a<5;a++)q.lineTo(x-w+Math.cos(a*1.257-1.57)*20*k,y+Math.sin(a*1.257-1.57)*20);q.fill()}}});
   const b=new THREE.Mesh(new THREE.SphereGeometry(BALL,28,20),new THREE.MeshStandardMaterial({map:T,roughness:.35}));b.castShadow=true;ballM.add(b);ballM.userData.b=b;halo(ballM,'#ffffff',BALL*3.4,.6);dyn.add(ballM)}}
 function modeDraw(){if(G.mode===3)return;const t=W.t;for(const g of gimM){if(g.userData.d)g.userData.d.forEach((a,i)=>a.material.opacity=.35+.65*Math.max(0,Math.sin(t*.18-i*1.1)))}if(G.mode===1&&gimM.ar){const n=gimM.ar.length;gimM.ar.forEach((g,i)=>g.userData.a.opacity=.45+.5*Math.max(0,Math.sin(t*.13-i*.9))**2);{const me=W.party?null:W.fs.find(f=>f.hu>=0),no=me&&me.i===W.top&&W.rt>60;gimM.it.forEach((g,i)=>{g.visible=!(W.it[i]>0);g.position.y=-W.ip[i][1]+Math.sin(t*.07+i)*7;g.userData.p.rotation.y=t*.05;g.scale.setScalar(no?.6:1+Math.sin(t*.12)*.06)});gimM.au.forEach((g,i)=>{const f=W.fs[i];g.visible=f.gd>0&&!f.out&&!(f.gd<50&&t%8<4);if(g.visible){g.position.set(f.x,-f.y,-8);g.scale.setScalar(rad(f)*(5.6+Math.sin(t*.4)*.5));if(t%2===0&&W.fx.length<300)W.fx.push({k:'dot',x:f.x-f.vx*1.5+R(-12,12),y:f.y-f.vy*1.5+R(-14,14),z:R(-20,-5),vx:0,vy:R(-.6,.2),vz:0,r:R(6,12),col:t%4?'#ffc21a':'#fff3b0',l:1,d:.04,g:0})}})}gimM.dg.opacity=.65+.3*Math.sin(t*.1);const H=W.fs.filter(f=>f.hu>=0),k=Math.max(0,...(H.length?H:W.fs).map(f=>f.rk||0));gimM.fl.forEach((g,i)=>{if(!g)return;const on=i<=k;if(g.userData.on!==on){g.userData.on=on;g.userData.m.color.copy(lin(on?'#ffd400':'#9aa3bf'));if(on&&W.rt>0&&!W.over&&H.length)SND.pick()}g.userData.k.rotation.y=Math.sin(t*.09+i)*.35})}
- if(ballM&&W.bl){const b=W.bl;ballM.visible=!(W.gt>0)&&W.cd<50;gimM.ln.forEach((m,i)=>{const on=b.fl!==undefined&&(i===2?b.fy>.5:Math.abs(b.fx)>.5&&(i===0)===(b.x<0)),q=on?Math.max(0,1-(t-b.fl)/22):0;m.opacity=.2+.75*q});ballM.position.set(b.x,-b.y,0);ballM.userData.b.rotation.z=-b.rot}}
+ if(ballM&&W.bl){const b=W.bl;ballM.visible=RP.on?!RP.done:!(W.gt>0)&&W.cd<50;if(gimM.mk){const k=gimM.mk;if(k.visible=ballM.visible&&!RP.on){const q={...b};let i=0;while(i++<260&&!vbMove(q,1));k.position.x=q.x;k.scale.setScalar(1+Math.sin(t*.25)*.12)}}gimM.ln.forEach((m,i)=>{const on=b.fl!==undefined&&(i===2?b.fy>.5:Math.abs(b.fx)>.5&&(i===0)===(b.x<0)),q=on?Math.max(0,1-(t-b.fl)/22):0;m.opacity=.2+.75*q});ballM.position.set(b.x,-b.y,0);ballM.userData.b.rotation.z=-b.rot}}
 // カメラ: レースは自分(みんなでは全員)を追いかけて、前の方を広く見せる。サッカーはいつも全体
-function modeView(x0,x1,y0,y1){if(G.mode===3){const q=brBox();return[q.l-70,q.r+70,q.t-90,q.b+45]}if(G.mode===2)return[-GX-GD-60,GX+GD+60,-715,125];
+function modeView(x0,x1,y0,y1){if(G.mode===3){const q=brBox();return[q.l-70,q.r+70,q.t-90,q.b+45]}if(RP.on&&G.mode===4){const b=W.bl,f=W.fs.find(f=>f.i===(W.gs<0?-1:W.gs%10)),X=f&&!f.out&&Math.abs(f.x-b.x)<760?f.x:b.x;return[Math.min(b.x,X)-300,Math.max(b.x,X)+300,Math.min(b.y,-330)-90,95]}
+ if(RP.on){const b=W.bl,f=W.fs.find(f=>f.i===(W.gs<0?-1:W.gs%10)),near_=f&&!f.out&&Math.hypot(f.x-b.x,f.y-b.y)<620,x=near_?(b.x*1.4+f.x*.6)/2:b.x,y=near_?(b.y*1.4+f.y*.6)/2:b.y,z=near_?Math.max(210,Math.abs(f.x-b.x)*.75+120):230;return[x-z*1.6,x+z*1.6,y-z*.95,Math.min(y+z*.85,150)]}
+ if(G.mode===4)return[-VX-110,VX+110,-715,125];if(G.mode===2)return[-GX-GD-60,GX+GD+60,-715,125];
  let L=W.fs.filter(f=>f.hu>=0);if(W.party&&L.some(f=>!f.fin))L=L.filter(f=>!f.fin);if(!L.length)L=[raceOrd()[0]];const X=L.map(f=>f.x),Y=L.map(f=>f.y);const a=Math.min(...X),b=Math.max(...X);let g=-1e9;for(const s of W.sol)if(!s.thin&&s.k==='wood'&&s.x+s.w>a-150&&s.x-s.w<b+450)g=Math.max(g,s.y);if(g<-1e8)g=0;
  return[a-400,b+(W.party?480:700),Math.min(...Y)-240,Math.max(Math.max(...Y)+120,g+110)]} // 高く飛んでも、下の地面が見えるように
 // 画面の上: レースはコースのどこにいるか、サッカーは点と時間
@@ -196,8 +248,14 @@ function modeHud(w,h){if(W.cd>128)return;const u=clamp(w/1280,.62,1.15);
   text(tms(W.rt||0),w/2,y+38*u,22*u,'#fff',6);if(W.re&&!W.over)text(`のこり ${Math.max(0,Math.ceil((W.re-W.rt)/60))}秒`,w/2,y+68*u,26*u,'#ff8a5a',7);else if(me&&me.gd>0)text(`逆転モード！ ${Math.ceil(me.gd/60)}`,w/2,y+68*u,30*u,'#ffc21a',8);else if(W.rt<230&&W.cd<50)text('やじるしの方へすすもう！ →',w/2,y+68*u,24*u,'#ffd400',7);
   if(me&&me.fin&&!W.over){const t=W.rt-me.fin;if(t<150)slam(`${rankOf(me)}位でゴール！`,w/2,h*.36,Math.min(84*u,w/9),'#ffd400',1+Math.max(0,.3-t*.03),'#e60019')}}
  else{const y=40*u+4,z=52*u;for(const k of[0,1]){const s=k?1:-1,x=w/2+s*118*u;quad([x-62*u,y-32*u],[x+72*u,y-32*u],[x+62*u,y+32*u],[x-72*u,y+32*u],TCOL[k]);text(TEAMN[k],x+s*34*u,y,22*u,'#fff',6);text(W.sc[k]+'',x-s*22*u,y+2,z,'#fff',10)}
-  const q=Math.ceil(W.tl/60);quad([w/2-50*u,y-26*u],[w/2+58*u,y-26*u],[w/2+50*u,y+26*u],[w/2-58*u,y+26*u],'#0b0d18e6');text(Math.floor(q/60)+':'+String(q%60).padStart(2,'0'),w/2,y+1,30*u,q<=10?'#ff5a4a':'#fff',6);if(W.gd)text('延長！ 次の1点で勝ち',w/2,y+52*u,24*u,'#ffd400',7);
-  if(W.gt>0&&!W.over){const t=W.bl.x>0?0:1;slam('ゴール！',w/2,h*.36,Math.min(120*u,w/7),'#fff',1+Math.max(0,W.gt-100)*.06,TCOL[t])}}}
+  const q=Math.ceil(W.tl/60);quad([w/2-50*u,y-26*u],[w/2+58*u,y-26*u],[w/2+50*u,y+26*u],[w/2-58*u,y+26*u],'#0b0d18e6');if(G.mode===4)text(`${G.vp}点先取`,w/2,y+1,19*u,'#fff',5);else text(Math.floor(q/60)+':'+String(q%60).padStart(2,'0'),w/2,y+1,30*u,q<=10?'#ff5a4a':'#fff',6);if(G.mode===4&&W.bl.h>2&&!(W.gt>0))text(`ラリー ${W.bl.h}${W.bl.h>5?'　ボールが速くなる！':''}`,w/2,y+52*u,22*u,W.bl.h>12?'#ff6a4a':W.bl.h>5?'#ffd400':'#fff',7);if(W.gd)text('延長！ 次の1点で勝ち',w/2,y+52*u,24*u,'#ffd400',7);
+  if(RP.on)rpHud(w,h,u);else if(W.gt>0&&!W.over&&rpT()<0)slam(G.mode===4?'ポイント！':'ゴール！',w/2,h*.36,Math.min(120*u,w/7),'#fff',1+Math.max(0,W.gt-GTT()+10)*.06,TCOL[W.gs2]||'#ffd400')}}
+// リプレイの画面: 左上に「リプレイ」、下に決めた人の顔と名前
+function rpHud(w,h,u){const t=rpT(),k=Math.min(1,t/10),f=W.fs.find(f=>f.i===(W.gs<0?-1:W.gs%10)),own=W.gs>=10,C=f?COL[f.i]:'#ffd400';if(t<9){cx.globalAlpha=1-t/9;cx.fillStyle='#fff';cx.fillRect(0,0,w,h);cx.globalAlpha=1}
+ const bh=26*u;cx.fillStyle='#0b0d18';cx.fillRect(0,0,w,0);quad([0,18*u],[236*u,18*u],[218*u,70*u],[0,70*u],'#e60019');if(W.t%50<32){cx.beginPath();cx.arc(30*u,44*u,9*u,0,6.3);cx.fillStyle='#fff';cx.fill()}text('リプレイ',52*u,45*u,32*u,'#fff',6,'left');
+ const y=h-HM-104*u,x=w/2-300*u*k,W_=600*u*k;quad([x+24*u,y],[x+W_+24*u,y],[x+W_-4*u,y+84*u],[x-4*u,y+84*u],'#0b0d18e8');quad([x+24*u,y],[x+130*u,y],[x+102*u,y+84*u],[x-4*u,y+84*u],C);if(k<1)return;
+ if(f){const im=bigOf(f.c);if(im.complete)cx.drawImage(im,x+2*u,y-30*u,118*u,118*u);text(own?'オウンゴール…':G.mode===4?'決めたのは':'ゴールを決めたのは',x+134*u,y+22*u,19*u,own?'#ffb0b8':'#ffe14a',5,'left');text(`${tag(f)}　${f.s.n}`,x+134*u,y+56*u,Math.min(34*u,440*u/[...(tag(f)+f.s.n)].length),'#fff',7,'left')}else text(G.mode===4?'だれもさわれなかった！':'ゴール！',x+134*u,y+43*u,30*u,'#fff',7,'left');
+ if(!NET.room)small('押すとスキップ',w-18*u,h-HM-24*u,15*u,'right')}
 const modeTag=f=>G.mode===1||G.mode===3?'':f.ko?f.ko+'点':'';
-const modeRes=f=>G.mode===3?`たおした ${f.ko}`:G.mode===1?(f.fin?tms(f.fin):`あと${Math.max(1,Math.round((goalX()-f.x)/50))}m`):`ゴール ${f.ko}`;
+const modeRes=f=>G.mode===3?`たおした ${f.ko}`:G.mode===1?(f.fin?tms(f.fin):`あと${Math.max(1,Math.round((goalX()-f.x)/50))}m`):`${G.mode===4?'決めた':'ゴール'} ${f.ko}`;
 const modeBtns=dis=>MODEN.map((n,i)=>{const b=btn(n,(dis?NET.h.g:cfg).mode===i,()=>{cfg.mode=i;ch()});b.classList.add('mB');b.disabled=!!dis;return b});

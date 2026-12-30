@@ -141,11 +141,11 @@ const teamOf=(k,n)=>!G.team?k:G.team===1?k%2:G.team===2?+(k>=n/2):+(k>0);
 const al=(i,j)=>i===j||!!G.team&&!!W.tm&&W.tm[i]!=null&&W.tm[i]===W.tm[j],isFoe=(a,b)=>!al(a.i,b.i);
 function setCol(tm){COL0.forEach((v,i)=>{COL[i]=tm&&tm[i]!=null?TCOL[tm[i]]:v})} // チーム戦では、パネルもふちどりもうんちも、チームでおなじ色
 // ---- レースとサッカー(modes.js)とのつなぎ ----
-const stg=()=>G.mode===3?BRC[G.stage]:G.mode===1?RC[G.stage]:G.mode===2?SC[G.stage]:ST[G.stage];
+const stg=()=>G.mode===3?BRC[G.stage]:G.mode===1?RC[G.stage]:G.mode===2?SC[G.stage]:G.mode===4?VC[G.stage]:ST[G.stage];
 const farX=x=>G.mode===1&&Math.abs(x-W.cam.x)>1100; // レース: 画面から遠い所の音とゆれは出さない
 // 試合ごとの決まり。cfg は変えず、G だけを直す
 function modeG(){if(!G.mode)return;G.rule=1;if(G.mode===3){G.team=0;G.rate=0;return}if(G.mode===1){G.team=0;G.rate=0} /* レースでは％がたまらない(ユーザーの希望) */else G.team=G.stm||1}
-const outY=f=>G.mode===1?stg().cp[f.rk||0][1]+130:0,outX=f=>G.mode===1?stg().cp[f.rk||0][0]+R(-50,50):G.mode===2?(W.tm[f.i]?1:-1)*R(220,420):null;
+const outY=f=>G.mode===1?stg().cp[f.rk||0][1]+130:0,outX=f=>G.mode===1?stg().cp[f.rk||0][0]+R(-50,50):G.mode===2||G.mode===4?(W.tm[f.i]?1:-1)*R(220,420):null;
 function world(slots,demo){if(!demo)modeG();const st=stg();Object.assign(B,st.b);const fs=[];let h=0;
  const on=slots.filter(s=>s.r!=='off').length,mw=st.mk()[0].w*.86;
  slots.forEach((s,i)=>{if(s.r==='off')return;const f=fighter(i,s.c,on>4?-mw+2*mw*fs.length/(on-1):(st.sp||ST[0].sp)[fs.length],demo);if(s.r==='you')f.hu=h++;f.peer=s.p||null;f.nm=s.n||'';fs.push(f)});
@@ -373,8 +373,8 @@ function moveFx(){for(const p of W.fx){if(p.f){p.x2+=p.f.x-p.x;p.y2+=p.f.y-p.y;p
 function blast(p){const o=ownerOf(p),w=(o?o.s.pw:1)*(p.m||1);ev(9,p.x,p.y,p.o);blastAt(p.x,p.y,300,BASE_KNOCK*(.35+.65*w)*.88,8.5*w,p.o)}
 const Z={fire:false,ax:0,ay:0};
 function control(f){if(W.cd>49||W.over||f.fin)return Z;if(f.hu>=0)return human(f.hu,f);if(f.peer)return remote(f);return G.mode?modeThink(f):think(f)}
-const teamPt=t=>G.mode===2?W.sc[t]:W.fs.reduce((n,f)=>n+(W.tm[f.i]===t?f.ko-f.fall:0),0); // 時間制のチームの点
-function step(){W.t++;if(W.cd>0){W.cd--;if(!W.demo){if(W.cd%26===23&&W.cd>50&&W.cd<128)SND.cnt(Math.ceil((W.cd-50)/26));if(W.cd===49)SND.go()}}
+const teamPt=t=>G.mode===2||G.mode===4?W.sc[t]:W.fs.reduce((n,f)=>n+(W.tm[f.i]===t?f.ko-f.fall:0),0); // 時間制のチームの点
+function step(){W.t++;if(G.mode&&!W.demo&&rpT()>=0){rpTick();modeStep();moveFx();return} /* リプレイ中は、試合を止める */if(W.cd>0){W.cd--;if(!W.demo){if(W.cd%26===23&&W.cd>50&&W.cd<128)SND.cnt(Math.ceil((W.cd-50)/26));if(W.cd===49)SND.go()}}
  moveSol();
  for(const f of W.fs){if(f.dead)continue;if(f.ec&&--f.ec.t<=0){if(!f.out)spawnPoo(f,f.ec.a,f.ec.m||.8);if(--f.ec.n>0)f.ec.t=6;else f.ec=null}
   if(f.out>0){if(--f.out===0){const q=W.sol[0];f.x=outX(f)??q.x+R(-80,80);f.y=outY(f)-400-REVH;f.vx=f.vy=f.rot=0;f.stun=f.hs=0;f.inv=120;f.land=1;f.frz=REVD;f.pf=0;f.br=0;f.on=null;f.hitT=0;f.n=f.s.duck?3:f.s.armor?1:0;f.fu=false;f.tz=f.di=f.tb=f.tbc=f.nz=f.hl=f.bo=f.bt=f.bi=f.rf=f.nb=f.nt=f.lt=f.ink=f.pl=f.fl=f.bb=f.rv=f.ch=f.rt=f.hold=f.idle=f.stk=f.stt=f.slp=f.cl=f.th=f.dr=f.dl=f.nd=0;f.mem=f.nl=f.dp=null;f.fan=0;f.cp=CLING;f.sz=1;if(f.hu>=0)clearInput(f.hu,true);f.g=f.s.gm;f.rate=G.rate?0:100;f.by=-1;f.hc++}continue}
