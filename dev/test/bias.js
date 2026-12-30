@@ -1,0 +1,6 @@
+// 赤と青(サッカー、バレー、チーム戦)、わくの番号(対戦、レース、バトロワ)に、有利・不利がないか。キャラは毎回ランダム: node bias.js モード 試合数 [全員同じキャラ]
+const fs=require('fs'),vm=require('vm'),D='/home/claude/fugu3/';const SND=new Proxy({},{get:(o,k)=>k==='mute'?false:()=>{},set:()=>true});
+const c=vm.createContext({SND,console,Math,performance,clearInput(){},human(){return Z},NET:{}});vm.runInContext(fs.readFileSync(D+'sim.js','utf8')+'\n'+fs.readFileSync(D+'modes.js','utf8').split('// ---------- 見た目')[0].replace("'use strict';",''),c);
+c.M=process.argv[2];c.N=+process.argv[3];c.SAME=+process.argv[4]||0;
+vm.runInContext(`const T=M==='t',m=T?0:+M;let r=0,b=0,d=0,sr=0,sb=0;const P=Array(8).fill(0),Q=Array(8).fill(0);for(let n=0;n<N;n++){const X=Math.random()*CH.length|0;G={mode:m,stage:n%2,rule:T?0:1,stock:2,time:1,rate:1,kb:1,uc:1,lv:1,team:T?1:0,stm:1,vp:3};W=world([...Array(m===2||m===4?4:8)].map(()=>({c:SAME?X:Math.random()*CH.length|0,r:'cpu'})));while(!W.over&&W.t<15000)step();if(W.sc){sr+=W.sc[0];sb+=W.sc[1];W.sc[0]>W.sc[1]?r++:W.sc[1]>W.sc[0]?b++:d++}else if(T){W.tm[W.order[0].i]?b++:r++}W.order.forEach((f,k)=>{P[f.i]+=k===0;Q[f.i]+=k+1})}
+console.log(M,SAME?'全員同じキャラ':'ランダム',N+'試合','赤',r,'青',b,'引き分け',d,'点',sr,sb,'わくごとの1位',P.join(' '),'平均順位',Q.map(q=>(q/N).toFixed(1)).join(' '))`,c);

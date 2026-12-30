@@ -2,6 +2,7 @@
 // ===== オンライン =====  部屋主の端末が試合を計算し、全員の「presence」で状態と入力をやりとりする
 // 部屋主 → h: 部屋の設定と進行, s: 試合の状態   参加者 → u: 名前とキャラ, i: 発射の記録(通し番号つき)
 const NET={ns:null,room:null,host:false,code:'',hp:null,me:null,h:null,m:-1,n:0,ax:0,ay:0,k:0,hist:{},q:0,le:0,seen:0,order:[],inp:{},gone:{}};
+const VER='00d2352b'; // ゲームの版(build.py が、中身から作った印に入れかえる)。版がちがう部屋には入れない
 const num=(v,a,b,d=0)=>typeof v==='number'&&isFinite(v)?clamp(v,a,b):d,int=(v,a,b)=>Math.round(num(v,a,b,a)),str=(v,n)=>typeof v==='string'?[...v].slice(0,n).join(''):'';
 const r1=v=>Math.round(v*10)/10,r2=v=>Math.round(v*100)/100;
 const swallow=p=>p&&p.catch&&p.catch(()=>{});
@@ -15,6 +16,7 @@ async function joinRoom(code,host){const msg=t=>$('onMsg').textContent=t;if(NET.
  for(let tr=0;tr<4;tr++){const c=host?String(Math.floor(R(1000,9999))):code;let r;try{r=await(ns.p2p?ns.join(c,host):ns.join('fugu-'+c))}catch(e){if(host&&e&&e.taken)continue;if(e&&e.why){msg(e.why);return}msg('部屋に入れませんでした。少し待ってからもう一度ためしてください。');return}
   let hp;for(let i=0;i<(host?6:28)&&!hp;i++){await wait(180);hp=hostPeer(r)}
   if(host&&hp){swallow(r.leave());continue}if(!host&&!hp){swallow(r.leave());msg(`部屋 ${c} は見つかりませんでした。`);return}
+  if(!host&&hp.presence.h.v!==VER){swallow(r.leave());msg('部屋主とゲームの版がちがうので入れません。2人とも、ページを開き直してください。');return}
   Object.assign(NET,{room:r,host,code:c,hp:hp?hp.peer:null,m:-1,h:null,order:[],inp:{},gone:{},s:null,sig:'',hs:'',rd:0,ed:0});msg('');
   sendU();
   if(host)NET.h={ph:'lobby',m:0};else NET.h=readH(hp.presence.h);
@@ -39,7 +41,7 @@ function members(){const ps=NET.room.peers(),L=ps.filter(p=>p.presence&&p.presen
  return NET.order.map(i=>L.find(p=>p.peer===i)).filter(Boolean)}
 function slotsNow(){const s=members().slice(0,8).map(p=>({p:p.peer,c:int(p.presence.u.c,-1,CH.length-1),n:str(p.presence.u.n,10)||'ななし',r:NET.h&&int(p.presence.u.r,0,1e9)===NET.h.m+1?1:undefined}));while(s.length<cfg.fill)s.push({p:null,c:-1,n:'CPU'});return s}
 function readH(h){if(!h||typeof h!=='object')return null;const g=h.g||{};return{ph:['lobby','play','res'].includes(h.ph)?h.ph:'lobby',m:int(h.m,0,1e9),g:{stage:int(g.stage,0,ST.length-1),rule:int(g.rule,0,1),stock:int(g.stock,1,5),time:int(g.time,1,5),rate:int(g.rate,0,1),kb:num(g.kb,.5,2,1),uc:int(g.uc,0,1),lv:int(g.lv,0,2),team:int(g.team,0,3),mode:int(g.mode,0,4),vp:int(g.vp,1,30),stm:int(g.stm,1,3)},fill:int(h.fill,0,8),sl:(Array.isArray(h.sl)?h.sl:[]).slice(0,8).map(s=>({p:typeof(s&&s.p)==='string'?s.p:null,c:int(s&&s.c,-1,CH.length-1),n:str(s&&s.n,10),r:s&&s.r===1?1:undefined})),res:(Array.isArray(h.res)?h.res:[]).slice(0,8).map(x=>int(x,0,7)),ok:(Array.isArray(h.ok)?h.ok:[]).slice(0,8).map(x=>int(x,-1,1))}}
-function pubH(){if(!NET.host||!NET.room)return;const h=NET.h;if(h.ph==='lobby')h.sl=slotsNow();if(h.ph==='res')h.ok=okNow();else delete h.ok;h.g=rules();h.fill=cfg.fill;const j=JSON.stringify(h),k=j+cfg.pub+cfg.name+members().length;if(k===NET.hs)return;NET.hs=k;swallow(NET.room.presence({h:JSON.parse(j)}));
+function pubH(){if(!NET.host||!NET.room)return;const h=NET.h;if(h.ph==='lobby')h.sl=slotsNow();if(h.ph==='res')h.ok=okNow();else delete h.ok;h.g=rules();h.fill=cfg.fill;h.v=VER;const j=JSON.stringify(h),k=j+cfg.pub+cfg.name+members().length;if(k===NET.hs)return;NET.hs=k;swallow(NET.room.presence({h:JSON.parse(j)}));
  swallow(NET.ns.presence({open:cfg.pub?{code:NET.code,n:cfg.name,c:Math.min(8,members().length),p:h.ph==='play'?1:0}:null}))}
 function onPeers(c){if(!NET.room)return;members();
  for(const p of c.left)if(!NET.gone[p.peer])NET.gone[p.peer]=setTimeout(()=>{delete NET.gone[p.peer];if(!NET.room||NET.room.peers().some(q=>q.peer===p.peer))return;if(!NET.host&&p.peer===NET.hp)leaveRoom('部屋主がいなくなったので、部屋を閉じました。');else if(NET.host&&mode==='play')for(const f of W.fs)if(f.peer===p.peer){f.peer=null;f.nm='CPU'}},5000);

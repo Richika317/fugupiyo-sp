@@ -9,7 +9,7 @@ NG='ここではオンラインを使えません。claude.ai にログインし
 for f in('main.js','net.js'):open(D+f,'w').write(rep(open(S+f).read(),NG,OK))
 a=open(S+'audio.js').read();x,y=open(S+'bgm-battle1.mp3','rb').read(),open(S+'bgm-battle2.mp3','rb').read();open(D+'battle.dat','wb').write(x+y)
 a=rep(a,"['bgm-battle1.mp3',.15,101.64868480725623,.25,.95]","['battle.dat',.15,101.64868480725623,.25,.95,[0,%d]]"%len(x));a=rep(a,"['bgm-battle2.mp3',27.68,84.70569160997732,0,.95]","['battle.dat',27.68,84.70569160997732,0,.95,[%d]]"%len(x));a=rep(a,"'bgm-battle3.mp3'","'battle3.dat'");shutil.copy(S+'bgm-battle3.mp3',D+'battle3.dat');a=rep(a,"'bgm-title2.mp3'","'title.dat'");shutil.copy(S+'bgm-title2.mp3',D+'title.dat');x,y=open(S+'bgm-battle4.mp3','rb').read(),open(S+'bgm-battle5.mp3','rb').read();open(D+'battle2.dat','wb').write(x+y);a=rep(a,"['bgm-battle4.mp3',12.8,93.7847,0,.95]","['battle2.dat',12.8,93.7847,0,.95,[0,%d]]"%len(x));a=rep(a,"['bgm-battle5.mp3',30.2,96,0,.8]","['battle2.dat',30.2,96,0,.8,[%d]]"%len(x));open(D+'audio.js','w').write(a)
-for f in('sim.js','models.js','bgm-menu.mp3','se.dat','vo.dat','icon-48.png','icon-180.png','icon-192.png','icon-512.png','manifest.json'):shutil.copy(S+f,D+f)
+for f in('sim.js','modes.js','models.js','bgm-menu.mp3','se.dat','vo.dat','icon-48.png','icon-180.png','icon-192.png','icon-512.png','manifest.json'):shutil.copy(S+f,D+f)
 shutil.copy('p2p.js',D);shutil.copy('/home/claude/t/n/node_modules/three/build/three.min.js',D+'lib/')
 j=open('node_modules/peerjs/dist/peerjs.min.js').read();open(D+'lib/peerjs.min.js','w').write(re.sub(r'\n?//# sourceMappingURL=.*','',j))
 open(D+'lib/LICENSES.txt','w').write('three.js r128\n\n'+open('/home/claude/t/n/node_modules/three/LICENSE').read()+'\n\n----\nPeerJS 1.5.5\n\n'+open('node_modules/peerjs/LICENSE').read());open(D+'.nojekyll','w').write('')
@@ -26,13 +26,21 @@ open(D+'README.md','w').write('''# 大乱闘フグぴよブラザーズSP
 - キーボード：矢印キーで飛ぶ向き、スペースでうんち（長押しで連射）
 - コントローラー：スティックで向き、A・X・R で飛ぶ、B・Y・L で撃つ、＋でポーズ。メニューも動かせます
 - 試合中はマウスが画面の外に出ません（Esc で外れます）
-- 赤い枠の外に出たら1ミス。くわしくはゲーム内の「あそびかた」へ
+- 画面の外まで飛ばされたら1ミス。くわしくはゲーム内の「あそびかた」へ
 
 キャラは96匹。ひとりでCPUと戦うことも、オンラインで最大8人で戦うこともできます。
 
+## あそびは5種類
+
+- 対戦：ふっとばして、画面の外に出したら勝ち
+- レース：同じ動きのまま、コースのゴールをめざす。後ろの人ほど速い
+- サッカー：体当たりでボールを相手のゴールへ
+- バトロワ：うんちに1発当たると脱落。枠がだんだんちぢむ
+- バレー：体当たりでボールを相手のコートに落とす
+
 ## 1つの画面でみんなで遊ぶ
 
-「みんなで」を選び、コントローラーを2〜4つつなぎます。つないだ順に1P、2P…になり、全員が準備完了（A）を押すと始まります。
+「みんなで」を選び、コントローラーを人数分（8つまで）つなぎます。足りない分はCPUを入れられます。つないだ順に1P、2P…になり、全員が準備完了（A）を押すと始まります。
 
 ## 友だちと遊ぶ
 
@@ -52,9 +60,12 @@ open(D+'README.md','w').write('''# 大乱闘フグぴよブラザーズSP
 - 効果音、歓声、実況の声：[ElevenLabs](https://elevenlabs.io/) で作成。`se.dat` と `vo.dat` はこのゲームに組み込んだデータです。取り出しての再配布はできません。
 - 使用ライブラリ：three.js、PeerJS（どちらも MIT License、`lib/LICENSES.txt`）
 ''')
+# オンラインの版の印: 試合の中身(sim, modes, net)が変わったときだけ変わる
+import hashlib
+_v=hashlib.md5(b''.join(open(S+f,'rb').read() for f in('sim.js','modes.js','net.js'))).hexdigest()[:8];_n=open(D+'net.js').read();open(D+'net.js','w').write(rep(_n,"const VER='dev'","const VER='%s'"%_v))
 # スクリプトの住所に中身の印をつけて、古い版と新しい版が混ざらないようにする
 import hashlib
 h=open(D+'index.html').read()
-for f in('sim.js','models.js','net.js','main.js','audio.js','p2p.js'):
+for f in('sim.js','modes.js','models.js','net.js','main.js','audio.js','p2p.js'):
     v=hashlib.md5(open(D+f,'rb').read()).hexdigest()[:8];assert h.count('src="%s"'%f)==1,f;h=h.replace('src="%s"'%f,'src="%s?v=%s"'%(f,v))
 open(D+'index.html','w').write(h)
