@@ -50,7 +50,7 @@ const CH=[
  mk('ゾウ','はなで打ち上げ','当てると真上に打ち上げる。重くて反動は弱い',{pw:1.083,lift:1,wt:1.33,kick:0.7,pr:34,rg:0.828,air:0.456,ram:1.196,gm:3,pd:1.085,rd:1.085}),
  mk('うし','とっしんうんち','ほかのうんちを消しながら進む。撃って突進してから0.5秒は、うんちをくらっても無敵',{pw:1,prc:1,ram:1.1,wt:1.23,rg:0.671,pr:35,air:0.37,kick:0.7,gm:3,pd:0.931,rd:0.931}),
  mk('ハリネズミ','全方位うんち','12方向に、いっぺんに飛ばす。たまるのは遅い',{wt:0.90,cnt:12,way:.5236,pw:0.29,pr:18,rg:0.686,air:0.377,thorn:1,kick:0.852,gm:9,ram:0.97,pd:0.973,rd:0.973}),
- mk('ねずみ','チーズ','当てた相手にチーズがつく。3秒のあいだ、うんちが全部そこへ曲がっていく',{kick:1.45,wt:0.73,pr:17,pw:0.56,cd:7,rg:2.487,air:1.369,cheese:1,ram:0.897,gm:6,pd:0.984,rd:0.984}),
+ mk('ねずみ','チーズ','当てた相手にチーズがつく。3秒のあいだ、うんちが全部そこへ曲がっていく',{kick:1.45,wt:0.73,pr:17,pw:.46,cd:7,rg:1.7,air:.94,cheese:1,ram:0.897,gm:5,pd:.72,rd:0.984}),
  mk('リス','うんちドリル','うんちが地面にうまる(4個まで)。ふむとドリルになって爆発。落ちるときは、横へすべって飛ぶ',{glide:1,cd:4,gm:7,pw:0.482,pr:16,sh:1.35,rg:2.022,air:1.112,wt:0.86,nut:1,kick:1.227,ram:0.896,pd:1.03,rd:1.03}),
  mk('カピバラ','うんちのせ','うんちを当てるたび、頭にうんちがのる。3つで、巨大うんちが相手を追いかけて落ちる',{root:.72,wt:1.11,pw:1.016,kick:0.7,mikan:1,rg:0.913,air:0.503,ram:1.118,gm:4,pd:1.016,rd:1.016}),
  mk('アライグマ','うんちどろぼう','当てると相手のうんちを1個うばう',{drain:1,pw:0.843,wt:1.01,rg:1.311,air:0.722,kick:0.973,ram:0.944,gm:5}),
@@ -59,13 +59,13 @@ const CH=[
  mk('カメ','こうらにこもる','少しのあいだ撃たないと、こうらに入る。ぶつかった相手をはね返す',{pw:0.714,def:.76,stn:.55,wt:0.95,kick:0.742,rg:0.747,shell:1,air:0.879,ram:0.939,pd:1.02,rd:1.02}),
  mk('ワニ','デスロール','せまい範囲に5つ飛ばす。体当たりで、かみついて回り、5回続けてダメージ。ふっとびは弱い',{roll2:1,wt:1.21,cnt:5,way:.13,pw:0.412,pr:17,rg:0.51,air:0.51,cd:20,kick:0.77,ram:1.205,pd:0.931,rd:0.873}),
  mk('きょうりゅう','ばくはつうんち','地面か相手に当たると大爆発。広い範囲の相手をまとめて攻撃する',{pw:1,boom:1,cd:20,rg:0.707,air:0.388,wt:1.34,sh:.9,kick:0.7,ram:1.1,pd:0.986,rd:0.986}),
- mk('クジラ','しおふき','頭からもふき上げる。上で分かれて、ふつうのうんち3こと、ダメージだけの小さいうんち7こがふる',{spout:1,wt:1.36,kick:0.7,pw:1.072,rg:0.295,air:0.393,ram:1.179,gm:4,pd:0.861,rd:0.88}),
+ mk('クジラ','しおふき','頭からもふき上げる。上で分かれて、ふつうのうんち3こと、ダメージだけの小さいうんち7こがふる',{spout:1,wt:1.36,kick:0.7,pw:1.072,rg:.24,air:.32,ram:1.179,gm:4,pd:.7,rd:.75}),
  mk('サメ','かそくうんち','うんちがはじめはとても遅く、20秒でものすごく速くなる。ミスするともどる',{pw:1,wt:1.24,acc:1,sh:1,ram:1.1,rg:0.434,air:0.434,kick:1.12,gm:3}),
  mk('タコ','ひきよせ','当てた相手を自分のほうへ引っぱる。そのあいだに体当たりすると、1.3倍ふっとぶ',{pw:1.037,pull:1,wt:1.03,rg:1.03,air:1.03,kick:1.059,ram:1.028,gm:5,pd:1.01,rd:1.01}),
  mk('クラゲ','ビリビリ','当てると長くしびれさせる。落下はゆっくり',{zap:1.7,pw:0.928,gr:.78,air:2.169,rg:1.447,wt:0.89,kick:0.9,ram:0.95,gm:9}),
  mk('カニ','はさみうち','2列ならべて飛ばす。横に撃つと速くて弱い。たてに撃つと、とてもおそいが、少し大きくて強い',{twin:1,pw:0.702,pr:22,rg:0.996,wt:0.89,air:1.244,kick:1.07,ram:0.907,gm:6}),
  mk('てんとうむし','まわる護衛','うんちが自分のまわりを回って守る。2個まで。1個につき、2回当たると消える',{orb:1,pr:24,pw:0.831,wt:0.70,air:2.6,rg:1.182,kick:1.163,gm:7,ram:0.95,pd:1.12,rd:1.12}),
- mk('ハチ','さすうんち','小さくて速いうんちが、相手を追いかける',{hom:.03,sh:1.25,pr:15,pw:0.976,air:2.579,rg:1.173,wt:0.70,kick:1.45,ram:0.942,gm:7,pd:1.028,rd:1.028}),
+ mk('ハチ','さすうんち','小さくて速いうんちが、相手を追いかける',{hom:.03,sh:1.25,pr:15,pw:.92,air:2.579,rg:1.173,wt:0.70,kick:1.45,ram:0.942,gm:7,pd:.9,rd:1.028}),
  mk('オウム','おうむがえし','撃った向きを3回前までおぼえている。撃つと、2回前と3回前の向きにも、いっしょに1こずつ出る',{memo:1,pw:0.65,air:1.05,rg:0.48,wt:0.88,kick:1.095,ram:0.929,gm:4,pd:0.75}),
  mk('フラミンゴ','くねくねうんち','波のように曲がるうんち。ボタンを1秒長押ししてから出すと、2つが交差しながら飛ぶ',{hold:2,pw:1.061,wave:1,sh:.9,wt:0.97,air:1.541,rg:0.7,kick:0.99,ram:0.99,gm:5,pd:1.04,rd:1.04}),
  mk('シカ','しょうげき波','ウンキャンすると、まわりの相手をふっとばす。3.5秒に1回使える',{pw:1,ucd:.5,wt:1.13,kick:1.12,shock:1,rg:0.797,air:0.439,ram:1.1,gm:4,pd:0.98,rd:0.98}),
@@ -358,14 +358,14 @@ function movePoo(p){const o=ownerOf(p),s0=o?o.s:CH[0],age=p.age;
  if(s0.magic&&age===24){let t=null,bd=1100;for(const f of W.fs)if(!al(f.i,p.o)&&!f.dead&&!f.out){const d=Math.hypot(f.x-p.x,f.y-p.y);if(d<bd){bd=d;t=f}}if(t){for(const c of['#c99bff','#ffffff'])burst(p.x,p.y,8,c,3,{g:0});const v=Math.hypot(p.vx,p.vy);p.x=clamp(t.x-t.face*(rad(t)+95),B.l+40,B.r-40);p.y=clamp(t.y-14,B.t+40,B.b-40);const a=Math.atan2(t.y-p.y,t.x-p.x);p.vx=Math.cos(a)*v;p.vy=Math.sin(a)*v;for(const c of['#c99bff','#ffe45c'])burst(p.x,p.y,8,c,3,{g:0})}} // マジシャン
  if(s0.turn&&age===26){let t=null,bd=900;for(const f of W.fs)if(!al(f.i,p.o)&&!f.dead&&!f.out){const d=Math.hypot(f.x-p.x,f.y-p.y);if(d<bd){bd=d;t=f}}if(t){const v=Math.hypot(p.vx,p.vy)*1.15,a=Math.atan2(t.y-p.y,t.x-p.x);p.vx=Math.cos(a)*v;p.vy=Math.sin(a)*v;burst(p.x,p.y,4,'#ffffff',2,{g:0})}}
  if(s0.split&&age===30&&!p.sp){p.l=0;if(!W.guest&&o)for(const k of[-.38,0,.38]){const q=spawnPoo(o,Math.atan2(p.vy,p.vx)+k,(p.m||1)*.68,0,0,20);q.x=p.x;q.y=p.y;q.sp=1;q.age=31}burst(p.x,p.y,8,COL[p.o],4);return}
- if(s0.cheese){const t=W.fs.find(f=>f.ch>0&&f.co===p.o&&!f.dead&&!f.out);if(t){const v=Math.hypot(p.vx,p.vy);let e=Math.atan2(t.y-p.y,t.x-p.x)-Math.atan2(p.vy,p.vx);e=Math.atan2(Math.sin(e),Math.cos(e));const n=Math.atan2(p.vy,p.vx)+clamp(e,-.06,.06);p.vx=Math.cos(n)*v;p.vy=Math.sin(n)*v}}
+ if(s0.cheese){const t=W.fs.find(f=>f.ch>0&&f.co===p.o&&!f.dead&&!f.out);if(t){p.cz=1;const v=Math.hypot(p.vx,p.vy);let e=Math.atan2(t.y-p.y,t.x-p.x)-Math.atan2(p.vy,p.vx);e=Math.atan2(Math.sin(e),Math.cos(e));const n=Math.atan2(p.vy,p.vx)+clamp(e,-.06,.06);p.vx=Math.cos(n)*v;p.vy=Math.sin(n)*v}}
  if(s0.mine){p.vx*=.95;p.vy=p.vy*.95+Math.sin(p.a)*.012}
  if(s0.grow)p.r=Math.min(50,17+age*.5);
  const hm=s0.last&&p.r>60?.022:s0.hom;if(hm&&age>8&&age<(s0.last?260:170)){let t=null,bd=s0.last?1200:620;for(const f of W.fs)if(!al(f.i,p.o)&&!f.dead&&!f.out){const d=Math.hypot(f.x-p.x,f.y-p.y);if(d<bd){bd=d;t=f}}if(t){const v=Math.hypot(p.vx,p.vy),a=Math.atan2(p.vy,p.vx);let e=Math.atan2(t.y-p.y,t.x-p.x)-a;e=Math.atan2(Math.sin(e),Math.cos(e));const n=a+clamp(e,-hm,hm);p.vx=Math.cos(n)*v;p.vy=Math.sin(n)*v}}
  if(s0.boo&&!(s0.nk&&p.r===30)&&age>20&&o&&!o.dead&&!o.out){const dx=o.x-p.x,dy=o.y-p.y,d=Math.hypot(dx,dy)||1;p.vx=(p.vx+dx/d*.5)*.985;p.vy=(p.vy+dy/d*.5)*.985;if(age>34&&d<RAD+p.r){p.l=0;if(!W.guest)o.g=Math.min(o.s.gm,o.g+.5)}}
  if(!s0.ghost&&!(s0.bomb&&p.r===46))for(const s of W.sol)if(Math.abs(p.x-s.x)<s.w+8&&p.y>s.y-10&&p.y<s.y+s.h+10){
   const top=p.vy>0&&p.y<s.y+(p.age<4?30:16)&&Math.abs(p.x-s.x)<s.w;
-  if(p.st===4&&s.thin)continue; // 巨大みかんは、うすい板を通りぬける
+  if(s.thin&&(p.st===4||s0.cheese&&p.cz||s0.spout||s0.hom&&age>8))continue; // うすい板を通りぬける: 巨大みかん、チーズへ曲がるうんち、クジラのしずく、ハチの追いかけるうんち(板で止まると、戦場でだけとても弱くなるため)
   if(top&&s0.bury){p.st=1;p.age=0;p.y=s.y-3;p.vx=p.vy=0;const L=W.ps.filter(q=>q.o===p.o&&q.st===1&&q.l>0);if(L.length>4)L[0].l=0;return}
   if(top&&s0.nut){p.st=3;p.age=0;p.y=s.y-3;p.vx=p.vy=0;const L=W.ps.filter(q=>q.o===p.o&&q.st===3&&q.l>0);if(L.length>4)L[0].l=0;return}
   if(top&&s0.roll){p.st=2;p.y=s.y-p.r*.62;p.vx=(sg(p.vx)||1)*clamp(Math.abs(p.vx),3.4,6);p.vy=0;return}
