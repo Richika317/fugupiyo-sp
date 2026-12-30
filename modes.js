@@ -30,7 +30,7 @@ function vbMove(b,sim){b.vy+=.09*vbS(b);b.vx*=.997;const x0=b.x;b.x+=b.vx;if(!si
 function vbTouch(b,x,y,vx,vy,s){const dx=b.x-x,dy=b.y-y,d=Math.hypot(dx,dy)||1,nx=dx/d,ny=dy/d,a=b.vx*nx+b.vy*ny,o=vx*nx+vy*ny;if(o-a<=0)return 0;const q=Math.max(o*1.12*(1+(s.ram-1)*.4)+Math.max(0,-a)*.5,5.4)*(vbS(b)**.6);b.vx+=nx*(q-a);b.vy+=ny*(q-a)-(ny<.3?.9:0);capB(b,16*vbS(b));return o-a}
 function vbStep(){const b=W.bl;if(W.over)return;if(W.gt>0){goalWait();return}if(W.cd>49)return;recRp();const land=vbMove(b);
  for(const f of W.fs){if(f.dead||f.out)continue;const dx=b.x-f.x,dy=b.y-f.y,d=Math.hypot(dx,dy)||1,m=rad(f)+BALL;if(d>=m)continue;b.x=f.x+dx/d*m;b.y=f.y+dy/d*m;const v=vbTouch(b,f.x,f.y,f.vx,f.vy,f.s);if(!v)continue;f.vx-=dx/d*v*.2;f.vy-=dy/d*v*.2;ballHit(b,f.i);ev(v>8?14:3,b.x-dx/d*BALL,b.y-dy/d*BALL,f.i)}
- if(land&&b.y>=-BALL-1)point(b.x<0?1:0)}
+ if(b.y>-BALL)b.y=-BALL;if(land&&b.y>=-BALL-1)point(b.x<0?1:0)}
 function netWall(f){const t=W.tm[f.i],q=rad(f)+5;if(t?f.x<q:f.x>-q){f.x=t?q:-q;if(t?f.vx<0:f.vx>0)f.vx*=-.4}}
 // ---------- 得点とリプレイ(サッカーとバレー) ----------(ユーザーの希望)  決まった所(GTC)→リプレイ→仕切り直し。W.gt は残りのフレーム。リプレイは、それぞれの端末が自分で覚えておいた場面(RP.L)を見せる
 const ballG=()=>G.mode===2||G.mode===4,GTC=58,RPS=36,RPK=.42,RPH=26,RPN=()=>G.mode===4?115:170,GTT=()=>GTC+RPN()-RPS+Math.ceil(RPS/RPK)+RPH;
@@ -103,7 +103,7 @@ function soccStep(){const b=W.bl;if(W.over)return;if(W.gt>0){goalWait();return}
  if(W.cd>49)return;recRp();ballMove(b);
  for(const f of W.fs){if(f.dead||f.out)continue;const dx=b.x-f.x,dy=b.y-f.y,d=Math.hypot(dx,dy)||1,m=rad(f)+BALL;if(d>=m)continue;const nx=dx/d,ny=dy/d;b.x=f.x+nx*m;b.y=f.y+ny*m;const v=(f.vx-b.vx)*nx+(f.vy-b.vy)*ny;if(v<=0)continue; // 体当たり: 速いほど、よく飛ぶ
   const k=v*(.86+.25*(f.s.ram-1))*Math.min(1.15,f.s.wt**.3);b.vx+=nx*k;b.vy+=ny*k-(v>3?1.1:0);f.vx-=nx*v*.35;f.vy-=ny*v*.35;ballHit(b,f.i);if(v>3)ev(v>8?14:3,b.x-nx*BALL,b.y-ny*BALL,f.i)}
- /* うんちは、ボールを通りぬける(ユーザーの希望: タックルだけ当たる) */capB(b,15);
+ /* うんちは、ボールを通りぬける(ユーザーの希望: タックルだけ当たる) */capB(b,15);if(b.y>-BALL)b.y=-BALL; /* 人に上から押されても、床にめりこまない */
  if(Math.abs(b.x)>GX+BALL*.55&&b.y>-GY-20){point(b.x>0?0:1);return}
  // 同点で時間切れなら、延長1分(先に入れたほうが勝ち)
  if(W.tl>0&&--W.tl===0){if(W.sc[0]===W.sc[1]&&!W.gd){W.gd=1;W.tl=3600}else soccEnd()}}
@@ -115,7 +115,8 @@ function modeIn(a){if(!Array.isArray(a))return;if(G.mode===3){W.rt=int(a[0],0,1e
 function modeGuest(){if(G.mode===3){if(W.cd<50&&!W.over)W.rt++;return}if(G.mode===1){if(W.cd<50&&!W.over)W.rt++;W.top=raceOrd()[0].i;rubber();for(const f of W.fs)if(!(f.hu>=0)&&f.gd>0)f.gd--}else if(!W.over&&!(W.gt>0)){recRp();if(W.cd<50)G.mode===4?vbMove(W.bl):ballMove(W.bl)}else if(W.gt>1)W.gt--}
 // ---------- CPU ----------
 // 反動 (ux,uy) で飛んだら、どこに着くか。ux==null なら、今の勢いのまま。hit(x,y,vx,vy,t) が true を返したら、そこで止まる
-function mfly(f,ux,uy,S,T,hit){let au=0;const g=G0*f.s.gr*(f.fl>0?.45:1),r=rad(f),k=kickOf(f);let x=f.x,y=f.y,vx=f.vx,vy=f.vy,wall=0,t0=0;if(ux!=null){vx=ux*k*f.s.side;vy=uy*k*(uy<0?f.s.up:1);t0=BRACE}
+let MFN=0,MFT=-1; // このフレームで、CPUが何回先読みしたか。多すぎたら、のこりのCPUは次のフレームで考える(カクつかないように)
+function mfly(f,ux,uy,S,T,hit){MFN++;let au=0;const g=G0*f.s.gr*(f.fl>0?.45:1),r=rad(f),k=kickOf(f);let x=f.x,y=f.y,vx=f.vx,vy=f.vy,wall=0,t0=0;if(ux!=null){vx=ux*k*f.s.side;vy=uy*k*(uy<0?f.s.up:1);t0=BRACE}
  for(let t=1;t<=T;t++){vy+=g;if(f.s.glide)[vx,vy]=glide(f,vx,vy);const y0=y,x0=x;x+=vx;y+=vy;if(y<B.t+70||Math.abs(x)>B.r-60&&ballG())return{pit:1,x,y,t:t+t0,wall};if(G.mode===4){const q=r+5;if(W.tm[f.i]?x<q:x>-q){x=W.tm[f.i]?q:-q;vx*=-.4}}
   if(W.gm)for(const p of W.gm)if(p[0]==='pad'&&Math.abs(x-p[1])<PADW&&vy>0&&y0<p[2]-r+2&&y>=p[2]-r-2){y=p[2]-r-4;vy=-13;vx=clamp(vx,3.6,7)}
   for(const s of S){let sx=s.x,sy=s.y;if(s.mv)[sx,sy]=s.mv(W.t+t0+t);if(Math.abs(x-sx)>=s.w+r*.75)continue;
@@ -129,7 +130,7 @@ const hasG=f=>f.g>=f.s.cost;
 function mfire(f,ux,uy,e){const n=Math.atan2(-uy,-ux)+R(-e,e);return{fire:true,ax:Math.cos(n),ay:Math.sin(n),ch:f.s.hold?.35:0}}
 function modeThink(f){if(f.br>0||f.frz>0||f.fin)return Z;f.hold=0;const lv=G.lv,a=f.ai;if(f.stun>0)return f.uc<=0&&f.stun>[50,30,18][lv]&&Math.random()<[.02,.06,.15][lv]?{fire:true,ax:G.mode===1?-.75:R(-1,1),ay:.7}:Z;
  if(Math.hypot(f.vx,f.vy)>.6){a.id=0;a.li=[75,50,32][lv]*R(.4,1.25)}else a.id=(a.id||0)+1;a.cool--;if(f.cool||!hasG(f)||W.gt>0)return Z;
- const c=a.cool>0?Z:modeAI(f,lv,a);return c.fire||a.id<(a.li??30)||f.g<Math.min(f.s.gm,f.s.cost+1)-.05||G.mode===1?c:fidget(f,lv,a)}
+ if(MFT!==W.t){MFT=W.t;MFN=0}if(MFN>40&&a.cool<=0)return Z;const c=a.cool>0?Z:modeAI(f,lv,a);return c.fire||a.id<(a.li??30)||f.g<Math.min(f.s.gm,f.s.cost+1)-.05||G.mode===1?c:fidget(f,lv,a)}
 const modeAI=(f,lv,a)=>G.mode===4?vbThink(f,lv,a):G.mode===3?brThink(f,lv,a):G.mode===1?raceThink(f,lv,a):soccThink(f,lv,a);
 // ずっと止まっているCPUをなくす(ユーザーの希望): 出番がないときも、持ち場のまわりを動きまわる。サッカーはボールについていき、バレーは自分の場所の近く、バトロワは枠のまん中より
 function fidget(f,lv,a){const S=W.sol,t=W.tm?W.tm[f.i]:0;let tx,lim=1e9;if(G.mode===3){const q=brBox();tx=clamp(f.x*.6+R(-330,330),q.l+70,q.r-70)}

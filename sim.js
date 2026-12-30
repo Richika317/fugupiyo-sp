@@ -233,11 +233,13 @@ function setV(f,vx,vy){const m=Math.hypot(vx,vy);if(m>MAXV){vx*=MAXV/m;vy*=MAXV/
 // ％がたまるほど強く飛び(上限100%)、動けない時間も長くなる
 // あたえる％: うんち(ばくはつなども)は撃った人の pd 倍、体当たり(キリンの頭突きも)は rd 倍。ふっとばしは変わらない
 let DK='pd';const dmgOf=(by,d)=>{const a=W.fs.find(o=>o.i===by);return a?d*a.s[DK]:d};
+// ストック制が長引いたら、少しずつふっとびやすくする(重い動物どうしや100％固定で、いつまでも終わらないのを防ぐ)。％がたまるなら3分、100％固定なら1分半から。最大2.5倍
+const LATE=()=>G.rate?10800:5400,late=()=>G.mode||G.rule||W.demo?1:1+clamp((W.t-LATE())/3600*.35,0,1.5);
 function knock(f,nx,ny,k,by,dmg,zap=1){if(f.gd>0&&G.mode===1)return; /* レースの逆転モード中は、ふっとばない */if(f.th>0||f.dr>0||f.dl>0)return; // トラ: 追いうちの間は、何もくらわない(ユーザーの希望)。ワニのデスロール中の2匹も、ほかからは何もくらわない
  if(G.mode===1&&DK==='pd'&&by===W.top)k*=TOPK; // レース: 1位のうんちは、ふっとばしがとても弱い(ユーザーの希望)
  dmg*=1+.1*(f.nd||0); // ヤマアラシの針
  dmg=dmgOf(by,dmg);if(f.s.armor&&f.n){k*=.8;dmg*=.8}k/=f.s.big?1+(f.sz-1)*.5:1+(f.sz-1)*.6;if(f.fl>0)k/=.7;if(ny>0&&W.fs.some(o=>o.i===by&&o.s.down))k*=1.5; // カンガルー: 下へ飛ばすときは1.5倍
- if(G.rate)f.rate=Math.min(150,Math.round((f.rate+dmg*.56)*10)/10);k*=(G.rate?.52+f.rate*.0101:1)*G.kb/f.s.wt*(f.on?f.s.root:1);f.stun=Math.round(clamp(3+k*2.9,5,80)*zap*f.s.stn);f.hs=k<4?0:Math.round(clamp(2+k*.4,4,9)); // ヒットストップは当たった本人だけ
+ if(G.rate)f.rate=Math.min(150,Math.round((f.rate+dmg*.56)*10)/10);k*=(G.rate?.52+f.rate*.0101:1)*G.kb*late()/f.s.wt*(f.on?f.s.root:1);f.stun=Math.round(clamp(3+k*2.9,5,80)*zap*f.s.stn);f.hs=k<4?0:Math.round(clamp(2+k*.4,4,9)); // ヒットストップは当たった本人だけ
  setV(f,f.vx*.25+nx*k,f.vy*.25+ny*k);f.hitT=34;f.cl=0;f.by=by;f.on=null;f.hc++;f.cb=0;f.hold=0;if(f.s.armor&&f.n&&G.rate&&f.rate>50){f.n=0;ev(8,f.x,f.y)}}
 // ふっとばさない玉: ％と、ごく短いしびれだけ。相手の速さも足場もそのまま
 let RL=false;function graze(f,by,dmg){if(f.th>0||!RL&&(f.dr>0||f.dl>0))return;dmg*=1+.1*(f.nd||0);dmg=dmgOf(by,dmg);if(f.s.armor&&f.n)dmg*=.8;if(G.rate)f.rate=Math.min(150,Math.round((f.rate+dmg*.56)*10)/10);f.stun=Math.max(f.stun,Math.round(5*f.s.stn));f.by=by;f.hc++;f.cb=0;if(f.s.armor&&f.n&&f.rate>50){f.n=0;ev(8,f.x,f.y)}}
