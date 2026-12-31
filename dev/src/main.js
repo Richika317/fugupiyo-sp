@@ -343,9 +343,19 @@ function padNav(sc,dx,dy){const L=[...sc.querySelectorAll('button,input[type=ran
   else{go=dy>0?q.top-a.bottom:a.top-q.bottom;side=Math.max(0,q.left-a.right,a.left-q.right);if((q.top+q.height/2-a.top-a.height/2)*dy<=2)continue}
   const c=dx?Math.abs(q.top+q.height/2-a.top-a.height/2):Math.abs(q.left+q.width/2-a.left-a.width/2),d=Math.max(0,go)+side*3+c*.35;if(d<md){md=d;m=e}}
  if(m){padMark(m);SND.hov()}else if(dy&&sc.classList.contains('dlg'))sc.scrollBy(0,dy*130)} // 行き先のボタンがなければ、長い説明を上下に動かす
-function padPoll(){if(ptPoll()){PAD.scope=null;PAD.was={};PAD.q=null;PAD.hold=PAD.x=PAD.y=0;if(PAD.el){PAD.el.classList.remove('padon');PAD.el=null}return}let P=null;try{for(const p of navigator.getGamepads?navigator.getGamepads():[])if(p&&p.connected&&p.buttons.length>5){const on=p.buttons.some(b=>b.pressed)||Math.hypot(p.axes[0]||0,p.axes[1]||0)>.4;if(on||!P)P=p;if(on)break}}catch(e){}
+// ゲームキューブのコントローラーを、接続タップ(PCモード)でつないだとき。ボタンの番号がふつうとちがうので、ふつうの並び(0=A 1=B 2=X 3=Y 6=L 7=R 5=Z 9=スタート 12〜15=十字)に直す
+// 数字は SDL_GameControllerDB の Windows の欄から。[A,B,X,Y]。残りは同じ: L=4 R=5 Z=7 スタート=9 十字=12上 13右 14下 15左、L と R の深さは axes 3, 4
+// タップは、何もささっていない口も「つながっている」と言うので、1回でもボタンが押された口だけを数える
+const GCT={'0079:1843':[1,2,0,3],'0079:1844':[1,2,0,3],'0079:1845':[1,0,2,3],'0079:1846':[1,0,2,3],'0079:1847':[1,0,2,3],'1a34:f705':[2,3,1,0]},gcOn=new Set();
+const gcKey=p=>{if(p.mapping==='standard')return'';const m=/vendor:\s*([0-9a-f]{4}).*product:\s*([0-9a-f]{4})/i.exec(p.id)||/^([0-9a-f]{4})-([0-9a-f]{4})-/i.exec(p.id);return m?(m[1]+':'+m[2]).toLowerCase():''};
+function padList(){const L=[],now=new Set();for(const p of navigator.getGamepads?navigator.getGamepads():[]){if(!p||!p.connected||p.buttons.length<6)continue;const g=GCT[gcKey(p)];if(!g){L.push(p);continue}
+  now.add(p.index);const b=n=>!!(p.buttons[n]&&p.buttons[n].pressed),a=n=>p.axes[n]||0;if(p.buttons.some(q=>q.pressed))gcOn.add(p.index);if(!gcOn.has(p.index))continue;
+  const o=Array(17).fill(false);g.forEach((n,k)=>{o[k]=b(n)});o[5]=b(7);o[6]=b(4)||a(3)>.2;o[7]=b(5)||a(4)>.2;o[9]=b(9);o[12]=b(12);o[13]=b(14);o[14]=b(15);o[15]=b(13);
+  L.push({gc:true,id:p.id,index:p.index,connected:true,axes:[a(0),a(1)],buttons:o.map(v=>({pressed:v,value:+v}))})}
+ for(const i of gcOn)if(!now.has(i))gcOn.delete(i);return L}
+function padPoll(){if(ptPoll()){PAD.scope=null;PAD.was={};PAD.q=null;PAD.hold=PAD.x=PAD.y=0;if(PAD.el){PAD.el.classList.remove('padon');PAD.el=null}return}let P=null;try{for(const p of padList()){const on=p.buttons.some(b=>b.pressed)||Math.hypot(p.axes[0]||0,p.axes[1]||0)>.4;if(on||!P)P=p;if(on)break}}catch(e){}
  if(!P||!document.hasFocus()){PAD.x=PAD.y=PAD.hold=0;PAD.q=null;return}
- const nin=/057e|nintendo|joy-con|pro controller/i.test(P.id),d=k=>{const n=nin&&k<4?k^1:k;return!!(P.buttons[n]&&P.buttons[n].pressed)},E=n=>d(n)&&!PAD.was[n],any=L=>L.some(E);let x=P.axes[0]||0,y=P.axes[1]||0;if(Math.hypot(x,y)<.35)x=y=0;if(d(14))x=-1;if(d(15))x=1;if(d(12))y=-1;if(d(13))y=1;
+ const nin=!P.gc&&/057e|nintendo|joy-con|pro controller/i.test(P.id),d=k=>{const n=nin&&k<4?k^1:k;return!!(P.buttons[n]&&P.buttons[n].pressed)},E=n=>d(n)&&!PAD.was[n],any=L=>L.some(E);let x=P.axes[0]||0,y=P.axes[1]||0;if(Math.hypot(x,y)<.35)x=y=0;if(d(14))x=-1;if(d(15))x=1;if(d(12))y=-1;if(d(13))y=1;
  const sc=padScope(),now=performance.now(),hit=[...Array(16).keys()].some(E);if(hit||x||y){document.body.classList.add('pad');if(hit)try{audio()}catch(e){}}
  if(sc!==PAD.scope){PAD.at=now;if(PAD.el){PAD.el.classList.remove('padon');PAD.el=null}PAD.nav=now+250}
  if(!sc){PAD.scope=null;PAD.x=x;PAD.y=y;if(x||y||hit){KY.on=true;KY.at=now;if(mouse.on){mouse.on=false;curUI()}}
@@ -371,8 +381,8 @@ function human(i,f){if(W.party)return ptHuman(i,f);if(!i&&PAD.hold&&!(f.s.hold&&
 // ---------- みんなで(1つの画面で8人まで。Chrome は 155 から8つまで見える。その前は4つまで。コントローラーだけ) ----------
 // つないだ順に 1P, 2P…。PT.s[番号]={gp:コントローラーの番号, c:キャラ, ok:準備完了, x,y,q,hold:試合中の操作}
 const PT={s:Array(8).fill(null),ord:[],at:0,go:0,last:0,c:[0,1,2,3,4,5,6,7]},ptCap=()=>[0,4,8][cfg.pf]||0,ptN=()=>cfg.pf===2||PT.s.slice(4).some(p=>p)?8:4; // ptCap: CPUを何匹まで入れるか。ptN: わくの数
-const ptAll=()=>{const m=new Map();try{for(const p of navigator.getGamepads?navigator.getGamepads():[])if(p&&p.connected&&p.buttons.length>5)m.set(p.index??0,p)}catch(e){}return m};
-const ptD=P=>{const nin=/057e|nintendo|joy-con|pro controller/i.test(P.id);return k=>{const n=nin&&k<4?k^1:k;return!!(P.buttons[n]&&P.buttons[n].pressed)}};
+const ptAll=()=>{const m=new Map();try{for(const p of padList())m.set(p.index??0,p)}catch(e){}return m};
+const ptD=P=>{const nin=!P.gc&&/057e|nintendo|joy-con|pro controller/i.test(P.id);return k=>{const n=nin&&k<4?k^1:k;return!!(P.buttons[n]&&P.buttons[n].pressed)}};
 const ptWas=P=>{const d=ptD(P),w={};for(let n=0;n<16;n++)w[n]=d(n);return w};
 const ptOn=()=>PT.s.filter(p=>p&&!p.lost);
 function ptPoll(){const m=ptAll();PT.ord=PT.ord.filter(i=>m.has(i));for(const i of m.keys())if(!PT.ord.includes(i))PT.ord.push(i); // つないだ順は、ページを開いたときからずっと覚えておく
