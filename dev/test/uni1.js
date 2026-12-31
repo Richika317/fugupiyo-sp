@@ -1,0 +1,5 @@
+// 1匹の勝率を、速く: node uni1.js sim.js 名前 [回数]
+const {Worker,isMainThread,workerData:d,parentPort}=require('worker_threads'),fs=require('fs');
+if(isMainThread){const n=require('os').cpus().length,K=+process.argv[4]||4;Promise.all([...Array(n).keys()].map(p=>new Promise(r=>new Worker(__filename,{workerData:{p,n,K,f:process.argv[2],nm:process.argv[3]}}).on('message',r)))).then(R=>{const S=R.flat(),q=L=>(100*L.filter(x=>x.w).length/L.length).toFixed(0)+'%';console.log(process.argv[3],'勝率',q(S),S.length+'試合','終点',q(S.filter(x=>!x.s)),'戦場',q(S.filter(x=>x.s)))})}
+else parentPort.postMessage(new Function('d',fs.readFileSync(d.f,'utf8')+`;const SND=new Proxy({},{get:()=>()=>{},set:()=>true});function clearInput(){}
+const c=CH.findIndex(x=>x.n===d.nm),O=[];for(let k=0;k<d.K;k++)for(let o=0;o<CH.length;o++){if(o===c||(o+k)%d.n!==d.p)continue;const s=k&1;G={stage:s,stock:3,rate:1,lv:1+((k>>1)+o)%2,rule:0,kb:1,uc:1,time:2};W=world((k&2?[c,o]:[o,c]).map(c=>({c,r:'cpu'})));W.cd=0;while(!W.over&&W.t<24000)step();if(W.over)O.push({s,w:W.order[0].c===c})}return O`)(d));

@@ -2,7 +2,7 @@
 // ===== オンライン =====  部屋主の端末が試合を計算し、全員の「presence」で状態と入力をやりとりする
 // 部屋主 → h: 部屋の設定と進行, s: 試合の状態   参加者 → u: 名前とキャラ, i: 発射の記録(通し番号つき)
 const NET={ns:null,room:null,host:false,code:'',hp:null,me:null,h:null,m:-1,n:0,ax:0,ay:0,k:0,hist:{},q:0,le:0,seen:0,order:[],inp:{},gone:{}};
-const VER='ca68f723'; // ゲームの版(build.py が、中身から作った印に入れかえる)。版がちがう部屋には入れない
+const VER='ee120402'; // ゲームの版(build.py が、中身から作った印に入れかえる)。版がちがう部屋には入れない
 const num=(v,a,b,d=0)=>typeof v==='number'&&isFinite(v)?clamp(v,a,b):d,int=(v,a,b)=>Math.round(num(v,a,b,a)),str=(v,n)=>typeof v==='string'?[...v].slice(0,n).join(''):'';
 const r1=v=>Math.round(v*10)/10,r2=v=>Math.round(v*100)/100;
 const swallow=p=>p&&p.catch&&p.catch(()=>{});
@@ -70,9 +70,9 @@ function sendSnap(){if(!NET.room)return;const s={m:NET.h.m,q:++NET.q,t:W.t,cd:W.
 function guestStart(h){G={...h.g};beginMatch(world(h.sl.map(s=>({c:s.c,r:s.p===NET.me?'you':'cpu',n:s.n}))));W.guest=true;NET.le=-1;NET.hist={};NET.k=0;NET.q=0;NET.seen=performance.now()}
 function applySnap(s){if(!Array.isArray(s.f)||!Array.isArray(s.p)||!Array.isArray(s.e))return;const t=int(s.t,0,1e9);if(Math.abs(t-W.t)>4)W.t=t;W.cd=int(s.cd,0,400);W.tl=int(s.tl,0,18000);if(G.mode)modeIn(s.md);const ov=int(s.ov,0,1e6);if(ov&&!W.over){W.over=1;SND.win(G.rule&&!W.tl)}
  s.f.slice(0,8).forEach((a,i)=>{const f=W.fs[i];if(!f||!Array.isArray(a))return;const x=num(a[0],-20e3,20e3),y=num(a[1],-20e3,20e3),vx=num(a[2],-40,40),vy=num(a[3],-40,40),g=num(a[5],0,10);
-  f.rate=num(a[6],0,150);f.stock=int(a[7],0,99);f.ko=int(a[8],0,99);const out=int(a[9],0,700),dead=!!a[10],back=f.out&&!out;if(back)f.lt=0;f.out=out;f.dead=dead;f.fall=int(a[11],0,99);f.inv=int(a[17],0,300);exIn(f,a[19]);const hc=int(a[12],0,1e9),hit=hc!==f.hc;f.hc=hc;
+  f.rate=num(a[6],0,150);f.stock=int(a[7],0,99);f.ko=int(a[8],0,99);const out=int(a[9],0,700),dead=!!a[10],back=f.out&&!out;if(back)f.lt=0;if(out>20&&!f.out&&G.mode===1)f.vb=[f.x,f.y,W.t];f.out=out;f.dead=dead;f.fall=int(a[11],0,99);f.inv=int(a[17],0,300);exIn(f,a[19]);const hc=int(a[12],0,1e9),hit=hc!==f.hc;f.hc=hc;
   if(f.hu>=0){const h=NET.hist[int(a[13],0,1e9)];
-   if(hit||back||out||dead){Object.assign(f,{x,y,vx,vy,g,on:null,stun:int(a[15],0,99),hs:int(a[18],0,12)});if(G.uc)f.uc=int(a[16],0,UC);f.hitT=int(a[14],0,60);NET.hist={};{const z=!back&&ballG()&&Array.isArray(a[19])?int(a[19][EX.indexOf('frz')],0,99):0;if(z){f.frz=z;f.pf=0;f.vx=f.vy=0;f.inv=30;clearInput(f.hu,true)}} /* 得点のあとの、全員の復活 */if(back){f.frz=REVD;f.pf=0;f.vx=f.vy=0;clearInput(f.hu,true)}}
+   if(hit||back||out||dead){Object.assign(f,{x,y,vx,vy,g,on:null,stun:int(a[15],0,99),hs:int(a[18],0,12)});if(G.uc)f.uc=int(a[16],0,UC);f.hitT=int(a[14],0,60);NET.hist={};{const z=!back&&ballG()&&Array.isArray(a[19])?int(a[19][EX.indexOf('frz')],0,99):0;if(z){f.frz=z;f.pf=0;f.vx=f.vy=0;f.inv=30;clearInput(f.hu,true)}else if(ballG()&&W.cd>49)clearInput(f.hu,true)} /* 得点のあとの、全員の復活 */if(back){f.frz=REVD;f.pf=0;f.vx=f.vy=0;clearInput(f.hu,true)}}
    else if(h){const ex=x-h.x,ey=y-h.y,eu=vx-h.vx,ew=vy-h.vy,eg=g-h.g,q=Math.hypot(ex,ey)>90?1:.22;f.x+=ex*q;f.y+=ey*q;f.vx+=eu*q;f.vy+=ew*q;f.g=clamp(f.g+eg*q,0,f.s.gm);for(const k in NET.hist){const z=NET.hist[k];z.x+=ex*q;z.y+=ey*q;z.vx+=eu*q;z.vy+=ew*q;z.g+=eg*q}}}
   else{f.vx=vx;f.vy=vy;f.g=g;f.stun=int(a[15],0,99);f.hs=int(a[18],0,12);f.uc=G.uc?int(a[16],0,UC):1e9;f.gon=!!a[4];if(Math.abs(vx)>1)f.face=sg(vx);if(hit)f.hitT=int(a[14],0,60);if(back||Math.hypot(x-f.x,y-f.y)>160){f.x=x;f.y=y;f.ex=f.ey=0}else{f.ex=x-f.x;f.ey=y-f.y}}});
  const have=new Map(W.ps.map(p=>[p.id,p])),L=[];for(const a of s.p.slice(0,120)){if(!Array.isArray(a))continue;const id=int(a[0],0,1e9),o=int(a[1],0,7),x=num(a[2],-20e3,20e3),y=num(a[3],-20e3,20e3);let p=have.get(id);const mine=W.fs[o]&&W.fs[o].hu>=0;
