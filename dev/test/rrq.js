@@ -1,0 +1,7 @@
+// 全キャラの勝率を、速く(1対1。1試合で2匹分わかる): node rrq.js sim.js [ずらす数の種類=60] [出力ファイル]。1匹あたり 種類×2 試合
+const {Worker,isMainThread,workerData:d,parentPort}=require('worker_threads'),fs=require('fs');
+if(isMainThread){const n=require('os').cpus().length,K=+process.argv[3]||60,out=process.argv[4]||'/tmp/rrq.txt',A={};let left=n;
+ const show=()=>{const L=Object.entries(A).map(([k,v])=>({k,p:(v[1]+v[3])/(v[0]+v[2])*100,a:v[1]/v[0]*100,b:v[3]/v[2]*100,n:v[0]+v[2]})).sort((x,y)=>y.p-x.p);fs.writeFileSync(out,L.map(x=>`${x.k} ${x.p.toFixed(0)}% (終点${x.a.toFixed(0)} 戦場${x.b.toFixed(0)}) ${x.n}`).join('\n')+'\n')};
+ for(let p=0;p<n;p++)new Worker(__filename,{workerData:{p,n,K,f:process.argv[2]}}).on('message',m=>{if(m===0){if(!--left){show();console.log(fs.readFileSync(out,'utf8'))}return}for(const[c,s,w]of m){const v=A[c]=A[c]||[0,0,0,0];v[s*2]++;v[s*2+1]+=w}show()})}
+else{new Function('d','post',fs.readFileSync(d.f,'utf8')+`;const SND=new Proxy({},{get:()=>()=>{},set:()=>true});function clearInput(){}
+const N=CH.length;for(let k=0;k<d.K;k++){if(k%d.n!==d.p)continue;const o=1+(k*37)%(N-1),R=[];for(let a=0;a<N;a++){const b=(a+o)%N,s=(k>>1)&1;G={stage:s,stock:3,rate:1,lv:1+(a+k)%2,rule:0,kb:1,uc:1,time:2};W=world((a&1?[a,b]:[b,a]).map(c=>({c,r:'cpu'})));W.cd=0;while(!W.over&&W.t<24000)step();if(W.over){const w=W.order[0].c;R.push([CH[a].n,s,+(w===a)],[CH[b].n,s,+(w===b)])}}post(R)}post(0)`)(d,m=>parentPort.postMessage(m))}
