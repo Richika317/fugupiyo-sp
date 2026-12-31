@@ -19,7 +19,7 @@ with sync_playwright() as p:
         if md==1:A.evaluate("W.fs.forEach((f,i)=>{if(i<2){f.x=15650+i*30;f.y=-100;f.out=0;f.hc++}});0")
         elif md==3:A.evaluate("W.fs.slice(1).forEach(f=>brOut(f,{o:0}));0")
         elif md==4:
-            A.evaluate("W.gs=0;W.gs2=0;if(!(W.gt>0)){W.bl.x=300;W.bl.y=-120;W.bl.vy=3;W.bl.vx=0;ballHit(W.bl,0)}0");Q.wait_for_function('rpT()>20',timeout=30000);print('リプレイ',A.evaluate('[W.gt,W.gs,W.sc.join(),RP.L.length]'),Q.evaluate('[W.gt,W.gs,W.sc.join(),RP.L.length]'));A.evaluate('W.sc[0]=9;0')
+            A.evaluate("W.gs=0;W.gs2=0;if(!(W.gt>0)){W.bl.sv=0;W.fs.forEach(f=>{f.x=(W.tm[f.i]?1:-1)*650;f.y=-300;f.vx=f.vy=0;f.hc++});W.bl.x=300;W.bl.y=-50;W.bl.vy=5;W.bl.vx=0;ballHit(W.bl,0)}0");Q.wait_for_function('rpT()>20',timeout=30000);print('リプレイ',A.evaluate('[W.gt,W.gs,W.sc.join(),RP.L.length]'),Q.evaluate('[W.gt,W.gs,W.sc.join(),RP.L.length]'));A.evaluate('W.sc[0]=9;0')
         else:A.evaluate("W.tl=30;W.sc=[2,1];W.gt=0;0")
         Q.wait_for_function("!$('resD').hidden",timeout=60000);A.wait_for_timeout(300);T="[$('resT').textContent,$('rank').innerText.replace(/\\n/g,' ')].join(' / ')";print(A.evaluate(T),'\n   ',Q.evaluate(T));A.click('#again');Q.click('#again');Q.wait_for_function("mode==='menu'",timeout=20000);print('部屋へもどる',A.evaluate('view'),Q.evaluate('view'),er);c.close()
     if len(sys.argv)>1 and sys.argv[1]!='5':sys.exit()
