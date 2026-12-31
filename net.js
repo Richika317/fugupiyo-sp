@@ -2,7 +2,7 @@
 // ===== オンライン =====  部屋主の端末が試合を計算し、全員の「presence」で状態と入力をやりとりする
 // 部屋主 → h: 部屋の設定と進行, s: 試合の状態   参加者 → u: 名前とキャラ, i: 発射の記録(通し番号つき)
 const NET={ns:null,room:null,host:false,code:'',hp:null,me:null,h:null,m:-1,n:0,ax:0,ay:0,k:0,hist:{},q:0,le:0,seen:0,order:[],inp:{},gone:{}};
-const VER='07fc2ac8'; // ゲームの版(build.py が、中身から作った印に入れかえる)。版がちがう部屋には入れない
+const VER='ca68f723'; // ゲームの版(build.py が、中身から作った印に入れかえる)。版がちがう部屋には入れない
 const num=(v,a,b,d=0)=>typeof v==='number'&&isFinite(v)?clamp(v,a,b):d,int=(v,a,b)=>Math.round(num(v,a,b,a)),str=(v,n)=>typeof v==='string'?[...v].slice(0,n).join(''):'';
 const r1=v=>Math.round(v*10)/10,r2=v=>Math.round(v*100)/100;
 const swallow=p=>p&&p.catch&&p.catch(()=>{});
@@ -39,7 +39,7 @@ function leaveRoom(why){if(!NET.room)return;const r=NET.room;NET.room=null;swall
 function members(){const ps=NET.room.peers(),L=ps.filter(p=>p.presence&&p.presence.u),ids=L.map(p=>p.peer);NET.order=NET.order.filter(i=>ids.includes(i));const me=ps.find(p=>p.sameTab);if(me)NET.me=me.peer;
  if(NET.host&&me&&!NET.order.includes(me.peer))NET.order.unshift(me.peer);for(const i of ids)if(!NET.order.includes(i))NET.order.push(i);
  return NET.order.map(i=>L.find(p=>p.peer===i)).filter(Boolean)}
-function slotsNow(){const s=members().slice(0,8).map(p=>({p:p.peer,c:int(p.presence.u.c,-1,CH.length-1),n:str(p.presence.u.n,10)||'ななし',r:NET.h&&int(p.presence.u.r,0,1e9)===NET.h.m+1?1:undefined}));while(s.length<cfg.fill)s.push({p:null,c:-1,n:'CPU'});return s}
+function slotsNow(){const s=members().slice(0,8).map(p=>({p:p.peer,c:int(p.presence.u.c,-1,CH.length-1),n:str(p.presence.u.n,10).trim()||'ななし',r:NET.h&&int(p.presence.u.r,0,1e9)===NET.h.m+1?1:undefined}));while(s.length<cfg.fill)s.push({p:null,c:-1,n:'CPU'});return s}
 function readH(h){if(!h||typeof h!=='object')return null;const g=h.g||{};return{ph:['lobby','play','res'].includes(h.ph)?h.ph:'lobby',m:int(h.m,0,1e9),g:{stage:int(g.stage,0,ST.length-1),rule:int(g.rule,0,1),stock:int(g.stock,1,5),time:int(g.time,1,5),rate:int(g.rate,0,1),kb:num(g.kb,.5,2,1),uc:int(g.uc,0,1),lv:int(g.lv,0,2),team:int(g.team,0,3),mode:int(g.mode,0,4),vp:int(g.vp,1,30),stm:int(g.stm,1,3)},fill:int(h.fill,0,8),sl:(Array.isArray(h.sl)?h.sl:[]).slice(0,8).map(s=>({p:typeof(s&&s.p)==='string'?s.p:null,c:int(s&&s.c,-1,CH.length-1),n:str(s&&s.n,10),r:s&&s.r===1?1:undefined})),res:(Array.isArray(h.res)?h.res:[]).slice(0,8).map(x=>int(x,0,7)),rd:(Array.isArray(h.rd)?h.rd:[]).slice(0,8).map(x=>int(x,0,9999)),ok:(Array.isArray(h.ok)?h.ok:[]).slice(0,8).map(x=>int(x,-1,1))}}
 function pubH(){if(!NET.host||!NET.room)return;const h=NET.h;if(h.ph==='lobby')h.sl=slotsNow();if(h.ph==='res')h.ok=okNow();else delete h.ok;h.g=rules();h.fill=cfg.fill;h.v=VER;const j=JSON.stringify(h),k=j+cfg.pub+cfg.name+members().length;if(k===NET.hs)return;NET.hs=k;swallow(NET.room.presence({h:JSON.parse(j)}));
  swallow(NET.ns.presence({open:cfg.pub?{code:NET.code,n:cfg.name,c:Math.min(8,members().length),p:h.ph==='play'?1:0}:null}))}

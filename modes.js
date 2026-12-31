@@ -22,13 +22,13 @@ const VX=760,VNH=205,VC=[0,1].map(k=>({b:{l:-1190,r:1190,t:-860,b:400},mk:()=>[{
 // ボールの動き。床に着いたら true
 // ラリーが続くほど(b.h=ネットをこえた回数)、ボールが速くなる
 const vbS=b=>1+Math.min(1.1,Math.max(0,(b.h||0)-3)*.055);
-function vbMove(b,sim){b.vy+=.09*vbS(b);b.vx*=.997;const x0=b.x;b.x+=b.vx;if(!sim&&x0*b.x<0)b.h=(b.h||0)+1;b.y+=b.vy;b.rot+=b.vx/BALL;const hit=(nx,ny,e)=>{const v=b.vx*nx+b.vy*ny;if(v>=0)return;b.vx-=(1+e)*v*nx;b.vy-=(1+e)*v*ny;if(!sim&&v<-3){b.fl=W.t;b.fx=nx;b.fy=ny}};
+function vbMove(b,sim){b.vy+=.09*vbS(b)*(1+Math.max(0,(b.h||0)-16)*.09); /* 長いラリーは、ボールがだんだん重くなって、かならず終わる */b.vx*=.997;const x0=b.x;b.x+=b.vx;if(!sim&&x0*b.x<0)b.h=(b.h||0)+1;b.y+=b.vy;b.rot+=b.vx/BALL;const hit=(nx,ny,e)=>{const v=b.vx*nx+b.vy*ny;if(v>=0)return;b.vx-=(1+e)*v*nx;b.vy-=(1+e)*v*ny;if(!sim&&v<-3){b.fl=W.t;b.fx=nx;b.fy=ny}};
  if(b.y<BTOP+BALL&&b.vy<0){b.y=BTOP+BALL;hit(0,1,.6)}if(Math.abs(b.x)>VX-BALL){const s=sg(b.x);b.x=s*(VX-BALL);hit(-s,0,.7)}
  const px=clamp(b.x,-7,7),py=Math.max(b.y,-VNH),dx=b.x-px,dy=b.y-py,d=Math.hypot(dx,dy);if(d<BALL){const nx=d?dx/d:sg(b.vx)*-1||1,ny=d?dy/d:0;b.x=px+nx*BALL;b.y=py+ny*BALL;hit(nx,ny,.45)}
  return b.y>=-BALL}
 // 体当たり: 当たった向きへ、かならずある程度の強さではね返る。下から当てると上がり、上から当てるとスパイクになる
 function vbTouch(b,x,y,vx,vy,s){const dx=b.x-x,dy=b.y-y,d=Math.hypot(dx,dy)||1,nx=dx/d,ny=dy/d,a=b.vx*nx+b.vy*ny,o=vx*nx+vy*ny;if(o-a<=0)return 0;const q=Math.max(o*1.12*(1+(s.ram-1)*.4)+Math.max(0,-a)*.5,5.4)*(vbS(b)**.6);b.vx+=nx*(q-a);b.vy+=ny*(q-a)-(ny<.3?.9:0);capB(b,16*vbS(b));return o-a}
-function vbStep(){const b=W.bl;if(W.over)return;if(W.gt>0){goalWait();return}if(W.cd>49)return;recRp();const land=vbMove(b);
+function vbStep(){const b=W.bl;if(W.over)return;if(W.gt>0){goalWait();return}if(W.cd>49)return;recRp();b.ag=(b.ag||0)+1;if(b.ag>1200&&b.ag%120===0)b.h=(b.h||0)+1; /* 片方の中で回しつづけても、20秒たったら、だんだん速くなる */const land=vbMove(b);
  for(const f of W.fs){if(f.dead||f.out)continue;const dx=b.x-f.x,dy=b.y-f.y,d=Math.hypot(dx,dy)||1,m=rad(f)+BALL;if(d>=m)continue;b.x=f.x+dx/d*m;b.y=f.y+dy/d*m;const v=vbTouch(b,f.x,f.y,f.vx,f.vy,f.s);if(!v)continue;f.vx-=dx/d*v*.2;f.vy-=dy/d*v*.2;ballHit(b,f.i);ev(v>8?14:3,b.x-dx/d*BALL,b.y-dy/d*BALL,f.i)}
  if(b.y>-BALL)b.y=-BALL;if(land&&b.y>=-BALL-1)point(b.x<0?1:0)}
 function netWall(f){const t=W.tm[f.i],q=rad(f)+5;if(t?f.x<q:f.x>-q){f.x=t?q:-q;if(t?f.vx<0:f.vx>0)f.vx*=-.4}}
