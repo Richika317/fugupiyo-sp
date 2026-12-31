@@ -14,7 +14,7 @@ const rules=()=>({stage:cfg.stage,rule:cfg.rule,stock:cfg.stock,time:cfg.time,ra
 const save=()=>{try{localStorage.setItem('fugupiyoDX',JSON.stringify(cfg))}catch(e){}};
 // ---------- 3D ----------
 const gl=$('gl'),ov=$('ov'),cx=ov.getContext('2d');let rd;
-try{rd=new THREE.WebGLRenderer({canvas:gl,antialias:true,alpha:false,powerPreference:'high-performance'})}catch(e){$('title').querySelector('h1').textContent='このブラウザでは3Dを表示できません';throw e}
+try{rd=new THREE.WebGLRenderer({canvas:gl,antialias:true,alpha:false,powerPreference:'high-performance'})}catch(e){document.body.classList.add('no3d');$('menu').hidden=true;$('title').querySelector('h1').textContent='3Dを表示できません';const p=document.createElement('p');p.textContent='このゲームは3Dの表示が必要です。ChromeやSafariなどのブラウザを新しくして、開き直してください。LINEやXの中で開いたときは、「ブラウザで開く」を選んでください。パソコンでは、ブラウザの設定で「グラフィック アクセラレーション（ハードウェア アクセラレーション）」をオンにすると直ることがあります。';$('title').append(p);throw e}
 rd.outputEncoding=THREE.sRGBEncoding;rd.shadowMap.enabled=true;rd.shadowMap.type=THREE.PCFShadowMap;
 const cam=new THREE.PerspectiveCamera(32,1,50,14000);
 function lights(s,shadow){s.add(new THREE.HemisphereLight('#ffffff','#9fc4d8',.78));const d=new THREE.DirectionalLight('#fff3d8',1.05);d.position.set(-420,1100,820);if(shadow){d.castShadow=true;d.shadow.mapSize.set(1536,1536);Object.assign(d.shadow.camera,{left:-1150,right:1150,top:900,bottom:-600,near:100,far:3200});d.shadow.bias=-.0006;d.shadow.normalBias=1.5}s.add(d)}
@@ -55,7 +55,7 @@ const SKY=(()=>{const rt=new THREE.WebGLRenderTarget(16,9,{depthBuffer:false,ste
   vec3 lit=vec3(1.,.72,.55)*W.x+vec3(.24,.28,.55)*W.y+vec3(1.,.86,.82)*W.z+vec3(1.)*W.w,sh=vec3(.52,.3,.5)*W.x+vec3(.07,.08,.24)*W.y+vec3(.72,.55,.72)*W.z+vec3(.72,.82,.95)*W.w;c=mix(c,mix(lit,sh,e),k*.8);
   if(W.y>.01){vec2 u0=vec2(v.x*A,v.y)*150.,g=floor(u0);float s=step(.988,h(g+3.))*smoothstep(.22,.06,length(fract(u0)-.5))*(.3+.7*h(g+9.));c+=vec3(.8,.88,1.)*s*(1.-k)*smoothstep(.4,.7,y)*W.y;float b=fbm(vec2(p.x*2.2+T*.03,1.)),u=y-.66-b*.18;c+=mix(vec3(.1,.9,.6),vec3(.5,.3,1.),clamp(u*5.,0.,1.))*exp(-abs(u)*9.)*(.35+.65*n(vec2(p.x*22.+T*.4,2.)))*.2*W.y;}
   gl_FragColor=vec4(dz(c),1.);}`].map(f=>new THREE.ShaderMaterial({uniforms:U,vertexShader:V_,fragmentShader:f,depthTest:false,depthWrite:false})),q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),F[0]);q.frustumCulled=false;sc2.add(q);let key='';
- return{tex:rt.texture,draw(m,w){const k=rd.getPixelRatio(),X=Math.min(2560,Math.round(VW*k)),Y=Math.round(X*VH/Math.max(1,VW)),q2=[m,w,X,Y].join();if(key===q2)return;key=q2;rt.setSize(X,Y);q.material=F[m];U.T.value=20;U.A.value=X/Math.max(1,Y);U.W.value.set(...w);rd.setRenderTarget(rt);rd.render(sc2,c2);rd.setRenderTarget(null)}}})();
+ return{tex:rt.texture,reset(){key=''},draw(m,w){const k=rd.getPixelRatio(),X=Math.min(2560,Math.round(VW*k)),Y=Math.round(X*VH/Math.max(1,VW)),q2=[m,w,X,Y].join();if(key===q2)return;key=q2;rt.setSize(X,Y);q.material=F[m];U.T.value=20;U.A.value=X/Math.max(1,Y);U.W.value.set(...w);rd.setRenderTarget(rt);rd.render(sc2,c2);rd.setRenderTarget(null)}}})();
 let sky=[1,0,0,0]; // この試合の景色
 const ENV=[()=>{ // 宇宙
   const g=new THREE.Group(),N=520,p=new Float32Array(N*3),c=new Float32Array(N*3);for(let i=0;i<N;i++){p[i*3]=RN(-6500,6500);p[i*3+1]=RN(-3200,3800);p[i*3+2]=RN(-7600,-3500);const k=RN(.35,1),h=RN(0,1);c[i*3]=k*(h>.8?1:.75);c[i*3+1]=k*.85;c[i*3+2]=k}
@@ -305,6 +305,8 @@ addEventListener('blur',()=>{for(const k in key)key[k]=0;if(mode==='play'&&!W.ov
 let locked=false,lockNo=false,lostAt=-1e9,inGl=false;
 const canLock=()=>!W.party&&cfg.lock&&!lockNo&&!touched&&mode==='play'&&W.humans&&!paused&&!W.over&&['pzD','sndD','resD'].every(i=>$(i).hidden)&&!!gl.requestPointerLock;
 function lockTry(again=true){if(locked||!canLock())return;const ng=e=>{if(e&&e.name==='SecurityError'){lockNo=true;return}if(again)setTimeout(()=>{if(navigator.userActivation&&navigator.userActivation.isActive)lockTry(false)},1300)};try{const p=gl.requestPointerLock();if(p&&p.catch)p.catch(ng)}catch(e){ng(e)}}
+// 3Dが途中で切れたとき(スマホで裏に回したあとなど): 見えない間はポーズ。もどったら、1回だけ描いて使い回している空を描き直す
+gl.addEventListener('webglcontextlost',()=>{if(mode==='play'&&!paused&&!W.over&&!NET.room)pause(true)});gl.addEventListener('webglcontextrestored',()=>SKY.reset());
 const lockEnd=()=>{if(document.pointerLockElement)document.exitPointerLock()};
 document.addEventListener('pointerlockchange',()=>{const was=locked;locked=document.pointerLockElement===gl;if(locked){lockAt=performance.now();if(!canLock())lockEnd();else if(mouse.x||mouse.y)mouse.on=true;else{mouse.x=innerWidth/2;mouse.y=innerHeight/2} /* まだマウスを使っていない人(キーボード、コントローラー)には、照準を出さない */}else if(was){lostAt=performance.now();mouse.hold=0;if(canLock())pause(true)}curUI()});
 function curUI(){const c=$('cur'),on=mode==='play'&&W.humans&&!W.party&&mouse.on&&!paused&&(locked||inGl)&&['pzD','sndD','resD'].every(i=>$(i).hidden);c.hidden=!on;if(on)c.style.transform=`translate(${mouse.x}px,${mouse.y}px)`}
