@@ -380,7 +380,7 @@ function human(i,f){if(W.party)return ptHuman(i,f);if(!i&&PAD.hold&&!(f.s.hold&&
  if(!x&&!y)return{fire,ax:0,ay:1};const q=cfg.kd&&!f.s.fwd?1:-1;return{fire,ax:x*q,ay:y*q}}
 // ---------- みんなで(1つの画面で8人まで。Chrome は 155 から8つまで見える。その前は4つまで。コントローラーだけ) ----------
 // つないだ順に 1P, 2P…。PT.s[番号]={gp:コントローラーの番号, c:キャラ, ok:準備完了, x,y,q,hold:試合中の操作}
-const PT={s:Array(8).fill(null),ord:[],at:0,go:0,last:0,c:[0,1,2,3,4,5,6,7]},ptCap=()=>[0,4,8][cfg.pf]||0,ptN=()=>8; // ptCap: CPUを何匹まで入れるか。ptN: わくの数(いつも8人分。ユーザーの希望)
+const PT={s:Array(8).fill(null),ord:[],at:0,go:0,c:[0,1,2,3,4,5,6,7]},ptCap=()=>[0,4,8][cfg.pf]||0,ptN=()=>8; // ptCap: CPUを何匹まで入れるか。ptN: わくの数(いつも8人分。ユーザーの希望)
 const ptAll=()=>{const m=new Map();try{for(const p of padList())m.set(p.index??0,p)}catch(e){}return m};
 const ptD=P=>{const nin=!P.gc&&/057e|nintendo|joy-con|pro controller/i.test(P.id);return k=>{const n=nin&&k<4?k^1:k;return!!(P.buttons[n]&&P.buttons[n].pressed)}};
 const ptWas=P=>{const d=ptD(P),w={};for(let n=0;n<16;n++)w[n]=d(n);return w};
@@ -412,8 +412,8 @@ function ptSel(p,i,P,E,d,now){
  if(x||y){p.mt=Math.min(400,(p.mt||0)+dt);const v=innerWidth*(.26+.44*p.mt/400)*dt/1000,s=$('sel');p.px+=x*v;p.py+=y*v;if(p.py>innerHeight-8)s.scrollTop+=14;else if(p.py<8)s.scrollTop-=14}else p.mt=0;
  p.px=clamp(p.px,6,innerWidth-6);p.py=clamp(p.py,6,innerHeight-6);
  let t=null,b=null;for(const[u,v]of[[0,0],[0,-4],[0,4],[-4,0],[4,0]]){const e=document.elementFromPoint(p.px+u,p.py+v);if(!e||!e.closest)continue;t=e.closest('.tile');b=t?null:e.closest('#sel button');if(t||b)break}p.ov=b; // すき間に乗っても、となりを選ぶ
- if(!p.ok&&t){const c=+t.dataset.c;if(c!==p.c){p.c=PT.c[i]=c;PT.last=i;PT.dw=1;SND.hov()}}
- const put=v=>{if(!!p.ok===v)return;p.ok=v;PT.last=i;PT.dw=1;if(v)SND.place();else SND.pick();PT.rdy=now};
+ if(!p.ok&&t){const c=+t.dataset.c;if(c!==p.c){p.c=PT.c[i]=c;PT.dw=1;SND.hov()}}
+ const put=v=>{if(!!p.ok===v)return;p.ok=v;PT.dw=1;if(v)SND.place();else SND.pick();PT.rdy=now};
  if(d(1)){if(E(1)){p.bk=p.ok?0:now;put(false)}else if(p.bk&&now-p.bk>800){p.bk=0;SND.ui();menu();return}}else p.bk=0; // B: 持ち直す。持ったまま長押しでメニューへ
  if(E(0)&&b&&b.id!=='go'&&!b.disabled){b.click();return}
  if(E(0)||E(9)){if(ptRdy())return ptGo();if(!p.ok&&t)put(true);return}
@@ -431,8 +431,8 @@ function ptUI(){$('selHead').replaceChildren(mkEl('b','','みんなで対戦'));
  ptDraw()}
 function ptDraw(){const L=ptOn(),left=L.filter(p=>!p.ok).length,at={};PT.s.forEach((p,i)=>{if(p&&!p.lost)(at[p.c]=at[p.c]||[]).push(i)});
  for(const t of $('grid').children){const q=at[t.dataset.c]||[];if(!q.length&&!t.dataset.on)continue;t.dataset.on=q.length?1:'';t.style.boxShadow=q.map((i,k)=>`inset 0 0 0 ${(k+1)*5}px ${COL[i]}`).join();t.style.zIndex=q.length?1:'';t.lastElementChild.replaceChildren(...q.filter(i=>PT.s[i].ok).map(i=>{const e=mkEl('i','',i+1+'P');e.style.background=COL[i];return e}))}
- const l=PT.s[PT.last]||L[0];info(l?l.c:0);$('panels').style.setProperty('--n',ptN());$('panels').toggleAttribute('data-many',ptN()>4);
- $('panels').replaceChildren(...PT.s.slice(0,ptN()).map((p,i)=>{const cpu=!p&&i<ptCap()&&L.length,d=mkEl('div','panel'+(p||cpu?'':' off'));d.style.setProperty('--c',COL[i]);d.style.cursor='default';d.dataset.p=p?i+1+'P':cpu?'CPU':'';d.append(mkEl('span','who',p?i+1+'P':cpu?'CPU':i+1+'P'),img(p?p.c:-1),mkEl('b','',p?nm(p.c):cpu?'ランダム':''));if(p&&p.ok)d.append(mkEl('em','ok','準備OK'));if(!p&&!cpu)d.append(mkEl('em','join','コントローラーを\nつないで\nボタンを押す'));const u=mkEl('div','pw');u.append(d,mkEl('p','desc',p?dsc(p.c):''));return u}));
+ $('panels').style.setProperty('--n',ptN());$('panels').toggleAttribute('data-many',ptN()>4);
+ $('panels').replaceChildren(...PT.s.slice(0,ptN()).map((p,i)=>{const cpu=!p&&i<ptCap()&&L.length,d=mkEl('div','panel'+(p||cpu?'':' off'));d.style.setProperty('--c',COL[i]);d.style.cursor='default';d.dataset.p=p?i+1+'P':cpu?'CPU':'';d.append(mkEl('span','who',p?i+1+'P':cpu?'CPU':i+1+'P'),img(p?p.c:-1),mkEl('b','',p?nm(p.c):cpu?'ランダム':''));if(p&&p.ok)d.append(mkEl('em','ok','準備OK'));if(!p&&!cpu)d.append(mkEl('em','join','コントローラーを\nつないで\nボタンを押す'));const u=mkEl('div','pw');const no=!p||p.c<0||modeNow()===3;u.append(d,mkEl('b','ttl',no?'':CH[p.c].t),mkEl('p','desc',p?dsc(p.c):''),bars(p?p.c:0,no));return u}));
  $('selMsg').textContent='スティック：動かす　A：置く　B：持ち直す（長押しでもどる）\nX・Y：ランダム　L・R：ステージ　−：ルール';
  const go=$('go'),rdy=ptRdy();go.disabled=!rdy;go.classList.toggle('rdy',rdy);go.classList.toggle('msg',!rdy);go.textContent=!L.length?'コントローラーをつないで、ボタンを押してね':left?`コインをキャラの上に置いてね（あと${left}人）`:rdy?`${GOW[cfg.mode]}　A か スタート`:'あと1人つなぐか、「足りない分をCPUで」を選んでね'}
 function ptStart(){save();G={...cfg};PT.go=0;for(const p of PT.s)if(p){p.ok=false;p.x=p.y=p.hold=p.kt=0;p.q=null}
@@ -461,7 +461,7 @@ let btl=0; // 対戦の曲: ユーザーの曲、ステージの曲2つを順番
 function beginMatch(w){bigMake(w.fs.map(f=>f.c));inkV=0;audio();$('nmD').hidden=true;dropCoin();wipe();crit=null;slow=0;tw=-1;W=w;mode='play';document.body.dataset.v='play';paused=false;buf.fill(0);keyOff();mouse.q=null;$('menu').hidden=$('title').hidden=$('sel').hidden=$('resD').hidden=$('pzD').hidden=$('howD').hidden=$('ruleD').hidden=$('sndD').hidden=true;sndPaused=false;$('hud').hidden=false;$('tg').hidden=!(W.humans&&!W.party&&(touched||matchMedia('(pointer:coarse)').matches));tgl();bgm(['own',G.stage?'field2':'space2',G.stage?'field':'space'][btl++%3]);gl.style.cursor=W.humans&&!W.party?'none':'default';$('cur').style.setProperty('--c',COL[(W.fs.find(f=>f.hu===0)||{i:0}).i]);inGl=mouse.on=true;$('pz').textContent=NET.room?'メニュー':'ポーズ';if(document.activeElement)document.activeElement.blur();lockTry();curUI()}
 function start(){if(view==='party')return ptStart();save();G={...cfg};beginMatch(world(cfg.slots.map(s=>({...s,c:rnd(s.c)}))))}
 function wipe(){const w=$('wipe');w.classList.remove('go');void w.offsetWidth;w.classList.add('go')}$('wipe').lastElementChild.addEventListener('animationend',()=>setTimeout(()=>$('wipe').classList.remove('go'),200));
-function setView(v){if(view!==v||mode==='play')wipe();view=v;const s=v==='local'||v==='room'||v==='party';$('vHome').hidden=v!=='home';$('vOnline').hidden=v!=='online';$('menu').hidden=s;$('title').hidden=v!=='home';document.body.dataset.v=v;$('sel').hidden=!s;hov=null;bgm(s?'menu':'title');if(!s)demo()}
+function setView(v){if(view!==v||mode==='play')wipe();view=v;const s=v==='local'||v==='room'||v==='party';$('vHome').hidden=v!=='home';$('vOnline').hidden=v!=='online';$('menu').hidden=s;$('title').hidden=v!=='home';document.body.dataset.v=v;$('sel').hidden=!s;$('selInfo').hidden=v==='party';$('selTop').hidden=v!=='party';$(v==='party'?'selTop':'selBot').append($('selMsg'),$('selFill'));hov=null;bgm(s?'menu':'title');if(!s)demo()}
 function menu(v){mode='menu';setCol(null);paused=false;lockEnd();gl.style.cursor='';for(const i of['hud','tg','resD','pzD','note'])$(i).hidden=true;setView(v||'home');act=0;dropCoin();if(v==='room'){NET.sig='';roomUI()}else if(v==='local'){if(matchMedia('(hover:hover)').matches&&fresh){fresh=false;hold(0,cfg.slots[0].r==='you'?'1P':'CPU')}selUI()}else if(v==='party')ptEnter();lbl()}
 function pause(p){if(mode!=='play'||!$('resD').hidden)return;if(NET.room){$('pzD').hidden=!p;$('pzT').textContent='オンライン対戦中（試合は止まりません）';$('quit').textContent='部屋を出る';$('retry').hidden=true}else{$('retry').hidden=false;if(W.over)return;paused=p;duck(p?.25:1);$('pzD').hidden=!p;$('pzT').textContent='ポーズ';$('quit').textContent='やめる'}if(p){dlgAt=performance.now();dlgOk=false;keyOff();lockEnd();lockUI();$('resume').focus()}else{if(document.activeElement)document.activeElement.blur();lockTry()}curUI()}
 const lockUI=()=>{const b=$('lk');b.hidden=lockNo||touched||!gl.requestPointerLock;b.textContent='マウスを画面から出さない：'+(cfg.lock?'オン':'オフ');$('gq').textContent='画質：'+['自動','きれい','軽い'][cfg.gq|0];$('kd').textContent='矢印キー：'+(cfg.kd?'うんちを撃つ向き':'自分が飛ぶ向き')};
@@ -485,7 +485,7 @@ const modeNow=()=>(view==='room'&&NET.h&&!NET.host&&NET.h.g||cfg).mode;
 const img=c=>{const e=new Image();e.src=c<0?QF:FACE[c].src;e.alt='';e.draggable=false;return e},nm=c=>c<0?'ランダム':CH[c].n,dsc=c=>modeNow()===3?'能力はみんな同じ。見た目で選ぼう':c<0?'試合が始まるときに決まる':CH[c].d;
 // 文字の量でUIが動かないように: わくの大きさは CSS で決めておき(index.html の「UIは固定」)、入りきらない文字は、ここで小さくする
 function fit(e){if(!e.getClientRects().length)return;e.style.fontSize='';let s=parseFloat(getComputedStyle(e).fontSize);while((e.scrollHeight>e.clientHeight+1||e.scrollWidth>e.clientWidth+1)&&s>8.5){s-=.5;e.style.fontSize=s+'px'}}
-const FITS='.desc,.panel b,#selInfo p,#selInfo b,#selMsg,#onMsg,#pzT,.sum',fitAll=()=>document.querySelectorAll(FITS).forEach(fit),fixW=(b,c)=>{b.classList.add(c);return b};
+const FITS='.desc,.ttl,.panel b,#selInfo p,#selInfo b,#selMsg,#onMsg,#pzT,.sum',fitAll=()=>document.querySelectorAll(FITS).forEach(fit),fixW=(b,c)=>{b.classList.add(c);return b};
 {let t=0;const later=()=>{if(!t)t=requestAnimationFrame(()=>{t=0;fitAll()})};new MutationObserver(later).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden','data-v']});addEventListener('resize',later)}
 function btn(t,on,fn){const b=document.createElement('button');b.textContent=t;if(on!==null)b.setAttribute('aria-pressed',!!on);b.onclick=()=>{audio();SND.ui();fn()};return b}
 const mkEl=(t,cl,tx)=>{const e=document.createElement(t);if(cl)e.className=cl;if(tx!==undefined)e.textContent=tx;return e};
@@ -532,8 +532,11 @@ function selUI(){const net=view==='room',host=!net||NET.host,g=net&&!host?NET.h.
 function roomUI(){if(!NET.room||!NET.h)return;tryStart();const sig=JSON.stringify([isReady(),NET.host?slotsNow():NET.h.sl,NET.h.g,NET.h.ph,rules(),cfg.fill,members().length,NET.me]);if(sig===NET.sig)return;NET.sig=sig;selUI();lbl()}
 async function goOnline(){setView('online');$('nm').value=cfg.name;$('onMsg').textContent='つないでいます…';const n=await netInit();if(view!=='online')return;$('onMsg').textContent=n?'':'オンラインを使えませんでした。ページを開き直してください。';if(n)roomList()}
 const ch=()=>{save();if(view==='room'){NET.sig='';pubH();roomUI()}else if(view==='local')selUI();else if(view==='party')ptUI()},lbl=()=>document.querySelectorAll('.snd').forEach(b=>b.textContent=cfg.mute?'消音中':'音量');
-function info(c){const L=mkEl('div'),g=mkEl('div','bars'),h=CH[Math.max(0,c)],bar=(v,a,b)=>clamp((v-a)/(b-a),.06,1)*100,S=[['重さ',bar(h.wt/h.def**.5,.72,1.32)],['反動',bar(h.kick*(1+(h.up-1)*.4),.86,1.18)],['うんちの威力',bar(h.pw,.3,1.5)],['うんちの速さ',bar(Math.min(h.sh,1.8),.5,1.8)],['体当たり',bar(h.ram+h.thorn*.1,.75,1.25)],['地上でたまる',bar(h.rg,.3,2.1)],['空中でたまる',bar(h.air,.2,1.8)],['ためられる数',bar(h.gm,2,8)]];
- if(c<0){L.append(mkEl('b','','ランダム'),mkEl('p','',`試合が始まるときに、${CH.length}匹の中からくじ引きで決まります。`));g.style.visibility='hidden'}else if(modeNow()===3){L.append(mkEl('b','',h.n),mkEl('p','','能力もうんちも、みんな同じ。うんちに1発当たると脱落。見た目で選ぼう。'));g.style.visibility='hidden'}else L.append(mkEl('b','',`${h.n}　${h.t}`),mkEl('p','',h.d+'。'));g.append(...S.map(([n,v])=>{const s=mkEl('span','',n),i=mkEl('i');i.style.setProperty('--w',v+'%');const d=mkEl('div');d.append(s,i);return d}));$('selInfo').replaceChildren(L,g);fit(L.firstChild);fit(L.lastChild)}
+// 強さの棒。「ひとりで」などは上の説明(info)に1つ、「みんなで」は、ひとりひとりのわくの下に出す
+function bars(c,no){const g=mkEl('div','bars'),h=CH[Math.max(0,c)],bar=(v,a,b)=>clamp((v-a)/(b-a),.06,1)*100,S=[['重さ',bar(h.wt/h.def**.5,.72,1.32)],['反動',bar(h.kick*(1+(h.up-1)*.4),.86,1.18)],['うんちの威力',bar(h.pw,.3,1.5)],['うんちの速さ',bar(Math.min(h.sh,1.8),.5,1.8)],['体当たり',bar(h.ram+h.thorn*.1,.75,1.25)],['地上でたまる',bar(h.rg,.3,2.1)],['空中でたまる',bar(h.air,.2,1.8)],['ためられる数',bar(h.gm,2,8)]];
+ g.append(...S.map(([n,v])=>{const s=mkEl('span','',n),i=mkEl('i');i.style.setProperty('--w',v+'%');const d=mkEl('div');d.append(s,i);return d}));if(no)g.style.visibility='hidden';return g}
+function info(c){const L=mkEl('div'),g=bars(c,c<0||modeNow()===3);
+ if(c<0)L.append(mkEl('b','','ランダム'),mkEl('p','',`試合が始まるときに、${CH.length}匹の中からくじ引きで決まります。`));else if(modeNow()===3)L.append(mkEl('b','',CH[c].n),mkEl('p','','能力もうんちも、みんな同じ。うんちに1発当たると脱落。見た目で選ぼう。'));else L.append(mkEl('b','',`${CH[c].n}　${CH[c].t}`),mkEl('p','',CH[c].d+'。'));$('selInfo').replaceChildren(L,g);fit(L.firstChild);fit(L.lastChild)}
 {const a=$('solo'),b=$('online'),p=$('party');a.append(img(17));b.append(img(4));p.append(img(1))}
 $('party').onclick=()=>{audio();SND.big();menu('party')};
 const tgl=()=>{$('tg').textContent=tapShoot?'タップ：うんちを撃つ':'タップ：そっちへ飛ぶ';$('tg').classList.toggle('sun',tapShoot)};
