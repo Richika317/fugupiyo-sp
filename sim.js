@@ -578,7 +578,7 @@ function think(f){if(f.br>0||f.frz>0)return Z;if(f.hold>0&&(f.stun||f.g<f.s.cost
   if(left<=0&&!fall&&tp>16&&left>-60&&!(d<430&&clearShot(f,t)&&(t.stun>8||Math.random()<[.3,.1,.14][lv])))return Z;
   const T=Math.min(45,d/(SHOT*shOf(f)))+BRACE,e=[.3,.14,.05][lv],n=Math.atan2(t.y+t.vy*T*.7-f.y,t.x+t.vx*T*.75-f.x)+R(-e,e);return{fire:true,ax:Math.cos(n),ay:Math.sin(n),ch:clamp((f.hold-1)/60,0,1)}} // ためて撃つ
  const c=plan(f);if(c.fire&&c.ay>0&&G.lv){const m=Math.hypot(c.ax,c.ay)||1,v=-c.ay/m*kickOf(f)*f.s.up;if(v<0&&f.y-v*v/(2*G0*f.s.gr)<B.t+45)return Z}
- if(c.fire&&!f.ai.rec&&!f.ai.chg&&(W.demo||G.lv)&&!f.stun){const m=Math.hypot(c.ax,c.ay)||1,k=kickOf(f),ax=c.ax/m,ay=c.ay/m,q=landOf(f,-ax*k*f.s.side,-ay*k*(ay>0?f.s.up:1));if(q.need&&f.g-f.s.cost<(tac(f.s).rn>1||f.s.fr>.975?q.need:Math.min(1,q.need))){ /* もどるのが得意なキャラは、最後の1発で外へ出なければよい */f.ai.cool=Math.max(f.ai.cool,4);return Z}}return c}
+ if(c.fire&&!f.ai.rec&&!f.ai.chg&&(W.demo||G.lv||f.s.side>1.5)&&!f.stun){const m=Math.hypot(c.ax,c.ay)||1,k=kickOf(f),ax=c.ax/m,ay=c.ay/m,q=landOf(f,-ax*k*f.s.side,-ay*k*(ay>0?f.s.up:1));if(q.need&&f.g-f.s.cost<(tac(f.s).rn>1||f.s.fr>.975?q.need:Math.min(1,q.need))){ /* もどるのが得意なキャラは、最後の1発で外へ出なければよい */f.ai.cool=Math.max(f.ai.cool,4);return Z}}return c}
 // もどれるか: (vx,vy) で飛んで、次を撃てるようになった所から、1発で足場に着ける(そのまま着けるなら、もちろんもどれる)
 function canBack(f,vx,vy){if(!landOf(f,vx,vy).need)return 2;const g=G0*f.s.gr*(f.fl>0?.45:1),T=Math.max(BRACE+4,f.s.cd+2)+8,x=f.x+vx*T,y=f.y+vy*T+.5*g*T*T;return f.g-f.s.cost*2>=0&&y<B.b-60&&Math.abs(x)<B.r-60&&oneShot(f,x,y,16)?1:0}
 // 向き n にうんちを撃ったときの反動でも、もどれるか
@@ -618,7 +618,7 @@ if(a.eg===3)return null; // 1:外へ出る 2:はしで待つ 3:気づかない
  let b=null,bs=110;for(let i=0;i<32;i++){const an=-i/32*3.1416,ux=Math.cos(an),uy=Math.sin(an);if(uy>-.12)continue;const L=landOf(f,ux*k*s.side,uy*k*s.up);if(L.need||L.s!==m)continue;const e=Math.abs(L.x-ex)+L.t*.3;if(e<bs){bs=e;b=[ux*s.side,uy]}}return b?go(b[0],b[1],8):null}
 function plan(f){const lv=W.demo?1:G.lv,a=f.ai;a.cool--;a.rec=1;a.chg=false;if(f.stun>0)return ucanPlan(f,lv);if(f.cool||f.g<f.s.cost)return Z;const gd=guard(f,lv);if(gd)return gd;if(a.cool>0)return Z;if(f.cl>8&&f.g<Math.min(f.s.gm,3.2)&&lv)return Z; // さる: つかまっている間に、うんちをためる
 
- const err=[.42,.2,.06][lv]+(f.ink>0?.3+f.ink*.05:0),wait=[34,20,11][lv],kick=kickOf(f),g=G0*f.s.gr*(f.fl>0?.45:1);
+ const err=[f.s.side>1.5?.24:.42,.2,.06][lv]+(f.ink>0?.3+f.ink*.05:0),wait=[34,20,11][lv],kick=kickOf(f),g=G0*f.s.gr*(f.fl>0?.45:1);
  const apex=v=>f.y-(v<0?v*v/(2*g):0); // このままだとどこまで上がるか
  const go=(vx,vy,w=wait)=>{const q=Math.hypot(vx,vy)||1;if(vy<0&&apex(vy/q*kick*(f.s.up||1))<B.t+45)return Z;a.cool=w*R(.8,1.3);const n=Math.atan2(-vy,-vx/f.s.side)+R(-err,err);return{fire:true,ax:Math.cos(n),ay:Math.sin(n)}};
  // 今の勢いは消えるので、反動の速さだけで (dx,dy) に届く向きを探す
@@ -641,7 +641,7 @@ function plan(f){const lv=W.demo?1:G.lv,a=f.ai;a.cool--;a.rec=1;a.chg=false;if(f
   if(m>kick*(f.g>2?.62:.95)||hitB&&hitB<14){
    // もどり方をさがす: 24方向をためしに飛ばしてみて、足場に着いて止まれる向きのうち、いちばん早く着くものをえらぶ(速すぎて行きすぎるキャラ、うんちが少ないキャラのため)
    const v0=aim(tx-f.x,ty-f.y),n0=Math.hypot(v0[0]/f.s.side,v0[1])||1,u0=v0[0]/f.s.side/n0,w0=v0[1]/n0; // まず、いつものもどり方。それで足場に着けないときだけ、さがす
-   if(lv&&landOf(f,u0*kick*f.s.side,w0*kick*(w0<0?f.s.up:1)).need){const b=oneShot(f,f.x,f.y,24)||twoShot(f)||outShot(f);if(b)return go(b[0],b[1],[24,14,8][lv])}
+   if((lv||f.s.side>1.5)&&landOf(f,u0*kick*f.s.side,w0*kick*(w0<0?f.s.up:1)).need){const b=oneShot(f,f.x,f.y,24)||twoShot(f)||outShot(f);if(b)return go(b[0],b[1],[24,14,8][lv])}
    return go(...v0,[24,14,8][lv])}return Z}
  a.rec=0;
  // 相手えらび: 近い相手。倒せそうな相手がいれば、そちらを優先

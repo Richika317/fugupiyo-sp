@@ -205,14 +205,18 @@ body[data-v=home]::before{background:linear-gradient(101deg,#0b0d18f2 0 38%,var(
 #ruleG .five{gap:5px}#ruleG .five button{padding:7px 8px;font-size:14px;min-width:0;white-space:nowrap;flex:0 0 auto}
 @media(max-width:760px){#ruleG .five{flex-wrap:wrap}}
 @media(max-width:760px){#selOpt{gap:5px}#selOpt button,#selOpt .mB{padding:5px 6px!important;font-size:13px;min-height:38px}.wR{min-width:9.5em!important}}
-@media(max-width:760px){#selOpt button{padding:6px 8px}.w8{min-width:7.5em}.wR{min-width:12em}.wP{min-width:8.3em}#sel .snd{min-width:0;width:62px;padding-inline:4px;font-size:14px}#copy{min-width:11em}.desc,#panels[data-many] .desc{height:66px}#resD>.box{grid-template-columns:minmax(0,1fr)}#resT{height:38px;line-height:38px!important}#resN{height:11vw;line-height:11vw}#rank li{height:42px}#rank li:nth-child(1){height:52px}#selInfo{align-content:start}}
+@media(max-width:760px){#selOpt button{padding:6px 8px}.w8{min-width:7.5em}.wR{min-width:12em}.wP{min-width:8.3em}#sel .snd{min-width:0;width:62px;padding-inline:4px;font-size:14px}#copy{min-width:11em}.desc,#sel #panels .desc{height:82px}#resD>.box{grid-template-columns:minmax(0,1fr)}#resT{height:38px;line-height:38px!important}#resN{height:11vw;line-height:11vw}#rank li{height:42px}#rank li:nth-child(1){height:52px}#selInfo{align-content:start}}
 /* みんなで: CPUの設定は右上(#selTop)。1人分の説明(#selInfo)は出さず、名前・説明・強さの棒を、ひとりひとりのわくの下に出す */
 .step b{min-width:2.9em;text-align:center;font:400 20px/1 "Dela Gothic One","M PLUS Rounded 1c",sans-serif;color:var(--sun)}#selFill .step button{min-width:52px;font-size:20px;line-height:1}.step button:disabled{opacity:.35}.step .cn{min-width:6.6em;font-size:14px}
 #selTop{width:100%;flex-wrap:nowrap}#selTop[hidden],#selInfo[hidden]{display:none}#selTop button{min-height:34px;padding:3px 14px;font-size:14px}body[data-v=party] #selBot{display:none}body[data-v=party] #selMsg{display:block;height:42px;line-height:14px;font-size:clamp(10px,.92vw,12.5px)}body[data-v=party] #panels[data-many] .panel:not(.off) button{right:6px;top:26px;min-height:24px;padding:1px 8px;font-size:12px}
 .ttl{display:block;margin:3px 10px 0 2px;height:17px;font:400 13px/17px "Dela Gothic One","M PLUS Rounded 1c",sans-serif;color:var(--sun);white-space:nowrap;overflow:hidden}
 .pw .desc{margin-top:1px}.pw .bars{grid-template-columns:minmax(0,1fr);gap:0;margin:3px 10px 0 2px;font-size:clamp(10px,min(.86vw,1.5vh),14px)}.pw .bars>div{display:grid;grid-template-columns:6.5em minmax(0,1fr);align-items:center;height:1.3em;line-height:1.3;white-space:nowrap}.pw .bars i{height:.6em}
 @media(min-width:1300px){body[data-v=party] #grid,body[data-v=party] #panels{max-width:min(1640px,92vw)}}
-@media(min-width:761px) and (max-width:1200px){#selTop{gap:4px 8px}#selTop #selFill{gap:4px 8px}#selTop #selFill>div{font-size:13px;gap:5px}#selTop button{padding:3px 8px;font-size:13px}body[data-v=party] #panels .desc{height:62px}}
+@media(min-width:761px) and (max-width:1200px){#selTop{gap:4px 8px}#selTop #selFill{gap:4px 8px}#selTop #selFill>div{font-size:13px;gap:5px}#selTop button{padding:3px 8px;font-size:13px}#sel #panels .desc{height:82px}}
+@media(max-width:380px){#sel #panels .desc{height:96px}}
+@media(min-width:761px) and (max-width:1200px) and (min-height:500px){body:not([data-v=party]) #sel #panels .desc{height:60px}}
+@media(min-width:761px) and (max-width:1200px){body:not([data-v=party]) #panels[data-many] .pw:first-child .panel:not(.off) button{top:25px}}
+@media(min-width:761px) and (max-width:1000px){body:not([data-v=party]) #panels[data-many] .who{left:4px;padding:1px 4px;font-size:12px}body:not([data-v=party]) #panels[data-many] .panel:not(.off) button{right:3px;padding:1px 3px;font-size:11px}}
 body[data-v=party] #panels{grid-template-columns:repeat(var(--n),minmax(0,250px));justify-content:center}
 @media(max-width:760px){body[data-v=party] #panels{grid-template-columns:repeat(var(--m),minmax(0,1fr))}}
 /* 棒まで全部見えるように、残った高さをキャラの一覧が使う */

@@ -121,16 +121,20 @@ function modeIn(a){if(!Array.isArray(a))return;if(G.mode===3){W.rt=int(a[0],0,1e
 function modeGuest(){if(G.mode===3){if(W.cd<50&&!W.over)W.rt++;return}if(G.mode===1){if(W.cd<50&&!W.over)W.rt++;W.top=raceOrd()[0].i;rubber();for(const f of W.fs)if(!(f.hu>=0)&&f.gd>0)f.gd--}else if(!W.over&&!(W.gt>0)){recRp();if(W.cd<50&&!W.bl.sv)G.mode===4?vbMove(W.bl):ballMove(W.bl)}else if(W.gt>1)W.gt--}
 // ---------- CPU ----------
 // 反動 (ux,uy) で飛んだら、どこに着くか。ux==null なら、今の勢いのまま。hit(x,y,vx,vy,t) が true を返したら、そこで止まる
+const mIP=[],mX=new Float64Array(200),mW=new Float64Array(200),mY=new Float64Array(200);let mPG=null,mPD=[];/* 先読みを軽くするための入れもの: 近くのアイテム、トランポリン */
 let MFN=0,MFT=-1; // このフレームで、CPUが何回先読みしたか。多すぎたら、のこりのCPUは次のフレームで考える(カクつかないように)
 function mfly(f,ux,uy,S,T,hit){MFN++;let au=0;const g=G0*f.s.gr*(f.fl>0?.45:1),r=rad(f),k=kickOf(f);let x=f.x,y=f.y,vx=f.vx,vy=f.vy,wall=0,t0=0;if(ux!=null){vx=ux*k*f.s.side;vy=uy*k*(uy<0?f.s.up:1);t0=BRACE}
- for(let t=1;t<=T;t++){vy+=g;if(f.s.glide)[vx,vy]=glide(f,vx,vy);const y0=y,x0=x;x+=vx;y+=vy;if(y<B.t+70||Math.abs(x)>B.r-60&&ballG())return{pit:1,x,y,t:t+t0,wall};if(G.mode===4){const q=r+5;if(W.tm[f.i]?x<q:x>-q){x=W.tm[f.i]?q:-q;vx*=-.4}}
-  if(W.gm)for(const p of W.gm)if(p[0]==='pad'&&Math.abs(x-p[1])<PADW&&vy>0&&y0<p[2]-r+2&&y>=p[2]-r-2){y=p[2]-r-4;vy=-13;vx=clamp(vx,3.6,7)}
-  for(const s of S){let sx=s.x,sy=s.y;if(s.mv)[sx,sy]=s.mv(W.t+t0+t);if(Math.abs(x-sx)>=s.w+r*.75)continue;
+ if(W.gm!==mPG){mPG=W.gm;mPD=W.gm?W.gm.filter(p=>p[0]==='pad'):[]}
+ const chk=W.ip&&f.i!==W.top&&!(f.gd>0),n0=S.length,ir=r+26,bt=B.t+70,bb=B.b-20,bx=ballG()?B.r-60:1e9,wr=r*.75;let nI=0;if(chk)for(let i=0;i<W.ip.length;i++)if(Math.abs(W.ip[i][0]-x)<2400)mIP[nI++]=i;
+ for(let j=0;j<n0;j++){const s=S[j];mX[j]=s.x;mW[j]=s.w+wr+(s.mv?260:0);mY[j]=s.mv?-1e9:s.y-r}
+ for(let t=1;t<=T;t++){vy+=g;if(f.s.glide)[vx,vy]=glide(f,vx,vy);const y0=y,x0=x;x+=vx;y+=vy;if(y<bt||Math.abs(x)>bx)return{pit:1,x,y,t:t+t0,wall};if(G.mode===4){const q=r+5;if(W.tm[f.i]?x<q:x>-q){x=W.tm[f.i]?q:-q;vx*=-.4}}
+  if(vy>0)for(const p of mPD)if(Math.abs(x-p[1])<PADW&&vy>0&&y0<p[2]-r+2&&y>=p[2]-r-2){y=p[2]-r-4;vy=-13;vx=clamp(vx,3.6,7)}
+  for(let j=0;j<n0;j++){if(y<mY[j])continue;const q=x-mX[j],w=mW[j];if(q>=w||q<=-w)continue;const s=S[j];let sx=s.x,sy=s.y;if(s.mv){const m=s.mv(W.t+t0+t);sx=m[0];sy=m[1];if(Math.abs(x-sx)>=s.w+wr)continue}
    if(vy>=0&&y0<=sy-r+7&&y>=sy-r)return{land:1,x,y:sy-r,vx,t:t+t0,s,wall,au};if(s.thin)continue;
    if(y>sy-r+7&&y<sy+s.h+r){wall++;if(y0>=sy+s.h+r-7){y=sy+s.h+r;vy=Math.abs(vy)*.4}else{x=x0;vx*=-.45}}}
-  if(W.ip&&!au&&f.i!==W.top&&!(f.gd>0))for(let i=0;i<W.ip.length;i++)if(!(W.it[i]>t)&&Math.hypot(x-W.ip[i][0],y-W.ip[i][1])<r+26)au=1;
+  if(!au)for(let j=0;j<nI;j++){const i=mIP[j],p=W.ip[i],dx=x-p[0],dy=y-p[1];if(dx<ir&&dx>-ir&&dx*dx+dy*dy<ir*ir&&!(W.it[i]>t)){au=1;break}}
   if(hit&&hit(x,y,vx,vy,t+t0))return{hit:1,x,y,vx,vy,t:t+t0,wall};
-  if(y>B.b-20)return{pit:1,x,y,t:t+t0,wall}}
+  if(y>bb)return{pit:1,x,y,t:t+t0,wall}}
  return{x,y,vx,vy,t:T,wall,au}}
 const hasG=f=>f.g>=f.s.cost;
 function mfire(f,ux,uy,e){const n=Math.atan2(-uy,-ux)+R(-e,e);return{fire:true,ax:Math.cos(n),ay:Math.sin(n),ch:f.s.hold?.35:0}}
