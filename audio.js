@@ -33,7 +33,7 @@ function audio(){if(ac){if(ac.state!=='running'){const p=ac.resume();if(p&&p.cat
 // ---------- 効果音と歓声 ----------  ElevenLabs(elevenlabs.io)で作った音。1つにまとめた se.dat から切り出す: [開始秒, 長さ秒]
 const SEP={hit:[.5,.314],ram:[1.5,1],fire:[3.5,.291],ko:[4.5,1.595],pop:[7.5,.48],ucan:[8.5,.443],cnt:[9.5,.792],go:[11.5,1.439],win:[13.5,4.176],ui:[18.5,.288],big:[19.5,.628],
  // 2026-12-30 に作り直した、太い音(作り方は dev/test/mkse.py)
- ram2:[37,.495],ko2:[39,1.448],star:[41,.988],bite:[43,.484],boom:[45,.881],big2:[47,.322],hit2:[49,.274],zak:[51,.348],pop2:[53,.09],ucan2:[55,.702]},CROWD={ko:[21.5,3.48],oh:[25.5,2.194],end:[28.5,6.855]},SB={},CB={};let seP=null,crowdNow=null;
+ ram2:[37,.495],ko2:[39,1.448],star:[41,.988],bite:[43,.484],boom:[45,.881],big2:[47,.322],hit2:[49,.274],zak:[51,.348],pop2:[53,.09],ucan2:[55,.702],howl:[59.05,1.55]},CROWD={ko:[21.5,3.48],oh:[25.5,2.194],end:[28.5,6.855]},SB={},CB={};let seP=null,crowdNow=null;
 // ブラウザによって始まりが少しずれるので、音が出るところを探してから切り出す
 function cutSe(b,[s,d]){const R_=b.sampleRate,x=b.getChannelData(0),e=Math.floor((s+.12)*R_);let i=Math.floor((s-.12)*R_);while(i<e&&Math.abs(x[i])<.015)i++;if(i>=e)i=Math.floor(s*R_);i=Math.max(0,i-40);const n=Math.min(x.length-i,Math.floor((d+.03)*R_)),o=ac.createBuffer(1,n,R_),y=o.getChannelData(0);y.set(x.subarray(i,i+n));const f=Math.floor(.01*R_);for(let k=0;k<f;k++)y[n-1-k]*=k/f;for(let k=0;k<30;k++)y[k]*=k/30;return o}
 function loadSe(){if(!seP)seP=fetch('se.dat').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>ac.decodeAudioData(b)).then(b=>{for(const k in SEP)SB[k]=cutSe(b,SEP[k]);for(const k in CROWD)CB[k]=cutSe(b,CROWD[k])}).catch(()=>{seP=null})}
@@ -63,6 +63,7 @@ const SND={mute:false,
  ko(){if(!can('ko',.08))return;crowd('ko',.9,.18);if(se('ko2',1.35)){se('ko',.7);return}const t=ac.currentTime,w=wet();hiss(ac,w,NB,'bandpass',300,5200,1.2,t,.2,.6,.14);osc(ac,w,'sine',125,24,t+.12,1.3,1);osc(ac,w,'sawtooth',88,26,t+.12,.7,.35);hiss(ac,w,NB,'lowpass',3800,160,.6,t+.12,1.3,1);hiss(ac,w,NB,'highpass',5000,3000,.6,t+.12,.35,.5)},
  zak(){if(!can('zak',.08)||se('zak',.8,R(.94,1.08)))return;const t=ac.currentTime,w=wet();hiss(ac,w,NB,'highpass',2600,5200,.8,t,.05,.55);osc(ac,w,'triangle',900,260,t+.01,.07,.4)}, // 針がささる「ザク」
  bite(){if(!can('bite',.12)||se('bite',.95,R(.94,1.06)))return;const t=ac.currentTime,w=wet();osc(ac,w,'square',240,70,t,.09,.4);hiss(ac,w,NB,'bandpass',1800,600,.8,t,.1,.7)}, // かみつく「ガブッ」
+ howl(){if(!can('howl',.3)||se('howl',.7,R(.95,1.06)))return;const t=ac.currentTime,w=wet();osc(ac,w,'triangle',430,560,t,.25,.35,0,.05);osc(ac,w,'triangle',560,400,t+.22,1,.35,0,.05)}, // オオカミの遠ぼえ
  boom(){if(!can('boom',.06)||se('boom',.9,R(.92,1.08)))return;SND.ram()}, // 爆発
  bonk(){if(!can('bonk',.25))return;if(se('ram2',.8,.78)||se('ram',.9,.8))return;const t=ac.currentTime,w=wet();osc(ac,w,'sine',130,40,t,.4,.8);hiss(ac,w,NB,'lowpass',1200,200,.7,t,.15,.6)}, // 画面にぶつかる「ドン」
  star(){if(!can('star',.25))return;crowd('ko',.9,.15);se('star',.75);const t=ac.currentTime,w=wet();osc(ac,w,'sine',2637,2637,t,.6,.2);osc(ac,w,'sine',3951,3951,t+.03,.55,.13);osc(ac,w,'triangle',5274,5274,t+.06,.3,.06);osc(ac,w,'sine',1318,2637,t,.07,.12)}, // 星になる「キラーン」

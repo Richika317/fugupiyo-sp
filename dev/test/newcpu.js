@@ -1,0 +1,6 @@
+// 新しいキャラのCPU: 自滅の割合、うんち・体当たり・能力で当てた数: node newcpu.js [はじめ] [おわり] [試合数]
+const fs=require('fs'),vm=require('vm'),D='/home/claude/fugu3/';const SND=new Proxy({},{get:(o,k)=>k==='mute'?false:()=>{},set:()=>true});
+const c=vm.createContext({SND,console,Math,performance,clearInput(){},human(){return Z},NET:{}});vm.runInContext(fs.readFileSync(D+'sim.js','utf8'),c);c.A0=+(process.argv[2]??96);c.A1=+(process.argv[3]??112);c.N=+(process.argv[4]??16);
+vm.runInContext(`const kk=knock,gg=graze;let C={};knock=function(f,nx,ny,k,by,dmg,z){if(by===0&&f.i!==0){const s=new Error().stack.split('\\n').slice(2,4).join();const t=/slash/.test(s)?'特技':/stepZones/.test(s)?'場':/ram/.test(s)?'体当たり':/blastAt/.test(s)?'爆発':'うんち';C[t]=(C[t]||0)+1}return kk(f,nx,ny,k,by,dmg,z)};
+for(let c=A0;c<=A1;c++){let f=0,s=0,ko=0,stop=0,T=0;C={};for(let r=0;r<N;r++){G={mode:0,stage:r&1,rule:1,stock:3,time:2,rate:1,kb:1,uc:1,lv:1+(r>>1)%2,team:0};W=world([c,...[1,2].map(()=>Math.floor(Math.random()*96))].map(c=>({c,r:'cpu'})));let H=-999,F=0;while(!W.over&&W.t<8000){step();const a=W.fs[0];T++;if(a.on&&Math.hypot(a.vx,a.vy)<.3&&a.g>=a.s.gm-.05)stop++;if(a.stun>0||a.hitT>0&&a.hitT>W.t-2)H=W.t;if(a.fall>F){F=a.fall;f++;if(W.t-H>150)s++}}ko+=W.fs[0].ko}
+console.log(CH[c].n,'落',f,'自滅',s,'倒',ko,'満タンで止まっている',(stop/T*100).toFixed()+'%',JSON.stringify(C))}`,c);
