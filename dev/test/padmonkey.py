@@ -14,7 +14,8 @@ with sync_playwright() as p:
     for r in range(R):
         m=r%5;n=random.choice([2,3,5,8]);g.evaluate("([m,n])=>{__p.forEach((p,i)=>{p.connected=i<n;p.axes.fill(0);p.buttons.forEach(b=>b.pressed=false)});cfg.mode=m;cfg.pf=2;cfg.time=1;cfg.vp=3;cfg.stage=n%2;menu('party')}",[m,n]);g.wait_for_timeout(700)
         for i in range(n):press(i,random.choice([12,13,14,15]));
-        for i in range(n):press(i,1 if i%3==1 else 0)
+        for i in range(n):press(i,3 if i%3==1 else 2)  # ランダムに置く(X)
+        g.wait_for_timeout(450);press(0,9)
         try:g.wait_for_function("mode==='play'",timeout=6000)
         except Exception:print('はじまらない',m,n,g.evaluate(Q),g.evaluate("PT.s.map(p=>p&&p.ok)"));continue
         t0=time.time();out=False;bad=None

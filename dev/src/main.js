@@ -380,7 +380,7 @@ function human(i,f){if(W.party)return ptHuman(i,f);if(!i&&PAD.hold&&!(f.s.hold&&
  if(!x&&!y)return{fire,ax:0,ay:1};const q=cfg.kd&&!f.s.fwd?1:-1;return{fire,ax:x*q,ay:y*q}}
 // ---------- みんなで(1つの画面で8人まで。Chrome は 155 から8つまで見える。その前は4つまで。コントローラーだけ) ----------
 // つないだ順に 1P, 2P…。PT.s[番号]={gp:コントローラーの番号, c:キャラ, ok:準備完了, x,y,q,hold:試合中の操作}
-const PT={s:Array(8).fill(null),ord:[],at:0,go:0,last:0,c:[0,1,2,3,4,5,6,7]},ptCap=()=>[0,4,8][cfg.pf]||0,ptN=()=>cfg.pf===2||PT.s.slice(4).some(p=>p)?8:4; // ptCap: CPUを何匹まで入れるか。ptN: わくの数
+const PT={s:Array(8).fill(null),ord:[],at:0,go:0,last:0,c:[0,1,2,3,4,5,6,7]},ptCap=()=>[0,4,8][cfg.pf]||0,ptN=()=>8; // ptCap: CPUを何匹まで入れるか。ptN: わくの数(いつも8人分。ユーザーの希望)
 const ptAll=()=>{const m=new Map();try{for(const p of padList())m.set(p.index??0,p)}catch(e){}return m};
 const ptD=P=>{const nin=!P.gc&&/057e|nintendo|joy-con|pro controller/i.test(P.id);return k=>{const n=nin&&k<4?k^1:k;return!!(P.buttons[n]&&P.buttons[n].pressed)}};
 const ptWas=P=>{const d=ptD(P),w={};for(let n=0;n<16;n++)w[n]=d(n);return w};
@@ -395,35 +395,46 @@ function ptPoll(){const m=ptAll();PT.ord=PT.ord.filter(i=>m.has(i));for(const i 
  PT.s.forEach((p,i)=>{if(!p||p.lost)return;const P=m.get(p.gp),d=ptD(P),E=n=>d(n)&&!p.was[n],any=L=>L.some(E);let x=P.axes[0]||0,y=P.axes[1]||0;if(Math.hypot(x,y)<.35)x=y=0;if(d(14))x=-1;if(d(15))x=1;if(d(12))y=-1;if(d(13))y=1;
   if([...Array(16).keys()].some(E)){document.body.classList.add('pad');try{audio()}catch(e){}}
   if(!sc){p.x=x;p.y=y;if(any(padFly)){p.q={s:-1,t:10};p.hold=-1;p.n=0;skipVs()}else if(any(padShot)){p.q={s:1,t:10};p.hold=1;p.n=0;skipVs()}if(W.cd>49)p.q=null;if(p.hold&&!(p.hold<0?padFly:padShot).some(d))p.hold=0;if(E(9))pause(true)}
-  else{p.x=p.y=p.hold=0;p.q=null;if(now-PT.at>(id==='resD'?900:300)){if(id==='sel')ptSel(p,i,x,y,E,d,now);else if(id==='resD'){if(E(0)||E(9))ptOk(p,true);else if(E(1))ptOk(p,false)}}}
+  else{p.x=p.y=p.hold=0;p.q=null;if(now-PT.at>(id==='resD'?900:300)){if(id==='sel')ptSel(p,i,P,E,d,now);else if(id==='resD'){if(E(0)||E(9))ptOk(p,true);else if(E(1))ptOk(p,false)}}}
   for(let n=0;n<16;n++)p.was[n]=d(n)});
  // 全員そろったら進む(少しだけ待つ。その間に取り消せる)
- if(mine&&sc&&view==='party'){const L=ptOn(),all=L.length>0&&L.every(p=>p.ok)&&(id==='resD'||L.length>1||cfg.pf);if(!all)PT.go=0;else if(!PT.go)PT.go=now+450;else if(now>PT.go){PT.go=0;SND.big();if(id==='sel')ptStart();else menu('party')}}
+ if(mine&&sc&&view==='party'){if(id==='sel'){if(PT.dw){PT.dw=0;ptDraw()}ptCoins()}const L=ptOn(),all=id==='resD'&&L.length>0&&L.every(p=>p.ok);if(!all)PT.go=0;else if(!PT.go)PT.go=now+450;else if(now>PT.go){PT.go=0;SND.big();menu('party')}}
  return mine}
 function ptOk(p,v){if(!!p.ok===v)return;p.ok=v;v?SND.place():SND.ui();mode==='play'?ptRes():ptDraw()}
-function ptSel(p,i,x,y,E,d,now){
- if(E(0)||E(9))return ptOk(p,true);
- if(d(1)){if(E(1)){p.bk=p.ok?0:now;ptOk(p,false)}else if(p.bk&&now-p.bk>800){p.bk=0;SND.ui();menu();return}}else p.bk=0; // B: 取り消し。長押しでメニューへ
+// キャラ選び(ユーザーの希望で、「ひとりで」と同じ、コインを持って置く式)。スティックか十字で、自分のコインを自由に動かして、A で置く(=準備完了)。B で持ち直す。
+// 置いたあとの手(輪)でも動かせて、ボタンの上で A を押すと、そのボタンが押せる。全員が置いたら、だれかの A か スタートで始まる
+const ptRdy=()=>{const L=ptOn();return L.length>0&&L.every(p=>p.ok)&&(L.length>1||!!cfg.pf)},ptGo=()=>{if(ptRdy()&&performance.now()-PT.rdy>350){SND.big();ptStart()}};
+function ptHome(p,i){const t=[...$('grid').children].find(t=>+t.dataset.c===p.c)||$('grid').firstElementChild;if(!t)return;const q=t.getBoundingClientRect();p.px=q.left+q.width/2+(i%4-1.5)*7;p.py=q.top+q.height*.55}
+function ptSel(p,i,P,E,d,now){
+ const dt=Math.min(50,now-(p.ct||now));p.ct=now;if(p.px===undefined)ptHome(p,i);
+ let x=P.axes[0]||0,y=P.axes[1]||0;const m=Math.hypot(x,y);if(m<.22)x=y=0;else{const k=Math.min(1,(m-.22)/.6)/m;x*=k;y*=k}
+ if(d(14)||d(15)||d(12)||d(13)){x=d(15)-d(14);y=d(13)-d(12);const k=Math.hypot(x,y)||1;x/=k;y/=k}
+ if(x||y){p.mt=Math.min(400,(p.mt||0)+dt);const v=innerWidth*(.26+.44*p.mt/400)*dt/1000,s=$('sel');p.px+=x*v;p.py+=y*v;if(p.py>innerHeight-8)s.scrollTop+=14;else if(p.py<8)s.scrollTop-=14}else p.mt=0;
+ p.px=clamp(p.px,6,innerWidth-6);p.py=clamp(p.py,6,innerHeight-6);
+ let t=null,b=null;for(const[u,v]of[[0,0],[0,-4],[0,4],[-4,0],[4,0]]){const e=document.elementFromPoint(p.px+u,p.py+v);if(!e||!e.closest)continue;t=e.closest('.tile');b=t?null:e.closest('#sel button');if(t||b)break}p.ov=b; // すき間に乗っても、となりを選ぶ
+ if(!p.ok&&t){const c=+t.dataset.c;if(c!==p.c){p.c=PT.c[i]=c;PT.last=i;PT.dw=1;SND.hov()}}
+ const put=v=>{if(!!p.ok===v)return;p.ok=v;PT.last=i;PT.dw=1;if(v)SND.place();else SND.pick();PT.rdy=now};
+ if(d(1)){if(E(1)){p.bk=p.ok?0:now;put(false)}else if(p.bk&&now-p.bk>800){p.bk=0;SND.ui();menu();return}}else p.bk=0; // B: 持ち直す。持ったまま長押しでメニューへ
+ if(E(0)&&b&&b.id!=='go'&&!b.disabled){b.click();return}
+ if(E(0)||E(9)){if(ptRdy())return ptGo();if(!p.ok&&t)put(true);return}
  if(E(4)||E(5)){cfg.stage=(cfg.stage+(E(5)?1:ST.length-1))%ST.length;SND.ui();return ch()}
  if(E(8)){SND.ui();return ruleUI()}
- if(p.ok)return;
- if(E(2)||E(3)){p.c=PT.c[i]=-1;PT.last=i;SND.pick();return ptDraw()}
- const dx=Math.abs(x)>=Math.abs(y)?Math.sign(x):0,dy=dx?0:Math.sign(y);if(!dx&&!dy){p.nav=0;p.rep=0;return}if(now<p.nav)return;p.nav=now+(p.rep?85:300);p.rep=1;
- const T=[...$('grid').children],N=T.length,at=p.c<0?N-1:p.c,top=T[0].offsetTop;let w=T.findIndex(t=>t.offsetTop!==top);if(w<0)w=N;let k=at;
- if(dx)k=(at+dx+N)%N;else{const rows=Math.ceil(N/w),row=(Math.floor(at/w)+dy+rows)%rows;k=Math.min(N-1,row*w+at%w)}
- p.c=PT.c[i]=k===N-1?-1:k;PT.last=i;SND.hov();ptDraw()}
-function ptEnter(){PT.at=performance.now();PT.go=0;const m=ptAll();PT.s.forEach((p,i)=>{if(!p)return;if(p.lost||!m.has(p.gp)){PT.s[i]=null;return}p.ok=false;p.bk=0;p.was=ptWas(m.get(p.gp))});ptUI()}
-function ptUI(){$('selHead').replaceChildren(mkEl('b','','みんなで対戦'),mkEl('span','ptH','A：準備完了　B：取り消し（長押しでもどる）\nX・Y：ランダム　L・R：ステージ　−：ルール'));$('copy').hidden=true;$('go').hidden=false;$('go').disabled=true;$('go').removeAttribute('aria-pressed');
+ if(!p.ok&&(E(2)||E(3))){p.c=PT.c[i]=-1;put(true)}} // X・Y: ランダムに置く
+// コイン(持っている間)と、手の輪(置いたあと)を動かす
+function ptCoins(){const L=$('ptC').children,ov=new Set(PT.s.map(p=>p&&p.ov).filter(b=>b&&!b.disabled));for(const b of document.querySelectorAll('#sel .ptov'))if(!ov.has(b))b.classList.remove('ptov');for(const b of ov)b.classList.add('ptov');
+ PT.s.forEach((p,i)=>{const e=L[i],v=!!p&&!p.lost&&p.px!==undefined;if(e.hidden===v)e.hidden=!v;if(v){e.style.transform=`translate(${p.px.toFixed(1)}px,${p.py.toFixed(1)}px)`;if(e.classList.contains('put')!==!!p.ok)e.classList.toggle('put',!!p.ok)}})}
+function ptEnter(){PT.at=performance.now();PT.go=0;const m=ptAll();PT.s.forEach((p,i)=>{if(!p)return;if(p.lost||!m.has(p.gp)){PT.s[i]=null;return}p.ok=false;p.bk=0;p.px=undefined;p.ov=null;p.was=ptWas(m.get(p.gp))});ptUI()}
+function ptUI(){$('selHead').replaceChildren(mkEl('b','','みんなで対戦'));$('copy').hidden=true;$('go').hidden=false;$('go').removeAttribute('aria-pressed');if(!$('ptC').children.length)$('ptC').append(...COL.slice(0,8).map((c,i)=>{const e=mkEl('div','pc',i+1+'P');e.style.setProperty('--c',c);e.hidden=true;return e}));
  $('selOpt').replaceChildren(...modeBtns(),...MSN[cfg.mode].map((n,i)=>btn(n,cfg.stage===i,()=>{cfg.stage=i;ch()})),fixW(btn(ruleT(cfg),null,ruleUI),'wR'));$('panels').removeAttribute('data-many');
  $('selFill').replaceChildren(grp('足りない分をCPUで',[['入れない',0],['4匹まで',1],['8匹まで',2]],'pf'),grp('CPUの強さ',[['よわい',0],['ふつう',1],['つよい',2]],'lv'));
  $('grid').replaceChildren(...[...CH.keys(),-1].map(c=>{const b=mkEl('div','tile'+(c<0?' rand':'')),sp=mkEl('span','',nm(c));if(nm(c).length>4)sp.style.fontSize=`min(clamp(11px,.95vw,14px),calc(min(4.7vw,60px)/${nm(c).length}))`;b.dataset.c=c;b.append(img(c),sp,mkEl('div','coins'));return b}));
  ptDraw()}
-function ptDraw(){const L=ptOn(),left=L.filter(p=>!p.ok).length,at={};PT.s.forEach((p,i)=>{if(p)(at[p.c]=at[p.c]||[]).push(i)});
- for(const t of $('grid').children){const q=at[t.dataset.c]||[];if(!q.length&&!t.dataset.on)continue;t.dataset.on=q.length?1:'';t.style.boxShadow=q.map((i,k)=>`inset 0 0 0 ${(k+1)*5}px ${COL[i]}`).join();t.style.zIndex=q.length?1:'';t.lastElementChild.replaceChildren(...q.map(i=>{const e=mkEl('i','',i+1+'P');e.style.background=COL[i];return e}))}
+function ptDraw(){const L=ptOn(),left=L.filter(p=>!p.ok).length,at={};PT.s.forEach((p,i)=>{if(p&&!p.lost)(at[p.c]=at[p.c]||[]).push(i)});
+ for(const t of $('grid').children){const q=at[t.dataset.c]||[];if(!q.length&&!t.dataset.on)continue;t.dataset.on=q.length?1:'';t.style.boxShadow=q.map((i,k)=>`inset 0 0 0 ${(k+1)*5}px ${COL[i]}`).join();t.style.zIndex=q.length?1:'';t.lastElementChild.replaceChildren(...q.filter(i=>PT.s[i].ok).map(i=>{const e=mkEl('i','',i+1+'P');e.style.background=COL[i];return e}))}
  const l=PT.s[PT.last]||L[0];info(l?l.c:0);$('panels').style.setProperty('--n',ptN());$('panels').toggleAttribute('data-many',ptN()>4);
- $('panels').replaceChildren(...PT.s.slice(0,ptN()).map((p,i)=>{const cpu=!p&&i<ptCap()&&L.length,d=mkEl('div','panel'+(p||cpu?'':' off'));d.style.setProperty('--c',COL[i]);d.style.cursor='default';d.dataset.p=p?i+1+'P':cpu?'CPU':'';d.append(mkEl('span','who',p?i+1+'P':cpu?'CPU':i+1+'P'),img(p?p.c:-1),mkEl('b','',p?nm(p.c):cpu?'ランダム':''));if(p&&p.ok)d.append(mkEl('em','ok','準備OK'));if(!p&&!cpu)d.append(mkEl('em','join','コントローラーを\nつないでボタンを押す'));const u=mkEl('div','pw');u.append(d,mkEl('p','desc',p?dsc(p.c):''));return u}));
- $('selMsg').textContent='';
- const go=$('go');go.classList.toggle('rdy',L.length>0&&!left);go.classList.toggle('msg',!L.length||left>0);go.textContent=!L.length?'コントローラーをつないで、ボタンを押してね':L.length<2&&!cfg.pf?'あと1人つないでね':left?`Aで準備完了！（あと${left}人）`:'はじまります！'}
+ $('panels').replaceChildren(...PT.s.slice(0,ptN()).map((p,i)=>{const cpu=!p&&i<ptCap()&&L.length,d=mkEl('div','panel'+(p||cpu?'':' off'));d.style.setProperty('--c',COL[i]);d.style.cursor='default';d.dataset.p=p?i+1+'P':cpu?'CPU':'';d.append(mkEl('span','who',p?i+1+'P':cpu?'CPU':i+1+'P'),img(p?p.c:-1),mkEl('b','',p?nm(p.c):cpu?'ランダム':''));if(p&&p.ok)d.append(mkEl('em','ok','準備OK'));if(!p&&!cpu)d.append(mkEl('em','join','コントローラーを\nつないで\nボタンを押す'));const u=mkEl('div','pw');u.append(d,mkEl('p','desc',p?dsc(p.c):''));return u}));
+ $('selMsg').textContent='スティック：動かす　A：置く　B：持ち直す（長押しでもどる）\nX・Y：ランダム　L・R：ステージ　−：ルール';
+ const go=$('go'),rdy=ptRdy();go.disabled=!rdy;go.classList.toggle('rdy',rdy);go.classList.toggle('msg',!rdy);go.textContent=!L.length?'コントローラーをつないで、ボタンを押してね':left?`コインをキャラの上に置いてね（あと${left}人）`:rdy?`${GOW[cfg.mode]}　A か スタート`:'あと1人つなぐか、「足りない分をCPUで」を選んでね'}
 function ptStart(){save();G={...cfg};PT.go=0;for(const p of PT.s)if(p){p.ok=false;p.x=p.y=p.hold=p.kt=0;p.q=null}
  const w=world(PT.s.map((p,i)=>p?{c:rnd(p.c),r:'you'}:{c:rnd(-1),r:i<ptCap()?'cpu':'off'}));w.party=1;for(const f of w.fs)if(f.hu>=0)f.hu=f.i;beginMatch(w)}
 function ptRes(){PT.at=PT.resT===W?PT.at:performance.now();PT.resT=W;const L=ptOn();$('again').hidden=true;$('resW').hidden=true;$('back').hidden=L.length>0;$('back').textContent='キャラ選択画面へ';
@@ -474,7 +485,7 @@ const modeNow=()=>(view==='room'&&NET.h&&!NET.host&&NET.h.g||cfg).mode;
 const img=c=>{const e=new Image();e.src=c<0?QF:FACE[c].src;e.alt='';e.draggable=false;return e},nm=c=>c<0?'ランダム':CH[c].n,dsc=c=>modeNow()===3?'能力はみんな同じ。見た目で選ぼう':c<0?'試合が始まるときに決まる':CH[c].d;
 // 文字の量でUIが動かないように: わくの大きさは CSS で決めておき(index.html の「UIは固定」)、入りきらない文字は、ここで小さくする
 function fit(e){if(!e.getClientRects().length)return;e.style.fontSize='';let s=parseFloat(getComputedStyle(e).fontSize);while((e.scrollHeight>e.clientHeight+1||e.scrollWidth>e.clientWidth+1)&&s>8.5){s-=.5;e.style.fontSize=s+'px'}}
-const FITS='.desc,#selInfo p,#selInfo b,#selMsg,#onMsg,#pzT,.sum',fitAll=()=>document.querySelectorAll(FITS).forEach(fit),fixW=(b,c)=>{b.classList.add(c);return b};
+const FITS='.desc,.panel b,#selInfo p,#selInfo b,#selMsg,#onMsg,#pzT,.sum',fitAll=()=>document.querySelectorAll(FITS).forEach(fit),fixW=(b,c)=>{b.classList.add(c);return b};
 {let t=0;const later=()=>{if(!t)t=requestAnimationFrame(()=>{t=0;fitAll()})};new MutationObserver(later).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden','data-v']});addEventListener('resize',later)}
 function btn(t,on,fn){const b=document.createElement('button');b.textContent=t;if(on!==null)b.setAttribute('aria-pressed',!!on);b.onclick=()=>{audio();SND.ui();fn()};return b}
 const mkEl=(t,cl,tx)=>{const e=document.createElement(t);if(cl)e.className=cl;if(tx!==undefined)e.textContent=tx;return e};
@@ -534,7 +545,7 @@ function sndOpen(o){if(o){audio();sndUI();if(mode==='play'&&!NET.room&&!paused&&
 document.querySelectorAll('.snd').forEach(b=>b.onclick=()=>{b.blur();sndOpen(true)});
 for(const k of['vb','vs']){$(k).oninput=()=>{cfg[k]=+$(k).value;if(cfg.mute&&cfg[k]>0)cfg.mute=false;setVol();sndUI()};$(k).onchange=()=>{save();if(k==='vs')SND.hit()}}
 $('lk').onclick=()=>{cfg.lock=!cfg.lock;save();lockUI();SND.ui()};$('vm').onclick=()=>{cfg.mute=!cfg.mute;setVol();save();sndUI()};$('vv').onclick=()=>{cfg.vo=cfg.vo===0?1:0;save();sndUI();if(cfg.vo)vo('go',1.2);else SND.ui()};$('sndX').onclick=()=>{sndOpen(false);SND.ui()};
-$('go').onclick=()=>{audio();SND.big();NET.room?setReady(!isReady()):start()};$('again').onclick=()=>NET.room?setOk(!isOk()):start();$('solo').onclick=()=>{audio();SND.big();menu('local')};$('online').onclick=()=>{audio();SND.big();goOnline()};$('selBack').onclick=()=>{fresh=true;dropCoin();NET.room?leaveRoom():menu()};
+$('go').onclick=()=>{audio();SND.big();view==='party'?ptGo():NET.room?setReady(!isReady()):start()};$('again').onclick=()=>NET.room?setOk(!isOk()):start();$('solo').onclick=()=>{audio();SND.big();menu('local')};$('online').onclick=()=>{audio();SND.big();goOnline()};$('selBack').onclick=()=>{fresh=true;dropCoin();NET.room?leaveRoom():menu()};
 $('back').onclick=()=>{if(!NET.room)return menu(view==='party'?'party':'local');if(!NET.host)return leaveRoom();toLobby()};$('quit').onclick=()=>NET.room?leaveRoom():menu(view==='party'?'party':'local');
 $('retry').onclick=()=>{paused=false;start()};$('resume').onclick=()=>pause(false);$('pz').onclick=()=>pause(true);$('how').onclick=()=>{$('howD').hidden=false;$('howX').focus({preventScroll:true});$('howD').scrollTop=0};$('ruleX').onclick=()=>{$('ruleD').hidden=true;SND.ui()};$('howX').onclick=()=>$('howD').hidden=true;
 const nmCut=v=>[...v.trim()].slice(0,10).join(''); // 絵文字を半分に切らない

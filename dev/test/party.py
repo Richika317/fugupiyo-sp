@@ -12,7 +12,7 @@ with sync_playwright() as p:
     btn(0,0);print('2Pだけ準備',S());g.wait_for_timeout(700);print('まだ始まらない',S());btn(0,1);print('Bで取り消し',S())
     g.evaluate("mkPad(1,'Pro Controller 057e');mkPad(3)");fr(4);st(1,1,0);st(1,0,1);st(3,-1,0);st(3,0,-1);print('3P,4Pが動かす',S());btn(3,2);print('4Pランダム',S());btn(2,5);print('ステージ',g.evaluate("cfg.stage"));btn(2,4)
     for i in(2,0,3): btn(i,0)
-    g.screenshot(path='/home/claude/t/p2.png');g.wait_for_timeout(600);print('3人準備',S());btn(1,1);g.wait_for_function("mode==='play'",timeout=9000);print('4人目(ニンテンドーのA)で開始',S(),g.evaluate("W.fs.map(f=>tag(f)+':'+f.s.n+':hu'+f.hu)"))
+    g.screenshot(path='/home/claude/t/p2.png');g.wait_for_timeout(600);print('3人準備',S());btn(1,1);g.wait_for_timeout(500);print('全員そろっても、押すまで始まらない',g.evaluate('mode'));btn(0,9);g.wait_for_function("mode==='play'",timeout=9000);print('4人目(ニンテンドーのA)で開始',S(),g.evaluate("W.fs.map(f=>tag(f)+':'+f.s.n+':hu'+f.hu)"))
     g.evaluate("W.cd=40;W.fs.forEach((f,i)=>{f.x=[-300,-100,100,300][i];f.inv=99999;f.land=0});window.LG=[];const o=shoot;shoot=(f,c)=>{const r=o(f,c);if(r!==false)LG.push(tag(f)+' '+f.vx.toFixed(0)+','+f.vy.toFixed(0));return r};0");g.wait_for_timeout(1500)
     for i,(x,y,n) in {2:(1,0,0),0:(-1,0,0),1:(0,-1,1),3:(1,0,1)}.items():
         g.evaluate("([i,x,y])=>{GPS[i].axes[0]=x;GPS[i].axes[1]=y}",[i,x,y]);fr(2);btn(i,n,200);g.wait_for_timeout(250);print('  つなぎ',i,g.evaluate("LG.splice(0)"));g.evaluate("i=>{GPS[i].axes[0]=GPS[i].axes[1]=0}",i)
@@ -21,5 +21,5 @@ with sync_playwright() as p:
     g.evaluate("W.fs.forEach((f,i)=>{if(i){f.stock=1;f.inv=0;f.land=0;f.x=3000}});0");g.wait_for_function("!$('resD').hidden",timeout=90000);g.wait_for_timeout(1300);print(g.inner_text('#resT'),'|',g.inner_text('#resP').replace('\n',' '))
     for i in(2,0,1): btn(i,1 if i==1 else 0)
     g.wait_for_timeout(600);g.screenshot(path='/home/claude/t/p4.png');print('3人押した',g.evaluate("!$('resD').hidden"),g.inner_text('#resP').replace('\n',' '));btn(3,0);g.wait_for_function("mode==='menu'",timeout=5000);print('全員で選択へ',S())
-    g.wait_for_timeout(400);g.evaluate("GPS[0]=GPS[1]=GPS[3]=null;cfg.pf=1;ch();0");fr(3);print('1人+CPU',S());btn(2,0);g.wait_for_function("mode==='play'",timeout=9000);print(g.evaluate("W.fs.map(tag)"));btn(2,9);g.wait_for_timeout(400);g.click('#quit');g.wait_for_timeout(500);print('やめる',S())
+    g.wait_for_timeout(400);g.evaluate("GPS[0]=GPS[1]=GPS[3]=null;cfg.pf=1;ch();0");fr(3);print('1人+CPU',S());btn(2,0);g.wait_for_timeout(500);btn(2,0);g.wait_for_function("mode==='play'",timeout=9000);print(g.evaluate("W.fs.map(tag)"));btn(2,9);g.wait_for_timeout(400);g.click('#quit');g.wait_for_timeout(500);print('やめる',S())
     g.evaluate("GPS[2].buttons[1].pressed=true");g.wait_for_timeout(1300);print('B長押し',g.evaluate("view"));g.evaluate("GPS[2].buttons[1].pressed=false");g.evaluate("cfg.slots[0].r='you';menu('local')");g.click('#go');g.wait_for_timeout(400);print('ひとりで',g.evaluate("[mode,W.party||0,$('resP').hidden]"));print(er)

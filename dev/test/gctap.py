@@ -8,7 +8,7 @@ with sync_playwright() as p:
         g=c.new_page();er=[];g.on('pageerror',lambda e:er.append(str(e)));g.goto('http://localhost:8123/index.html',wait_until='domcontentloaded',timeout=90000);g.wait_for_function('typeof menu==="function"&&!!W',timeout=90000)
         def press(i,k,ms=120):g.evaluate("([i,k])=>{__p[i].buttons[k].pressed=true}",[i,k]);g.wait_for_timeout(ms);g.evaluate("([i,k])=>{__p[i].buttons[k].pressed=false}",[i,k]);g.wait_for_timeout(120)
         g.evaluate("cfg.mode=0;cfg.pf=1;menu('party')");g.wait_for_timeout(600);n0=g.evaluate("ptOn().length");press(0,Y);press(2,Y);g.wait_for_timeout(300);n1=g.evaluate("ptOn().map(p=>p.gp).join()")
-        c0=g.evaluate("PT.s[0].c");press(0,13);c1=g.evaluate("PT.s[0].c");press(0,A);ok=g.evaluate("PT.s[0].ok");press(0,B);ng=g.evaluate("PT.s[0].ok");press(0,A);press(2,A)
+        c0=g.evaluate("PT.s[0].c");press(0,13,200);c1=g.evaluate("PT.s[0].c");press(0,A);ok=g.evaluate("PT.s[0].ok");press(0,B);ng=g.evaluate("PT.s[0].ok");press(0,A);press(2,A);g.wait_for_timeout(500);press(2,9)
         g.wait_for_function("mode==='play'",timeout=8000);g.wait_for_function("W.cd<40",timeout=60000);R={}
         for n,k in(('A',A),('B',B),('X',X),('Y',Y),('L',4),('R',5),('Z',7)):
             g.evaluate("PT.s[0].q=null;PT.s[0].hold=0;window.__s=[];0");g.evaluate("k=>{__p[0].buttons[k].pressed=true}",k);g.wait_for_timeout(100);R[n]=g.evaluate("PT.s[0].hold<0?'飛ぶ':PT.s[0].hold>0?'撃つ':'なし'");g.evaluate("k=>{__p[0].buttons[k].pressed=false}",k);g.wait_for_timeout(100)
