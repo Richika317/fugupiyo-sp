@@ -71,6 +71,7 @@ const items=()=>ITX[G.stage].map(x=>[x,(lane(x).g??-60)-165]);
 function takeGold(f,i){W.it[i]=ITR;f.gd=goldT(rankOf(f));f.g=f.s.gm;f.stun=0;ev(16,W.ip[i][0],W.ip[i][1],f.i)}
 const goalX=()=>RC[G.stage].len;
 // 順位(1から)。ゴールした人が先、あとは前にいる順
+const raceM=f=>Math.max(1,Math.round((goalX()-f.x)/50));
 const prog=f=>f.fin?1e6-f.fin:f.x,raceOrd=()=>[...W.fs].sort((a,b)=>prog(b)-prog(a)),rankOf=f=>1+W.fs.filter(o=>o!==f&&prog(o)>prog(f)).length;
 const tms=t=>`${Math.floor(t/3600)}:${String(Math.floor(t/60)%60).padStart(2,'0')}.${Math.floor(t%60/6)}`;
 // 落ちた・外に出た: 残機はへらず、その場に近い所から、光る台でもどる
@@ -274,6 +275,5 @@ function rpHud(w,h,u,m){const t=rpT(),k=Math.min(1,t/10),f=W.fs.find(f=>f.i===(W
  if(f){const im=bigOf(f.c);if(im.complete)cx.drawImage(im,x+2*u,y-30*u,118*u,118*u);text(own?'オウンゴール…':G.mode===4?'決めたのは':'ゴールを決めたのは',x+134*u,y+22*u,19*u,own?'#ffb0b8':'#ffe14a',5,'left');text(`${tag(f)}　${f.s.n}`,x+134*u,y+56*u,Math.min(34*u,440*u/[...(tag(f)+f.s.n)].length),'#fff',7,'left')}else text(G.mode===4?'だれもさわれなかった！':'ゴール！',x+134*u,y+43*u,30*u,'#fff',7,'left');
  if(!NET.room)small('押すとスキップ',w-18*u,m?h-HM-120*u:h-HM-24*u,m?20*u:15*u,'right')}
 const modeTag=f=>G.mode===1||G.mode===3?'':f.ko?f.ko+'点':'';
-const raceM=f=>Math.max(1,Math.round((goalX()-f.x)/50));
 const modeRes=f=>G.mode===3?`たおした ${f.ko}`:G.mode===1?(f.fin?tms(f.fin):`あと${f.rd||raceM(f)}m`):`${G.mode===4?'決めた':'ゴール'} ${f.ko}`;
 const modeBtns=dis=>MODEN.map((n,i)=>{const b=btn(n,(dis?NET.h.g:cfg).mode===i,()=>{cfg.mode=i;ch()});b.classList.add('mB');b.disabled=!!dis;return b});
