@@ -1,8 +1,8 @@
 'use strict';
 // ===== 3Dモデル (すべて球・円すいなどの組み合わせ) =====  キャラは半径27、正面が +z
-const SPH=new THREE.SphereGeometry(1,28,20),SPS=new THREE.SphereGeometry(1,16,11),CONE=new THREE.ConeGeometry(1,1,20),CYL=new THREE.CylinderGeometry(1,1,1,20),MATS={};
+const SPH=new THREE.SphereGeometry(1,28,20),SPS=new THREE.SphereGeometry(1,16,11),SPT=new THREE.SphereGeometry(1,10,7),SPM=new THREE.SphereGeometry(1,20,14),CONE=new THREE.ConeGeometry(1,1,20),CYL=new THREE.CylinderGeometry(1,1,1,20),MATS={};
 const mat=(c,o)=>{const k=c+JSON.stringify(o||0);return MATS[k]||(MATS[k]=new THREE.MeshStandardMaterial({color:new THREE.Color(c).convertSRGBToLinear(),roughness:.55,metalness:0,...o}))};
-function put(p,geo,c,x,y,z,sx,sy=sx,sz=sx,rx=0,ry=0,rz=0,o){const m=new THREE.Mesh(geo===SPH&&Math.max(sx,sy,sz)<8?SPS:geo,mat(c,o));m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.rotation.set(rx,ry,rz);m.castShadow=true;p.add(m);return m}
+function put(p,geo,c,x,y,z,sx,sy=sx,sz=sx,rx=0,ry=0,rz=0,o){const m=new THREE.Mesh(geo===SPH?(k=>k<3?SPT:k<9.2?SPS:k<14?SPM:SPH)(Math.max(sx,sy,sz)):geo,mat(c,o));m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.rotation.set(rx,ry,rz);m.castShadow=true;p.add(m);return m}
 const ball=(p,c,x,y,z,sx,sy,sz,rx,ry,rz)=>put(p,SPH,c,x,y,z,sx,sy,sz,rx,ry,rz);
 const cone=(p,c,x,y,z,r,h,rx=0,ry=0,rz=0,flat=1)=>put(p,CONE,c,x,y,z,r,h,r*flat,rx,ry,rz);
 // 体の表面の点 (a:左右の角度, b:上下の角度)
@@ -246,6 +246,8 @@ const POO=(()=>{const p=[];const N=32;for(let i=0;i<=N;i++){const t=i/N,r=(1-t)*
 function poo(col){const g=new THREE.Group();const m=new THREE.Mesh(POO,mat(col,{roughness:.32,emissive:col,emissiveIntensity:.28}));m.castShadow=true;g.add(m);return g}
 // ステージ
 function tex(w,h,f,rep){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(...rep)}return t}
+// その試合だけで使う画像(ゴールの網、ボール、旗など)。次の試合を作るとき、sweep() で片づける
+const ONCE=[];function mtex(...a){const t=tex(...a);ONCE.push(t);return t}
 const TX={
  wood:()=>tex(512,256,(g,w,h)=>{g.fillStyle='#dda662';g.fillRect(0,0,w,h);for(let i=0;i<46;i++){g.strokeStyle=i%3?'#c98d49':'#edc084';g.lineWidth=1+i%4;const y=i*h/46;g.beginPath();g.moveTo(0,y);g.bezierCurveTo(w*.3,y-9*Math.sin(i),w*.6,y+10*Math.cos(i*1.7),w,y);g.stroke()}})};
 const TC={},T_=k=>TC[k]||(TC[k]=TX[k]());

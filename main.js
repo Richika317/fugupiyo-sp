@@ -138,8 +138,8 @@ function wear(f,g,on){const e=g.userData.ex,t=W.t;
  if(e.hold){const h=f.hold>1?(f.hold-1)/60:0;e.hold.visible=h>0;const z=12+h*36+(h>=1?Math.sin(t*.6)*3:0);e.hold.scale.setScalar(z);e.hold.position.set(f.face*(26+z*.75),-6+z*.35,14);e.hold.rotation.z=f.rot}}
 let built=null,actors=[],solids=[],poos=new Map(),extra=new Map();const dyn=new THREE.Group();sc.add(dyn);
 // 使い回す部品(SPHなど)以外は、試合ごとに片づける
-const KEEP=new Set([SPH,CONE,CYL,POO,HG,starG,beamG,SPS,RINGG]),SHARED=new Set();
-function sweep(){for(const top of dyn.children)if(!SHARED.has(top))top.traverse(o=>{if(o.geometry&&!KEEP.has(o.geometry)&&!o.geometry.userData.keep)o.geometry.dispose()})}
+const KEEP=new Set([SPH,CONE,CYL,POO,HG,starG,beamG,SPS,SPT,SPM,RINGG]),SHARED=new Set();
+function sweep(){for(const t of ONCE.splice(0))t.dispose();for(const top of dyn.children)if(!SHARED.has(top))top.traverse(o=>{if(o.geometry&&!KEEP.has(o.geometry)&&!o.geometry.userData.keep)o.geometry.dispose()})}
 // 自分の色のふちどり: 体を少しふくらませた形の裏側だけを、体のうしろに描く。太さは画面の上でそろえる(OLW)。内側が自分の色、外側が細い白
 const OLW={value:1},OLM={},olMat=(c,w,z)=>{const k=c+w;return OLM[k]||(OLM[k]=new THREE.ShaderMaterial({side:THREE.BackSide,uniforms:{c:{value:lin(c)},w:{value:w},z:{value:z},s:OLW},
  vertexShader:'uniform float w,z,s;void main(){vec4 p=modelViewMatrix*vec4(position,1.);vec3 n=normalize(normalMatrix*normal);p.xy+=n.xy/max(length(n.xy),.35)*w*s;gl_Position=projectionMatrix*p;p.z-=z;vec4 q=projectionMatrix*p;gl_Position.z=q.z/q.w*gl_Position.w;}',
