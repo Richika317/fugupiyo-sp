@@ -2,7 +2,7 @@
 // ===== オンライン =====  部屋主の端末が試合を計算し、全員の「presence」で状態と入力をやりとりする
 // 部屋主 → h: 部屋の設定と進行, s: 試合の状態   参加者 → u: 名前とキャラ, i: 発射の記録(通し番号つき)
 const NET={ns:null,room:null,host:false,code:'',hp:null,me:null,h:null,m:-1,n:0,ax:0,ay:0,k:0,hist:{},q:0,le:0,seen:0,order:[],inp:{},gone:{}};
-const VER='b7bb6f22'; // ゲームの版(build.py が、中身から作った印に入れかえる)。版がちがう部屋には入れない
+const VER='3a0ce559'; // ゲームの版(build.py が、中身から作った印に入れかえる)。版がちがう部屋には入れない
 const num=(v,a,b,d=0)=>typeof v==='number'&&isFinite(v)?clamp(v,a,b):d,int=(v,a,b)=>Math.round(num(v,a,b,a)),str=(v,n)=>typeof v==='string'?[...v].slice(0,n).join(''):'';
 const r1=v=>Math.round(v*10)/10,r2=v=>Math.round(v*100)/100;
 const swallow=p=>p&&p.catch&&p.catch(()=>{});
@@ -44,10 +44,10 @@ function readH(h){if(!h||typeof h!=='object')return null;const g=h.g||{};return{
 function pubH(){if(!NET.host||!NET.room)return;const h=NET.h;if(h.ph==='lobby')h.sl=slotsNow();if(h.ph==='res')h.ok=okNow();else delete h.ok;h.g=rules();h.fill=cfg.fill;h.v=VER;const j=JSON.stringify(h),k=j+cfg.pub+cfg.name+members().length;if(k===NET.hs)return;NET.hs=k;swallow(NET.room.presence({h:JSON.parse(j)}));
  swallow(NET.ns.presence({open:cfg.pub?{code:NET.code,n:cfg.name,c:Math.min(8,members().length),p:h.ph==='play'?1:0}:null}))}
 function onPeers(c){if(!NET.room)return;members();
- for(const p of c.left)if(!NET.gone[p.peer])NET.gone[p.peer]=setTimeout(()=>{delete NET.gone[p.peer];if(!NET.room||NET.room.peers().some(q=>q.peer===p.peer))return;if(!NET.host&&p.peer===NET.hp)leaveRoom('部屋主がいなくなったので、部屋を閉じました。');else if(NET.host&&mode==='play')for(const f of W.fs)if(f.peer===p.peer){f.peer=null;f.nm='CPU'}},5000);
+ for(const p of c.left)if(!NET.gone[p.peer])NET.gone[p.peer]=setTimeout(()=>{delete NET.gone[p.peer];if(!NET.room||NET.room.peers().some(q=>q.peer===p.peer))return;if(!NET.host&&p.peer===NET.hp)leaveRoom('部屋主がいなくなったので、部屋を閉じました。');else if(NET.host&&mode==='play'){for(const f of W.fs)if(f.peer===p.peer){f.peer=null;f.nm='CPU';const q=NET.h.sl[f.i];if(q)NET.h.sl[f.i]={...q,p:null,n:'CPU'}}pubH()}},5000);
  for(const p of c.peers){const d=p.presence;if(NET.host){if(!p.sameTab&&d.i)NET.inp[p.peer]=d.i}else if(p.peer===NET.hp){const h=readH(d.h);if(h)hostSays(h,d.s)}}
  if(NET.host){pubH();okUp()}if(NET.room&&view==='room'&&mode==='menu')roomUI()}
-function hostSays(h,s){const was=NET.h;NET.h=h;if(h.ph==='play'){if(h.m!==NET.m){NET.m=h.m;guestStart(h)}}
+function hostSays(h,s){const was=NET.h;NET.h=h;if(h.ph==='play'){if(h.m!==NET.m){NET.m=h.m;guestStart(h)}else if(mode==='play'&&!W.over)h.sl.forEach((q,i)=>{const f=W.fs[i];if(f&&f.hu<0&&f.nm!==q.n)f.nm=q.n})} // ぬけた人の名前を、CPUに変える
  if(h.ph==='lobby'&&mode==='play'){NET.m=-1;menu('room')}
  if(mode==='play'&&s&&s.m===h.m&&s.q!==NET.q){NET.q=s.q;NET.seen=performance.now();applySnap(s)}
  if(h.ph==='res'&&mode==='play'&&$('resD').hidden){W.order=h.res.map(i=>W.fs[i]).filter(Boolean);if(W.order.length)result()}else if(h.ph==='res')okUp()}

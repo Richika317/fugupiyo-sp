@@ -44,10 +44,10 @@ function readH(h){if(!h||typeof h!=='object')return null;const g=h.g||{};return{
 function pubH(){if(!NET.host||!NET.room)return;const h=NET.h;if(h.ph==='lobby')h.sl=slotsNow();if(h.ph==='res')h.ok=okNow();else delete h.ok;h.g=rules();h.fill=cfg.fill;h.v=VER;const j=JSON.stringify(h),k=j+cfg.pub+cfg.name+members().length;if(k===NET.hs)return;NET.hs=k;swallow(NET.room.presence({h:JSON.parse(j)}));
  swallow(NET.ns.presence({open:cfg.pub?{code:NET.code,n:cfg.name,c:Math.min(8,members().length),p:h.ph==='play'?1:0}:null}))}
 function onPeers(c){if(!NET.room)return;members();
- for(const p of c.left)if(!NET.gone[p.peer])NET.gone[p.peer]=setTimeout(()=>{delete NET.gone[p.peer];if(!NET.room||NET.room.peers().some(q=>q.peer===p.peer))return;if(!NET.host&&p.peer===NET.hp)leaveRoom('部屋主がいなくなったので、部屋を閉じました。');else if(NET.host&&mode==='play')for(const f of W.fs)if(f.peer===p.peer){f.peer=null;f.nm='CPU'}},5000);
+ for(const p of c.left)if(!NET.gone[p.peer])NET.gone[p.peer]=setTimeout(()=>{delete NET.gone[p.peer];if(!NET.room||NET.room.peers().some(q=>q.peer===p.peer))return;if(!NET.host&&p.peer===NET.hp)leaveRoom('部屋主がいなくなったので、部屋を閉じました。');else if(NET.host&&mode==='play'){for(const f of W.fs)if(f.peer===p.peer){f.peer=null;f.nm='CPU';const q=NET.h.sl[f.i];if(q)NET.h.sl[f.i]={...q,p:null,n:'CPU'}}pubH()}},5000);
  for(const p of c.peers){const d=p.presence;if(NET.host){if(!p.sameTab&&d.i)NET.inp[p.peer]=d.i}else if(p.peer===NET.hp){const h=readH(d.h);if(h)hostSays(h,d.s)}}
  if(NET.host){pubH();okUp()}if(NET.room&&view==='room'&&mode==='menu')roomUI()}
-function hostSays(h,s){const was=NET.h;NET.h=h;if(h.ph==='play'){if(h.m!==NET.m){NET.m=h.m;guestStart(h)}}
+function hostSays(h,s){const was=NET.h;NET.h=h;if(h.ph==='play'){if(h.m!==NET.m){NET.m=h.m;guestStart(h)}else if(mode==='play'&&!W.over)h.sl.forEach((q,i)=>{const f=W.fs[i];if(f&&f.hu<0&&f.nm!==q.n)f.nm=q.n})} // ぬけた人の名前を、CPUに変える
  if(h.ph==='lobby'&&mode==='play'){NET.m=-1;menu('room')}
  if(mode==='play'&&s&&s.m===h.m&&s.q!==NET.q){NET.q=s.q;NET.seen=performance.now();applySnap(s)}
  if(h.ph==='res'&&mode==='play'&&$('resD').hidden){W.order=h.res.map(i=>W.fs[i]).filter(Boolean);if(W.order.length)result()}else if(h.ph==='res')okUp()}

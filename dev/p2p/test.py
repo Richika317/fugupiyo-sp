@@ -33,7 +33,7 @@ with sync_playwright() as p:
     G[-1].wait_for_timeout(2500); print('満員',[(g.evaluate('view'),g.inner_text('#onMsg') if g.evaluate('view')=='online' else '') for g in G])
     # 部屋主があとから来ても、招待リンクの人は待っていて入れる
     W1=mk('まちびと','?room=4321'); W1.wait_for_function("$('onMsg').textContent.includes('待っています')",timeout=20000); print(W1.inner_text('#onMsg'))
-    H=mk('おそい主'); H.evaluate("Math.floor=(f=>x=>x>=1000&&x<=9999&&!window.__d?(window.__d=1,4321):f(x))(Math.floor)"); H.click('#online'); H.click('#mkRoom'); H.wait_for_function("view==='room'",timeout=20000); print('主',H.inner_text('#selHead .code')); W1.wait_for_function("view==='room'",timeout=25000); print('待って入れた')
+    H=mk('おそい主'); H.evaluate("Math.floor=(f=>x=>x>=1000&&x<=9999&&view!=='room'?4321:f(x))(Math.floor)"); H.click('#online'); H.click('#mkRoom'); H.wait_for_function("view==='room'",timeout=20000); print('主',H.inner_text('#selHead .code')); W1.wait_for_function("view==='room'",timeout=25000); print('待って入れた')
     W2=mk('もどる人','?room=4322'); W2.wait_for_function("$('onMsg').textContent.includes('待っています')",timeout=20000); W2.click('#onBack'); W2.wait_for_timeout(5000); print('もどると止まる',W2.evaluate('view'),W2.url)
     F=mk('満員の人','?room='+code); F.wait_for_function("$('onMsg').textContent.includes('満員')",timeout=20000); F.wait_for_timeout(4000); print('満員なら待たない',F.inner_text('#onMsg'))
     A.close(); Bp.wait_for_function("view==='online'",timeout=30000); print(Bp.inner_text('#onMsg')); print(er)

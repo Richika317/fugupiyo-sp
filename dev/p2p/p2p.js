@@ -60,7 +60,7 @@ window.P2P=(()=>{
   for(const i of['onBack','mkRoom','joinRoom'])$(i).addEventListener('click',end,true);addEventListener('pointerdown',()=>audio(),{once:true});
   (async()=>{await goOnline();$('cd').value=c;const t0=Date.now();
    while(!stop&&view==='online'&&!NET.room){await joinRoom(c,false);if(NET.room||stop||view!=='online')break;const m=$('onMsg').textContent;
-    if(/満員|このブラウザ/.test(m))break;if(Date.now()-t0>9e4){$('onMsg').textContent=`部屋 ${c} に入れませんでした。部屋主がゲームを開いているか確かめて、「入る」を押してください。`;break}
+    if(/満員|このブラウザ|版がちがう/.test(m))break;if(Date.now()-t0>9e4){$('onMsg').textContent=`部屋 ${c} に入れませんでした。部屋主がゲームを開いているか確かめて、「入る」を押してください。`;break}
     $('onMsg').textContent=`部屋 ${c} の部屋主を待っています…`;await wait(3000)}
    clean()})()}
  // 部屋主がLINEなどから戻ってきたら、すぐに案内役のサーバーへつなぎ直す
