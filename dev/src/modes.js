@@ -89,7 +89,7 @@ function raceStep(){if(W.cd>49||W.over)return;W.rt++;W.top=raceOrd()[0].i;rubber
  // みんなで: 先頭からはなれすぎた人は、先頭の近くまでワープする(1つの画面に入るように)
  if(W.party){const H=W.fs.filter(f=>f.hu>=0&&!f.fin);if(H.length>1){const a=Math.max(...H.map(f=>f.x));for(const f of H)if(!f.out&&!(f.frz>0)&&a-f.x>1750){let k=0;S.cp.forEach((c,i)=>{if(c[0]<a-250)k=i});if(k>(f.rk||0)){f.rk=k;ev(3,f.x,f.y);modeOut(f,true)}}}}
  const H=W.fs.filter(f=>f.hu>=0||f.peer),wait=H.length?H:W.fs;
- if(W.fs.every(f=>f.fin)||wait.every(f=>f.fin&&W.rt-f.fin>480)||W.rt>=(W.re||RLIM)){W.over=1;W.order=raceOrd();SND.win()}}
+ if(W.fs.every(f=>f.fin)||wait.every(f=>f.fin&&W.rt-f.fin>480)||W.rt>=(W.re||RLIM)){W.over=1;W.order=raceOrd();for(const f of W.fs)f.rd=raceM(f); /* 終わったあとも少し動くので、「あと○m」は順位を決めた瞬間のもの */SND.win()}}
 const L3=(x,y)=>{const m=Math.hypot(x,y)||1;return[x/m,y/m]},capB=(b,m)=>{const v=Math.hypot(b.vx,b.vy);if(v>m){b.vx*=m/v;b.vy*=m/v}};
 // ボールの動き。参加者の端末でも同じものを動かして、部屋主の位置に寄せる
 function ballMove(b){b.vy+=.12;b.vx*=.996;b.x+=b.vx;b.y+=b.vy;b.rot+=b.vx/BALL;const hit=(nx,ny,e=.74)=>{const v=b.vx*nx+b.vy*ny;if(v>=0)return;const q=v<-1.2?1+e:1;b.vx-=q*v*nx;b.vy-=q*v*ny;if(ny<-.7)b.vx*=.988;if(v<-3){if(ny>-.7){b.fl=W.t;b.fx=nx;b.fy=ny}if(v<-5&&!W.guest)ev(3,b.x-nx*BALL,b.y-ny*BALL)}};
@@ -274,5 +274,6 @@ function rpHud(w,h,u,m){const t=rpT(),k=Math.min(1,t/10),f=W.fs.find(f=>f.i===(W
  if(f){const im=bigOf(f.c);if(im.complete)cx.drawImage(im,x+2*u,y-30*u,118*u,118*u);text(own?'オウンゴール…':G.mode===4?'決めたのは':'ゴールを決めたのは',x+134*u,y+22*u,19*u,own?'#ffb0b8':'#ffe14a',5,'left');text(`${tag(f)}　${f.s.n}`,x+134*u,y+56*u,Math.min(34*u,440*u/[...(tag(f)+f.s.n)].length),'#fff',7,'left')}else text(G.mode===4?'だれもさわれなかった！':'ゴール！',x+134*u,y+43*u,30*u,'#fff',7,'left');
  if(!NET.room)small('押すとスキップ',w-18*u,m?h-HM-120*u:h-HM-24*u,m?20*u:15*u,'right')}
 const modeTag=f=>G.mode===1||G.mode===3?'':f.ko?f.ko+'点':'';
-const modeRes=f=>G.mode===3?`たおした ${f.ko}`:G.mode===1?(f.fin?tms(f.fin):`あと${Math.max(1,Math.round((goalX()-f.x)/50))}m`):`${G.mode===4?'決めた':'ゴール'} ${f.ko}`;
+const raceM=f=>Math.max(1,Math.round((goalX()-f.x)/50));
+const modeRes=f=>G.mode===3?`たおした ${f.ko}`:G.mode===1?(f.fin?tms(f.fin):`あと${f.rd||raceM(f)}m`):`${G.mode===4?'決めた':'ゴール'} ${f.ko}`;
 const modeBtns=dis=>MODEN.map((n,i)=>{const b=btn(n,(dis?NET.h.g:cfg).mode===i,()=>{cfg.mode=i;ch()});b.classList.add('mB');b.disabled=!!dis;return b});
