@@ -12,7 +12,7 @@ with sync_playwright() as p:
     def press(i,k,ms=60):
         g.evaluate("([i,k])=>{const b=__p[i].buttons[k];b.pressed=true;b.value=1}",[i,k]);g.wait_for_timeout(ms);g.evaluate("([i,k])=>{const b=__p[i].buttons[k];b.pressed=false;b.value=0}",[i,k])
     for r in range(R):
-        m=r%5;n=random.choice([2,3,5,8]);g.evaluate("([m,n])=>{__p.forEach((p,i)=>{p.connected=i<n;p.axes.fill(0);p.buttons.forEach(b=>b.pressed=false)});cfg.mode=m;cfg.pf=2;cfg.time=1;cfg.vp=3;cfg.stage=n%2;menu('party')}",[m,n]);g.wait_for_timeout(700)
+        m=r%5;n=random.choice([2,3,5,8]);g.evaluate("([m,n])=>{__p.forEach((p,i)=>{p.connected=i<n;p.axes.fill(0);p.buttons.forEach(b=>b.pressed=false)});cfg.mode=m;cfg.pn=8;cfg.time=1;cfg.vp=3;cfg.stage=n%2;menu('party')}",[m,n]);g.wait_for_timeout(700)
         for i in range(n):press(i,random.choice([12,13,14,15]));
         for i in range(n):press(i,3 if i%3==1 else 2)  # ランダムに置く(X)
         g.wait_for_timeout(450);press(0,9)
