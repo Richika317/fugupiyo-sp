@@ -18,8 +18,9 @@ window.P2P=(()=>{
   const ALLOW=host?['u','i']:['u','h','s'];
   function got(c,d){if(dead||conns.get(c.peer)!==c||!d||typeof d!=='object')return;beat.set(c.peer,Date.now());if(d.bye){gone(c.peer);return}if(!d.k||typeof d.k!=='object'||typeof d.n!=='number')return;
    const s=seen.get(c.peer),pr={...(P.get(c.peer)?.presence||{})};let ch=false;for(const k of ALLOW)if(k in d.k&&!(s[k]>d.n)){s[k]=d.n;pr[k]=d.k[k];ch=true}if(!ch)return;set(c.peer,pr);fire([P.get(c.peer)])}
-  const tick=setInterval(()=>{if(!dirty.size)return;const k={};let wait=false;for(const x of dirty)k[x]=mine[x]??null;dirty.clear();n++;
-   for(const c of conns.values()){const o={...k};if('s'in o&&(c.dataChannel?.bufferedAmount||0)>24000){delete o.s}if(Object.keys(o).length)put(c,{n,k:o})}},33);
+  let fl=0;const flush=()=>{fl=Date.now();if(!dirty.size)return;const k={};let wait=false;for(const x of dirty)k[x]=mine[x]??null;dirty.clear();n++;
+   for(const c of conns.values()){const o={...k};if('s'in o&&(c.dataChannel?.bufferedAmount||0)>24000){delete o.s}if(Object.keys(o).length)put(c,{n,k:o})}},tick=setInterval(flush,33);api.flush=()=>{if(!dead&&Date.now()-fl>=30)flush()}; // ほかのタブを見ている間は、setInterval が1秒に1回になるので、main.js の時計から呼ぶ
+
   const alive=setInterval(()=>{const t=Date.now();for(const[id,c]of[...conns]){put(c,{hb:1});if(t-beat.get(id)>12000)gone(id)}wake()},2000),wake=()=>{if(!dead&&p.disconnected&&!p.destroyed)try{p.reconnect()}catch(e){}};api.wake=wake;
   if(host)p.on('connection',c=>{const full=conns.size>=MAX-1;c.on('open',()=>{if(dead)return;if(full||conns.size>=MAX-1){put(c,{full:1});setTimeout(()=>c.close(),800);return}add(c)})});
   p.on('error',()=>{}); // 部屋ができたあとは、直接の通信が続いていれば案内役のサーバーが切れても平気
