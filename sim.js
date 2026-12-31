@@ -436,9 +436,9 @@ function ram(){const L=W.fs.filter(f=>!f.dead&&!f.out);
   const bt=a.s.bite&&adv>0&&!(a.tk>0)?a:b.s.bite&&adv<0&&!(b.tk>0)?b:null;if(bt){bt.tk=HUNT;if(bt===a)kb*=BITEK;else ka*=BITEK;bt.hc++;if(!W.guest)ev(12,a.x+nx*30,a.y+ny*30)}
   DK='rd';if(!a.nb&&bt!==a)knock(a,A[0],A[1],ka*a.s.rdef*(adv>.1?a.s.butt:1),b.i,ka/(bt===b?BITEK:1)*(adv>0?.6:1.1));if(!b.nb&&bt!==b)knock(b,C[0],C[1],kb*b.s.rdef*(adv<-.1?b.s.butt:1),a.i,kb/(bt===a?BITEK:1)*(adv<0?.6:1.1));DK='pd';for(const[f,o,q]of[[a,b,adv],[b,a,-adv]])if(f.s.ndl&&q>0&&!W.guest){needle(o);ev(11,(a.x+b.x)/2,(a.y+b.y)/2)}
   for(const[f,o,q]of[[a,b,adv],[b,a,-adv]])if(f.s.hunt&&q>0&&!(f.tk>0)){f.tk=HUNT;f.th=40;f.tt=o.i;f.stun=f.hs=f.hitT=0;f.vx=f.vy=0}if(a.s.rlift){a.stun=Math.min(a.stun,b.stun>>1);a.hs=Math.min(a.hs,b.hs>>1)}if(b.s.rlift){b.stun=Math.min(b.stun,a.stun>>1);b.hs=Math.min(b.hs,a.hs>>1)}if(a.s.juggle&&adv>-.2)b.bb=340;if(b.s.juggle&&adv<.2)a.bb=340;ev(pow>6.5||pull?1:3,(a.x+b.x)/2,(a.y+b.y)/2)}}
-// マンボウの道づれ。レースとサッカーで場外に出たときも出す(modes.js の modeOut)。レースはコースが長いので、下からは上へ、上からは下へばらまいて、10秒で消える
+// マンボウの道づれ。レース、サッカー、バレーで場外に出たときも出す(modes.js の modeOut)。レースはコースが長いので、下からは上へ、上からは下へばらまいて、10秒で消える
 function bombs(f){const x=clamp(f.x,B.l,B.r),y=clamp(f.y,B.t,B.b);ev(7,x,y,f.i);const c=G.mode===1?(y<-200?1:-1)*Math.PI/2:Math.atan2(-120-y,-x);for(let i=0;i<BOMB.n;i++){const a=c+R(-1.45,1.45),p=spawnPoo(f,a,BOMB.m/f.s.pw,0,0,46),v=R(1.5,2.9)*(G.mode===2?3:1)/* サッカーは3倍の速さ(ユーザーの希望) */;p.pc=1;p.x=x;p.y=y;p.vx=Math.cos(a)*v;p.vy=Math.sin(a)*v}}
-// 弱い道づれ(バレーだけ。ユーザーの希望: 10秒ごとに、弱いのを30こ)。小さくて、ふつうのうんちの半分の強さ。床や、ほかのうんちに当たると消える
+// 弱い道づれ(バレーだけ。場外に出たときの30ことは別に出る。ユーザーの希望: 10秒ごとに、弱いのを30こ)。小さくて、ふつうのうんちの半分の強さ。床や、ほかのうんちに当たると消える
 function bombsW(f){ev(3,f.x,f.y,f.i);for(let i=0;i<BOMB.n;i++){const a=-Math.PI/2+R(-1.5,1.5),p=spawnPoo(f,a,.5/f.s.pw,0,0,27),v=R(1.8,3.6);p.x=f.x;p.y=f.y-10;p.vx=Math.cos(a)*v;p.vy=Math.sin(a)*v}}
 function miss(f){if(f.s.bomb)bombs(f); // 死んだ場所から、でかいうんちを30こばらまく(ユーザーの希望: 強さは前のまま、曲がらない、消せない、つきぬける、ずっとゆっくり進む)
  const top=clamp(f.y,B.t,B.b)<=B.t+5; // 上に飛んだときは、星になる(画面にぶつかる)演出が終わってから復活する

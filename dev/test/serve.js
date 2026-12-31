@@ -13,5 +13,6 @@ for(const m of[2,4]){mk_(m,[0,1,2,3]);console.log(MODEN[m],'スタート位置',
 // マンボウ
 {mk_(2,[mb,1,2,3],[0,1,2,3]);W.cd=0;for(let i=0;i<5;i++)step();const f=W.fs[0];f.y=B.b+50;step();{const V=W.ps.filter(p=>p.o===f.i).map(p=>Math.hypot(p.vx,p.vy));console.log('サッカーで場外: うんち',V.length,'こ 速さ',Math.min(...V).toFixed(1),'〜',Math.max(...V).toFixed(1))}}
 for(const top of[0,1]){mk_(1,[mb,1,2,3],[0,1,2,3]);W.cd=0;for(let i=0;i<5;i++)step();const f=W.fs[0];f.rk=1;f.x=3000;f.y=top?B.t-5:B.b+5;step();const L=W.ps.filter(p=>p.o===f.i),n=L.length,x=L.map(p=>p.x);for(let i=0;i<100;i++)step();const v=W.ps.filter(p=>p.o===f.i&&p.y>B.t&&p.y<B.b).length;for(let i=0;i<560;i++)step();console.log('レースで場外('+(top?'上':'下')+'): うんち',n,'こ',Math.round(Math.min(...x)),'100フレーム後も画面に',v,'11秒後',W.ps.filter(p=>p.o===f.i).length)}
+{mk_(4,[mb,1],[0,1]);W.cd=0;W.bl.sv=0;const f=W.fs[0];f.y=B.b+50;f.x=(W.tm[f.i]?1:-1)*900;step();console.log('バレーで場外: うんち',W.ps.filter(p=>p.o===f.i).length,'こ もどるまで',f.out)}
 {mk_(4,[mb,1],[0,1]);W.cd=0;W.bl.sv=0;let L=[],n=0;for(let i=0;i<1900;i++){W.bl.x=300;W.bl.y=-500;W.bl.vx=W.bl.vy=0;const a=W.ps.length;step();if(W.ps.length>a+20)L.push((i/60).toFixed(1));n=Math.max(n,W.ps.length)}console.log('バレーのマンボウ: 30こ出た時(秒)',L.join(' '),'いちばん多いとき',n)}
 `,c);

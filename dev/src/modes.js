@@ -81,7 +81,7 @@ const prog=f=>f.fin?1e6-f.fin:f.x,raceOrd=()=>[...W.fs].sort((a,b)=>prog(b)-prog
 const tms=t=>`${Math.floor(t/3600)}:${String(Math.floor(t/60)%60).padStart(2,'0')}.${Math.floor(t%60/6)}`;
 // 落ちた・外に出た: 残機はへらず、その場に近い所から、光る台でもどる
 function modeOut(f,quietly){if(G.mode===3){const q=brBox();f.x=clamp(f.x,q.l+30,q.r-30);f.y=clamp(f.y,q.t+30,q.b-30);f.vx=f.vy=0;f.hc++;return}
- if(!quietly){ev(2,clamp(f.x,B.l,B.r),clamp(f.y,B.t,B.b),f.i);const k=W.fs.find(o=>o.i===f.by);if(k&&k!==f&&G.mode===1)k.ko++;if((G.mode===1||G.mode===2)&&f.s.bomb)bombs(f)}f.fall++;f.ec=null;if(f.hu>=0)clearInput(f.hu);if(ballG()){f.x=0;f.y=-400;f.vx=f.vy=0;f.out=G.mode===4?180:SOUT;return}const c=[...stg().cp[f.rk||0]];c.top=f.y<=B.t;if(!quietly)f.vb=[f.x,f.y,W.t];f.x=c[0];f.y=c[1]-300;f.vx=f.vy=0;f.gd=0;f.out=quietly?14:c.top?62:34}
+ if(!quietly){ev(2,clamp(f.x,B.l,B.r),clamp(f.y,B.t,B.b),f.i);const k=W.fs.find(o=>o.i===f.by);if(k&&k!==f&&G.mode===1)k.ko++;if(f.s.bomb)bombs(f)}f.fall++;f.ec=null;if(f.hu>=0)clearInput(f.hu);if(ballG()){f.x=0;f.y=-400;f.vx=f.vy=0;f.out=G.mode===4?180:SOUT;return}const c=[...stg().cp[f.rk||0]];c.top=f.y<=B.t;if(!quietly)f.vb=[f.x,f.y,W.t];f.x=c[0];f.y=c[1]-300;f.vx=f.vy=0;f.gd=0;f.out=quietly?14:c.top?62:34}
 // 加速パネルとトランポリン(参加者の端末でも、自分の分は計算する)
 const DASHW=62,PADW=52;
 function gimmick(f){if(G.mode===4){netWall(f);return}if(!W.gm)return;if(G.mode===1){const q=9.5*(1+(f.rb||0)*1.3+(f.gd>0?.35:0));if(Math.abs(f.vx)>q&&!f.stun)f.vx-=sg(f.vx)*(Math.abs(f.vx)-q)*.05;if(f.gd>0){f.gd--;f.g=f.s.gm}else f.g=clamp(f.g+(f.on?RG_GROUND*f.s.rg:RG_AIR*f.s.air)*3*(f.rb||0),0,f.s.gm)} /* 速い子が速くなりすぎないように、ゆるく止める */for(const[k,x,y]of W.gm){if(Math.abs(f.x-x)>(k==='dash'?DASHW:PADW)+8)continue;const d=y-rad(f)-f.y;
