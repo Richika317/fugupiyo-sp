@@ -136,7 +136,7 @@ const CH=[
  mk('アルゼンチノサウルス','超巨大','はじめから体が2.5倍で、全キャラで一番重い。撃つと、長いしっぽでまわりをなぎはらう。とてもおそい',{tail:1,sz0:2.5,wt:1.36,pw:1.36,pr:38,rg:0.24,air:0.3,kick:0.7,ram:1.1,gm:3}),
  mk('サカバンバスピス','まっすぐな顔','しびれ、引きよせ、スミ、粉などが何もきかない。でも、飛ぶ向きが少しブレる',{plain:1,wt:0.86,pw:1.08,rg:1.5,air:1.5,kick:1.1,ram:0.9,gm:6}),
  mk('エンジェル','天の矢の雨','弓で、速いうんちの矢を撃つ。上に向けて撃つと、少しして、矢が5本、ばらばらにふってくる',{rain:1,wt:0.81,sh:1.45,pw:0.94,pr:24,rg:1.06,air:2.25,kick:1.15,ram:0.75,gm:5}),
- mk('ホラガイ','うずまき','2つのうんちが、自分のまわりを回りながら外へ広がる。近くではとても小さく、外へ行くほどデカい。足場は通りぬける',{spiral:1,cnt:2,way:3.1416,ghost:1,wt:0.95,pw:0.42,pr:24,rg:0.48,air:0.48,kick:0.85,ram:0.95,gm:5}),
+ mk('ホラガイ','うずまき','2つのうんちが、自分のまわりを回りながら外へ広がる。小さいうちはふっとばない。外へ行くほどデカくなる。足場は通りぬける',{spiral:1,cnt:2,way:3.1416,ghost:1,wt:0.95,pw:0.9,pr:24,rg:0.2,air:0.32,kick:0.85,ram:0.95,gm:4}),
  mk('メガロドン','食べて巨大化','体当たりを当てるたびに、どんどん体がデカくなる（8回で最大）。デカいほど、強くて飛びにくい。ミスするともどる',{eatg:.17,sz0:1.3,wt:1.36,pw:1,rg:0.2,air:0.42,kick:0.85,ram:1.15,gm:4}),
  mk('サルコスクス','大あご','前からのうんちを食べて、体もうんちもデカくなる（20こまで）。ゲージも1回復。食べたあと0.5秒は口があかない。後ろからは1.5倍きく',{gulpg:.07,sz0:1.2,wt:1.32,pw:1,rg:0.13,air:0.38,kick:0.7,ram:0.9,gm:3})];
 const COL=['#ff4fa3','#1cc4dc','#ff8a1f','#8a5cf0','#46c24e','#f2c500','#4a7dff','#ef4444'];
@@ -291,7 +291,7 @@ const shock2=(o,p)=>{if(!W.guest&&o&&!o.p2)o.p2={t:10,x:p.x,y:p.y}};
 // エンジェル: 上に撃った矢が見えなくなってから、相手のまわりに5本ふる
 const RAINN=5,RAINK=.35;/* ふる矢のふっとばし。弱く(ユーザーの希望) */function rainFall(o,p){if(W.guest||!o)return;const t=near(o,p.x,p.y),x=t?t.x+t.vx*22:p.x,y=t?t.y:o.y;for(let i=0;i<RAINN;i++){const q=spawnPoo(o,1.571,.62,0,0,22);q.x=clamp(x+(i-2)*74+R(-34,34),B.l+30,B.r-30);q.y=Math.max(B.t+30,y-400)-R(0,190);q.vx=R(-.5,.5);q.vy=R(9,11);q.wk=RAINK}ev(3,p.x,p.y)}
 // ホラガイ: 自分を中心に、回りながら外へ。中心ではとても小さく(SPR0)、外へ行くほど大きい(SPR1)(ユーザーの希望)
-const SPIN=235,SPR0=8,SPR1=58;function spin(p,o){if(p.sr===undefined){p.sr=Math.max(40,Math.hypot(p.x-o.x,p.y-o.y));p.sa=Math.atan2(p.y-o.y,p.x-o.x)}p.sr+=1.75;p.sa+=8.2/p.sr;p.r=SPR0+(SPR1-SPR0)*clamp((p.sr-40)/(SPIN-40),0,1);if(p.sr>SPIN){p.l=0;burst(p.x,p.y,4,'#ffffff',2,{g:0});return}
+const SPIN=260,SPR0=8,SPR1=80,SPRK=.11;/* SPRK: 大きくなる速さ。ゆっくり(ユーザーの希望。前は.26) */function spin(p,o){if(p.sr===undefined){p.sr=Math.max(40,Math.hypot(p.x-o.x,p.y-o.y));p.sa=Math.atan2(p.y-o.y,p.x-o.x)}p.sr+=1.75;p.sa+=8.2/p.sr;p.r=Math.min(SPR1,SPR0+(p.sr-40)*SPRK);p.wk=clamp((p.r-20)/10,0,1); /* ふっとばし: 小さい間(20まで)はなし。ふつうのうんちの大きさ(30)で、ふつうの強さ。もっと大きくなっても同じ(ユーザーの希望) */ // とちゅうでは消えない。画面の外へ出たら、ほかのうんちと同じように消える(ユーザーの希望)
  const c=Math.cos(p.sa),n=Math.sin(p.sa);p.x=o.x+c*p.sr;p.y=o.y+n*p.sr;p.vx=c*5.5-n*4;p.vy=n*5.5+c*4}
 // オオカミ: 3回当てると、仲間が画面の横から、相手の高さで走ってくる(zone 5=右へ 6=左へ)。自分のいる側から来て、外へ押し出す
 function wolfCall(o,t){const d=sg(t.x-o.x)||1;zone(d>0?5:6,o,clamp(t.x-d*760,B.l+60,B.r-60),t.y,110,2);ev(19,o.x,o.y,o.i)}
@@ -407,7 +407,7 @@ function movePoo(p){const o=ownerOf(p),s0=o?o.s:CH[0],age=p.age;
  // ダンゴムシ: 大きさがもとのままなら、置いてあるうんち。3秒たつと6方向へ(飛び散ったほうは20)
  if(s0.dango&&p.r===s0.pr){p.vx=p.vy=0;p.a+=.03;if(++p.age>=DANGO){p.l=0;burst(p.x,p.y,10,COL[p.o],4);if(!W.guest&&o){for(let i=0;i<6;i++){const a=i*Math.PI/3,q=spawnPoo(o,a,p.m||1,0,0,20);q.x=p.x+Math.cos(a)*14;q.y=p.y+Math.sin(a)*14-4;q.vx=Math.cos(a)*SHOT*1.1;q.vy=Math.sin(a)*SHOT*1.1}ev(3,p.x,p.y)}}return}
  if(p.st===4&&p.tg>=0)mikanMove(p);
- if(s0.spiral&&o&&!o.dead&&!o.out){p.a+=.09;p.age++;spin(p,o);return}
+ if(s0.spiral&&o&&!o.dead&&!o.out){p.a+=.09;p.age++;spin(p,o);if(p.x<B.l-p.r||p.x>B.r+p.r||p.y<B.t-p.r||p.y>B.b+p.r)p.l=0;return}
  p.x+=p.vx;p.y+=p.vy;p.vy+=s0.pg;p.a+=.09;p.age++;if(G.mode===3&&p.age>BRL){p.l=0;return} /* バトロワ: うんちは遠くまでは届かない */if(p.wait)return;
  if(s0.pong&&p.b>0)pong(p);
  if(p.x<B.l-p.r||p.x>B.r+p.r||p.y<B.t-p.r||p.y>B.b+p.r){p.l=0;return}
@@ -477,7 +477,7 @@ function step(){W.t++;if(G.mode&&!W.demo&&rpT()>=0){rpTick();modeStep();moveFx()
    if(o&&o.s.clock&&!(f.tb>0)&&!f.s.plain){inkUp(f,o);graze(f,p.o,8*pw);f.tb=TBT;f.tbo=p.o;f.tbc=20;p.l=0;ev(3,p.x,p.y);break} // カッコウ: 時計ばくだんがくっつく
    if(o&&o.s.drl){p.st=6;p.tg=f.i;p.age=0;p.n5=0;p.vx=p.vx/v*3.6;p.vy=p.vy/v*3.6;break} // イッカク
    if(o&&o.s.boom){inkUp(f,o);p.l=0;blast(p);break} // きょうりゅう: 当たった相手もふくめて、爆発の範囲で攻撃する
-   if(o&&o.s.nk&&p.r!==30||p.gz)graze(f,p.o,10*pw);else knockP(f,nx,ny,BASE_KNOCK*(.35+.65*pw)*(p.wk||1)*(p.kx||1)*(o?o.s.pk:1),p.o,p.st===4?0:10*pw,o&&!f.s.plain?o.s.zap:1);if(o){inkUp(f,o);if(o.s.punch)shock2(o,p);if(o.s.wolf&&++o.n>=3){o.n=0;wolfCall(o,f)}if(o.s.chick&&!p.gz&&o.n<3){o.n++;ev(3,o.x-o.face*30,o.y)}if(o.s.ndl)needle(f);if(o.s.pull){f.pl=50;f.po=o.i}if(o.s.cheese&&!(f.ch>0)){f.ch=180;f.co=o.i}o.cb=(o.cb||0)+1;if(o.s.lose&&!f.s.plain)f.g=Math.max(0,f.g-o.s.lose)}if(f.s.gulp)f.g=Math.min(f.s.gm,f.g+f.s.gulp);if(o&&o.s.drain&&!f.s.plain&&f.g>=1){f.g--;o.g=Math.min(o.s.gm,o.g+1)}if(p.pc&&o&&(o.s.thru||isBomb(p)))p.hm|=1<<f.i;else if(!orbKeep(p))p.l=0;ev(0,f.x,f.y,p.o);break}}
+   if(o&&o.s.nk&&p.r!==30||p.gz||o&&o.s.spiral&&!(p.wk>0))graze(f,p.o,10*pw);else knockP(f,nx,ny,BASE_KNOCK*(.35+.65*pw)*(p.wk||1)*(p.kx||1)*(o?o.s.pk:1),p.o,p.st===4?0:10*pw,o&&!f.s.plain?o.s.zap:1);if(o){inkUp(f,o);if(o.s.punch)shock2(o,p);if(o.s.wolf&&++o.n>=3){o.n=0;wolfCall(o,f)}if(o.s.chick&&!p.gz&&o.n<3){o.n++;ev(3,o.x-o.face*30,o.y)}if(o.s.ndl)needle(f);if(o.s.pull){f.pl=50;f.po=o.i}if(o.s.cheese&&!(f.ch>0)){f.ch=180;f.co=o.i}o.cb=(o.cb||0)+1;if(o.s.lose&&!f.s.plain)f.g=Math.max(0,f.g-o.s.lose)}if(f.s.gulp)f.g=Math.min(f.s.gm,f.g+f.s.gulp);if(o&&o.s.drain&&!f.s.plain&&f.g>=1){f.g--;o.g=Math.min(o.s.gm,o.g+1)}if(p.pc&&o&&(o.s.thru||isBomb(p)))p.hm|=1<<f.i;else if(!orbKeep(p))p.l=0;ev(0,f.x,f.y,p.o);break}}
  W.ps=W.ps.filter(p=>p.l>0);ram();if(G.mode&&!W.demo)modeStep();moveFx();if(W.over)W.over++;
  if(!G.mode&&W.tl>0&&W.cd<50&&!W.over&&--W.tl===0){W.over=1;{const T=W.tm&&[0,1].map(teamPt);W.order=[...W.fs].sort((a,b)=>(T?T[W.tm[b.i]]-T[W.tm[a.i]]||W.tm[a.i]-W.tm[b.i]:0)||(b.ko-b.fall)-(a.ko-a.fall)||a.fall-b.fall)}SND.win(1)}}
 // 体当たり: 速さがのると爆発して両方飛ぶ。速かったほうは少しだけ飛びにくい
@@ -537,7 +537,7 @@ function tac(s){let q=TACS.get(s);if(q)return q;q={lo:0,hi:560,ram:s.ram**3,wt:c
  if(s.grow){q.lo=190;q.hi=620}if(s.acc)q.hi=700;if(s.split)q.lo=170;if(s.turn)q.lo=150; // 飛ぶほど強い・途中で変わる → 離れて撃つ
  if(s.butt<1)q.ram*=1.2;if(s.rlift)q.ram*=1.8;if(s.rdrop||s.rback)q.ram*=1.7;if(s.thorn)q.ram*=1.3;if(s.rdef<1)q.ram*=1.5;if(s.fr>.975)q.ram*=1.3;if(s.kick>1.1)q.ram*=1.05;if(s.bouncy)q.ram*=1.4;if(s.orb)q.ram*=1.8;if(s.juggle||s.rush||s.snow||s.puff||s.neck)q.ram*=1.5;if(s.back)q.ram*=1.4; // 体当たりが得意
  if(s.root<1||s.near||s.still)q.ram*=.7;if(s.chg)q.keep=.96;if(s.refl)q.keep=.75;if(s.all)q.keep=.99;if(s.puff)q.keep=.6;if(s.shell)q.wt*=1.3; // ためておくと強い
- if(s.punch)q.hi=122;if(s.sick)q.ram*=1.5;if(s.saw)q.hi=620;if(s.kickp)q.hi=330;if(s.tail)q.hi=520;if(s.tuna)q.ram*=1.3;if(s.eatg)q.ram*=2;if(s.gulpg)q.ram*=1.3;if(s.spiral)q.hi=215;if(s.rain)q.hi=680; // 2027-01-01 の13匹
+ if(s.punch)q.hi=122;if(s.sick)q.ram*=1.5;if(s.saw)q.hi=620;if(s.kickp)q.hi=330;if(s.tail)q.hi=520;if(s.tuna)q.ram*=1.3;if(s.eatg)q.ram*=2;if(s.gulpg)q.ram*=1.3;if(s.spiral)q.hi=360;if(s.rain)q.hi=680; // 2027-01-01 の13匹
  if(s.rage)q.brave=9;if(s.def<.9||s.stn<.8||s.rec<.985)q.brave=1.25;if(s.wt<.86)q.brave=.85;
  // うんちで戦うのが得意か(sw: 0.1〜1)。強いうんち・特別なうんちほど、体当たりより、ねらって撃つ。体当たりが得意なら低い(ユーザーの希望: 強みを生かして戦う)
  let sw=.5+(s.pw*Math.sqrt((s.alt?2:s.memo?2.4:s.cnt)*(1+s.burst)*(s.twin?2:1)*(s.shotg?8:1))-.95)*.9;
@@ -698,7 +698,7 @@ function plan(f){const lv=W.demo?1:G.lv,a=f.ai;a.cool--;a.rec=1;a.chg=false;if(f
   if(s.spout&&Math.random()<.5&&dy<-70&&Math.abs(dx)<60&&edge>120)return{...shot(),ax:sg(f.x-m0.x)||1,ay:0};  // 頭の上の相手に、しおふき
   if(s.ud&&f.on&&!udOK(dx,dy)&&d<480&&ramOK&&f.g>=2.5&&Math.random()<.65)return go(...aim(dx,dy-150),w*.8); // ハリネズミ: 横にいる相手には、上へ飛びこんで、下のうんちを当てる
   if(s.rain&&f.on&&!t.inv&&d>140&&d<900&&f.g>=s.cost+.5&&Math.random()<(los&&d<420?.3:.75)){a.cool=w*R(.7,1.1);return{fire:true,ax:R(-.12,.12),ay:-1}} // エンジェル: 地面から、矢の雨
-  if(s.spiral&&d<SPIN&&f.g>=s.cost+(f.on?0:1)&&!t.inv&&Math.random()<.5)return go(d<130?-dx*.4:dx*.7,-6,w*.8);   // ホラガイ: 近くでうずまきを出しながら動く
+  if(s.spiral&&d<620&&f.g>=s.cost+(f.on?0:1)&&!t.inv&&Math.random()<.4)return go(d<260?-dx*.5:d>420?dx*.6:dx*.1,-6,w*.8);   // ホラガイ: 大きくなったうんちが当たる、少しはなれた所(240〜450)で、うずまきを出す
   if(s.punch&&d>q.hi*.9&&ramOK)return go(...aim(dx-dir*78,dy-6),w*.7);                      // シャコ: パンチのとどく所へ
   if(s.tail&&!(f.nt>0)&&d<rad(f)+TAILR&&!t.inv&&f.g>=s.cost&&(room||f.on))return shot();     // しっぽがとどく
   if(s.sick&&d<230&&ramOK&&Math.random()<.5)return go(...aim(dx-dir*46,dy),w*.8);            // カマのとどく所へ飛びこむ

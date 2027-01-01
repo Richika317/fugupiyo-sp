@@ -1,0 +1,5 @@
+// ホラガイ: うんちは小さいうちはふっとばない、30でふつう、そのあとも同じ。画面の外まで消えない: node shell.js
+const fs=require('fs');new Function(fs.readFileSync(process.argv[2]||'/home/claude/fugu3/sim.js','utf8')+`;const SND=new Proxy({},{get:()=>()=>{},set:()=>true});function clearInput(){}
+const C=n=>CH.findIndex(c=>c.n===n),L=[];think=()=>Z;const run=(name,sr)=>{G={mode:0,stage:0,rule:0,stock:3,time:2,rate:1,kb:1,uc:1,lv:1,team:0};W=world([{c:C(name),r:'cpu'},{c:0,r:'cpu'}]);W.cd=0;for(let i=0;i<90;i++)step();const[a,b]=W.fs;a.x=0;a.y=-300;a.vx=a.vy=0;b.inv=0;b.rate=60;const p=spawnPoo(a,0,1);if(sr){p.sr=sr;p.sa=0}p.age=20;p.x=a.x+(sr||200);p.y=a.y;b.x=p.x+20;b.y=a.y;b.vx=b.vy=0;let m=0;for(let i=0;i<3;i++){const f=b.hitT;a.y=-300;a.vy=0;step();m=Math.max(m,Math.hypot(b.vx,b.vy))}return[p.r.toFixed(0),m.toFixed(1),(b.rate-60).toFixed(1)]};
+const n=run('ひよこ',0);console.log('ふつうのうんち 大きさ,速さ,％',n.join());for(const sr of[60,120,200,240,320,480,640]){const q=run('ホラガイ',sr);L.push(q);console.log('ホラガイ きょり'+sr,q.join())}
+console.log(+L[0][1]<4&&+L[1][1]<4&&+L[0][2]>0&&+L[4][1]>n[1]*.75&&Math.abs(L[4][1]-L[6][1])<1.5?'OK':'NG')`)();
