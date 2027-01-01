@@ -6,7 +6,7 @@ with sync_playwright() as p:
     b=p.chromium.launch(args=['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist']);er=[];c=ctx(b,viewport={'width':520,'height':400});c.add_init_script(MOCK);A,B=c.new_page(),c.new_page()
     for n,q in(('A',A),('B',B)):
         q.on('pageerror',lambda e,n=n:er.append(n+str(e)));q.goto('http://localhost:8123/index.html',wait_until='domcontentloaded');q.wait_for_function('typeof menu==="function"&&!!W');q.evaluate("cfg.name='%s';cfg.lock=false;rd.render=()=>{}"%n);q.click('#online');q.wait_for_timeout(500)
-    A.click('#mkRoom');A.wait_for_selector('.code',timeout=9000);code=A.inner_text('#selHead .code');B.fill('#cd',code);B.click('#joinRoom');B.wait_for_function("view==='room'",timeout=9000);B.wait_for_timeout(500);A.click('text=8匹まで');A.wait_for_timeout(900)
+    A.click('#mkRoom');A.wait_for_selector('.code',timeout=9000);code=A.inner_text('#selHead .code');B.fill('#cd',code);B.click('#joinRoom');B.wait_for_function("view==='room'",timeout=9000);B.wait_for_timeout(500);[A.click('.step button[aria-label="1人ふやす"]') for _ in range(8-A.evaluate("slotsNow().length"))];A.wait_for_timeout(900)
     for names in(['ハト','チーター','イッカク','ピンポンガエル','マジシャン','サイコロムシ','ツチノコ','カッコウ'],['アリ','クジラ','マンモス','モグラ','ダンゴムシ','スカンク','イカ','リス']):
         A.evaluate("N=>{window.w0=window.w0||world;world=(s,d)=>{const I=N.map(n=>CH.findIndex(c=>c.n===n));if(!d)s.forEach((q,i)=>{q.c=I[i];NET.h.sl[i]&&(NET.h.sl[i].c=I[i])});return w0(s,d)};0}",names)
         if A.evaluate("$('resD').hidden") and A.evaluate("mode")!='play': A.click('#go');B.click('#go')

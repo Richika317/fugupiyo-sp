@@ -17,7 +17,7 @@ with sync_playwright() as p:
     Bp.click('text=部屋に入る >> xpath=..') if False else None
     A.click('#mkRoom'); A.wait_for_selector('.code',timeout=9000); code=A.inner_text('#selHead .code'); print('code',code); Bp.wait_for_timeout(700); print('list',Bp.inner_text('#rooms'))
     Bp.fill('#cd','0000'); Bp.click('#joinRoom'); Bp.wait_for_timeout(6500); print('bad:',Bp.inner_text('#onMsg'))
-    Bp.fill('#cd',code); Bp.click('#joinRoom'); Bp.wait_for_function("view==='room'",timeout=9000); Bp.wait_for_timeout(300); Bp.click('[aria-label=カエル]'); Bp.wait_for_timeout(300); A.click('text=8匹まで'); A.wait_for_timeout(900)
+    Bp.fill('#cd',code); Bp.click('#joinRoom'); Bp.wait_for_function("view==='room'",timeout=9000); Bp.wait_for_timeout(300); Bp.click('[aria-label=カエル]'); Bp.wait_for_timeout(300); [A.click('.step button[aria-label="1人ふやす"]') for _ in range(8-A.evaluate("slotsNow().length"))]; A.wait_for_timeout(900)
     print('A slots',A.inner_text('#panels').split()); print('B slots',Bp.inner_text('#panels').split(), Bp.inner_text('#selMsg'))
     A.evaluate('cfg.team=1;pubH();0')
     A.set_viewport_size({'width':900,'height':640}); A.screenshot(path='/home/claude/t/r1.png'); A.click('#go'); A.wait_for_timeout(1500); print('1人だけでは始まらない',A.evaluate('mode')=='menu'); Bp.click('#go'); Bp.wait_for_function("mode==='play'",timeout=9000); print('B me',Bp.evaluate("[W.guest,W.humans,W.fs.map(f=>[f.nm,f.c,f.hu])]"))

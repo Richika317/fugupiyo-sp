@@ -63,7 +63,7 @@ body[data-v=online] #menu{max-height:100%;overflow:auto;box-sizing:border-box}
 #sel>.bar{background:#05060c;padding:8px 20px;border-bottom:4px solid var(--red)}
 #selHead{display:flex;gap:10px;align-items:center}#selHead b{font:400 26px/1 "Dela Gothic One","M PLUS Rounded 1c",sans-serif;transform:skewX(-10deg)}#selHead .code{font-size:32px;line-height:1;color:var(--sun)}
 #selOpt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-weight:800}
-#grid,#selInfo,#panels{max-width:1240px;margin-inline:auto;padding-inline:14px}
+#grid,#panels{max-width:1240px;margin-inline:auto;padding-inline:14px}
 #grid{display:grid;grid-template-columns:repeat(23,minmax(0,1fr));gap:2px}
 .tile{position:relative;padding:0;min-height:0;height:clamp(54px,8.4vh,112px);transform:none;background:linear-gradient(165deg,#eef1f7,#99a3bd);box-shadow:none;overflow:hidden;display:block}
 .tile img{position:absolute;left:0;top:0;width:100%;height:calc(100% - 17px);object-fit:contain;transform:scale(1.24) translateY(2%);transition:transform .12s}.tile>span{position:absolute;left:0;right:0;bottom:0;background:#0b0d18;color:#fff;font-size:clamp(11px,.95vw,14px);line-height:18px;letter-spacing:-.06em;white-space:nowrap}
@@ -71,8 +71,8 @@ body[data-v=online] #menu{max-height:100%;overflow:auto;box-sizing:border-box}
 .rand{background:linear-gradient(120deg,#3b2a8f,#8b2fd0);grid-column:span 2}
 .coins{position:absolute;left:3px;top:3px;display:flex;flex-wrap:wrap;gap:2px}.coins i,#coin{font-style:normal;font-size:13px;font-weight:800;line-height:30px;width:32px;height:30px;border-radius:16px;color:var(--ink);text-align:center;letter-spacing:-.04em;box-shadow:0 0 0 2px #fff,0 3px 5px #000a}.coins i.own{cursor:grab;touch-action:none}.coins i.own:hover{transform:scale(1.18)}.coins i.up{opacity:.25}
 #coin{position:fixed;z-index:4;pointer-events:none;width:58px;height:58px;line-height:58px;border-radius:50%;font:400 20px/58px "Dela Gothic One","M PLUS Rounded 1c",sans-serif;margin:-50px 0 0 -29px;box-shadow:0 0 0 4px #fff,0 12px 14px #000a;transform:rotate(-8deg)}
-#selInfo{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:4px 26px;align-items:center;min-height:74px;background:#05060ccc}
-#selInfo b{font:400 21px/1.2 "Dela Gothic One","M PLUS Rounded 1c",sans-serif;color:var(--sun)}#selInfo p{margin:2px 0 0;font-size:16px;font-weight:800;line-height:1.35}
+
+
 .bars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 14px;font-size:13px;font-weight:800;line-height:1.4}.bars i{display:block;height:8px;background:#ffffff26;transform:skewX(-20deg);overflow:hidden}.bars i::before{content:"";display:block;height:100%;width:var(--w);background:linear-gradient(90deg,#ff8a00,var(--sun))}
 #panels{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px;padding-inline:26px}
 .pw{min-width:0}.desc{margin:4px 10px 0 2px;font:700 clamp(12px,1vw,15px)/1.35 "M PLUS Rounded 1c",sans-serif;color:#fff}
@@ -85,13 +85,13 @@ body[data-v=online] #menu{max-height:100%;overflow:auto;box-sizing:border-box}
 .fight{position:sticky;bottom:0;z-index:3;margin-top:auto;display:grid;gap:6px}.fight>.bar{padding:0 26px}
 #selFill{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}#selFill>div{display:flex;gap:8px;align-items:center;font-weight:800;flex-wrap:wrap}#selFill .row{gap:6px}
 #go{width:100%;transform:none;font:400 clamp(26px,4.6vh,42px)/1 "Dela Gothic One","M PLUS Rounded 1c",sans-serif;letter-spacing:.06em;min-height:clamp(58px,9.4vh,84px);background:linear-gradient(#ffe45c,#ff9d00);color:var(--ink);box-shadow:inset 0 5px 0 #fff,inset 0 -5px 0 var(--red)}#go:disabled{background:#3a3f58;color:#fff;box-shadow:none;opacity:1}#go:not(:disabled){animation:pu .7s ease-in-out infinite alternate}#go:hover:not(:disabled){background:#fff}@keyframes pu{to{filter:brightness(1.18)}}
-@media(max-width:760px){#sel{gap:6px}#sel>.bar{padding:8px 14px}#selHead b{font-size:21px}#selOpt button{padding:6px 12px;font-size:14px}#grid{grid-template-columns:repeat(9,minmax(0,1fr));padding-inline:8px}.tile{height:44px}.tile>span{display:none}.tile img{height:100%;top:0}.rand{grid-column:span 4}#selInfo{grid-template-columns:1fr}.bars{grid-template-columns:repeat(2,minmax(0,1fr))}#panels{grid-template-columns:repeat(4,minmax(0,1fr));padding-inline:12px}.panel{height:124px}.panel button{top:auto;bottom:28px;right:6px;font-size:13px;padding:2px 7px}.panel.off button{white-space:normal;line-height:1.2;width:84%}.who{font-size:13px;padding:1px 8px;left:4px}.fight{background:#0b0d18f2;padding-top:6px}.fight>.bar{padding:0 12px}#selMsg{display:none}#selFill{gap:4px 10px}#selFill button{padding:4px 10px;font-size:14px}}
+@media(max-width:760px){#sel{gap:6px}#sel>.bar{padding:8px 14px}#selHead b{font-size:21px}#selOpt button{padding:6px 12px;font-size:14px}#grid{grid-template-columns:repeat(9,minmax(0,1fr));padding-inline:8px}.tile{height:44px}.tile>span{display:none}.tile img{height:100%;top:0}.rand{grid-column:span 4}.bars{grid-template-columns:repeat(2,minmax(0,1fr))}#panels{grid-template-columns:repeat(4,minmax(0,1fr));padding-inline:12px}.panel{height:124px}.panel button{top:auto;bottom:28px;right:6px;font-size:13px;padding:2px 7px}.panel.off button{white-space:normal;line-height:1.2;width:84%}.who{font-size:13px;padding:1px 8px;left:4px}.fight{background:#0b0d18f2;padding-top:6px}.fight>.bar{padding:0 12px}#selMsg{display:none}#selFill{gap:4px 10px}#selFill button{padding:4px 10px;font-size:14px}}
 </style>
 <div id="coin" hidden></div>
 <section id="sel" hidden aria-label="キャラ選択">
- <div class="bar"><button id="selBack">もどる</button><div id="selHead"></div><button id="copy" hidden>コピー</button><span class="sp"></span><div id="selOpt"></div><button class="snd">音</button><div id="selTop" class="bar" hidden></div></div>
- <div id="grid"></div><div id="selInfo"></div><div id="panels"></div>
- <div class="fight"><div class="bar" id="selBot"><b id="selMsg" role="status"></b><div id="selFill"></div></div><button id="go"></button></div><div id="ptC"></div>
+ <div class="bar"><button id="selBack">もどる</button><div id="selHead"></div><span class="sp"></span><div id="selOpt"></div><button class="snd">音</button><div id="selTop" class="bar"><b id="selMsg" role="status"></b><button id="copy" hidden>コピー</button><div id="selFill"></div></div></div>
+ <div id="grid"></div><div id="panels"></div>
+ <div class="fight"><button id="go"></button></div><div id="ptC"></div>
 </section>
 <style>
 #cur{position:fixed;left:0;top:0;z-index:4;pointer-events:none;width:0;height:0}#cur i{position:absolute;left:-21px;top:-21px;width:42px;height:42px;border-radius:50%;border:5px solid var(--c);box-shadow:0 0 0 3px #fff,inset 0 0 0 3px #fff,0 0 0 5px #0b0d18,inset 0 0 0 4px #0b0d18;background:radial-gradient(circle,#fff 0 4px,#0b0d18 4.5px 6.5px,#0000 7px)}#hud,#tg,#note{z-index:2}#hud{position:fixed;top:10px;right:16px;display:flex;gap:8px}#hud button{background:#0b0d18b3;min-height:44px}#hud button:hover{background:#fff}
@@ -196,7 +196,7 @@ body[data-v=home]::before{background:linear-gradient(101deg,#0b0d18f2 0 38%,var(
 @media(max-height:560px){.mode{height:34vh}#title h1{font-size:clamp(26px,10vh,60px)}}
 @media(max-width:760px){.panel::before{font-size:52px}.panel img{height:calc(100% - 30px)}.panel b{font-size:15px;-webkit-text-stroke:4px #0b0d18}#resD{background:repeating-linear-gradient(118deg,#ffffff1a 0 14px,#0000 14px 48px),linear-gradient(172deg,var(--c) 0 37%,#fff 37.2% 37.9%,#0b0d18 38%)}#resD>.box{grid-template-columns:1fr}#resI{width:auto;height:30vh}#resN{-webkit-text-stroke:8px #0b0d18;text-shadow:4px 4px 0 #0b0d18}#resBg{font-size:18vh}#resT{-webkit-text-stroke:7px var(--red)}#rank li:nth-child(1){min-height:52px}#rank li:nth-child(1) img{width:46px;height:46px}}
 /* UIは固定: 文字の量で、わくの大きさや場所が変わらないようにする(入りきらない文字は main.js の fit が小さくする) */
-#selInfo{align-items:start;padding-block:3px}#selInfo b{display:block;height:26px;white-space:nowrap;overflow:hidden}#selInfo p{height:44px;overflow:hidden}
+
 .desc{height:calc(clamp(12px,1vw,15px)*2.75);overflow:hidden}#panels[data-many] .desc{height:calc(clamp(12px,1vw,15px)*4.1)}
 #selMsg{flex:1;min-width:0;height:24px;line-height:24px;white-space:nowrap;overflow:hidden}#selFill{margin-left:auto}
 .sum{display:inline-block;width:min(520px,100%);height:24px;line-height:24px;white-space:nowrap;overflow:hidden;text-align:right}
@@ -213,19 +213,16 @@ body[data-v=home]::before{background:linear-gradient(101deg,#0b0d18f2 0 38%,var(
 #ruleG .five{gap:5px}#ruleG .five button{padding:7px 8px;font-size:14px;min-width:0;white-space:nowrap;flex:0 0 auto}
 @media(max-width:760px){#ruleG .five{flex-wrap:wrap}}
 @media(max-width:760px){#selOpt{gap:5px}#selOpt button,#selOpt .mB{padding:5px 6px!important;font-size:13px;min-height:38px}.wR{min-width:9.5em!important}}
-@media(max-width:760px){#selOpt button{padding:6px 8px}.w8{min-width:7.5em}.wR{min-width:12em}.wP{min-width:8.3em}#sel .snd{min-width:0;width:62px;padding-inline:4px;font-size:14px}#copy{min-width:11em}.desc,#sel #panels .desc{height:94px}#resD>.box{grid-template-columns:minmax(0,1fr)}#resT{height:38px;line-height:38px!important}#resN{height:11vw;line-height:11vw}#rank li{height:42px}#rank li:nth-child(1){height:52px}#selInfo{align-content:start}}
+@media(max-width:760px){#selOpt button{padding:6px 8px}.w8{min-width:7.5em}.wR{min-width:12em}.wP{min-width:8.3em}#sel .snd{min-width:0;width:62px;padding-inline:4px;font-size:14px}#copy{min-width:11em}.desc,#sel #panels .desc{height:94px}#resD>.box{grid-template-columns:minmax(0,1fr)}#resT{height:38px;line-height:38px!important}#resN{height:11vw;line-height:11vw}#rank li{height:42px}#rank li:nth-child(1){height:52px}}
 /* みんなで: CPUの設定は右上(#selTop)。1人分の説明(#selInfo)は出さず、名前・説明・強さの棒を、ひとりひとりのわくの下に出す */
 .step b{min-width:2.9em;text-align:center;font:400 20px/1 "Dela Gothic One","M PLUS Rounded 1c",sans-serif;color:var(--sun)}#selFill .step button{min-width:52px;font-size:20px;line-height:1}.step button:disabled{opacity:.35}.step .cn{min-width:6.6em;font-size:14px}
-#selTop{width:100%;flex-wrap:nowrap}#selTop[hidden],#selInfo[hidden]{display:none}#selTop button{min-height:34px;padding:3px 14px;font-size:14px}body.pt #selBot{display:none}body.pt #selMsg{display:block;height:42px;line-height:14px;font-size:clamp(10px,.92vw,12.5px)}body.pt #panels[data-many] .panel:not(.off) button{right:6px;top:26px;min-height:24px;padding:1px 8px;font-size:12px}
+#selTop{width:100%;flex-wrap:nowrap}#selTop button{min-height:34px;padding:3px 14px;font-size:14px}body.pt #selMsg{display:block;height:42px;line-height:14px;font-size:clamp(10px,.92vw,12.5px)}body.pt #panels[data-many] .panel:not(.off) button{right:6px;top:26px;min-height:24px;padding:1px 8px;font-size:12px}
 .ttl{display:block;margin:3px 10px 0 2px;height:17px;font:400 13px/17px "Dela Gothic One","M PLUS Rounded 1c",sans-serif;color:var(--sun);white-space:nowrap;overflow:hidden}
 .pw .desc{margin-top:1px}.pw .bars{grid-template-columns:minmax(0,1fr);gap:0;margin:3px 10px 0 2px;font-size:clamp(10px,min(.86vw,1.5vh),14px)}.pw .bars>div{display:grid;grid-template-columns:6.5em minmax(0,1fr);align-items:center;height:1.3em;line-height:1.3;white-space:nowrap}.pw .bars i{height:.6em}
 @media(min-width:1300px){body.pt #grid,body.pt #panels{max-width:min(1640px,92vw)}}
 @media(min-width:761px) and (max-width:1200px){#selTop{gap:4px 8px}#selTop #selFill{gap:4px 8px}#selTop #selFill>div{font-size:13px;gap:5px}#selTop button{padding:3px 8px;font-size:13px}#sel #panels .desc{height:82px}}
 @media(max-width:380px){#sel #panels .desc{height:108px}}
 @media(min-width:761px) and (min-height:501px) and (max-height:690px){#rank{gap:4px}#rank li{height:36px;padding-block:0}#rank li:nth-child(1){height:46px;min-height:0}#rank img{height:34px}#rank li:nth-child(1) img{width:46px;height:42px}#rank li:nth-child(1) b{font-size:30px}#resB{padding-block:10px}}
-@media(min-width:761px) and (max-width:1200px) and (min-height:500px){body:not(.pt) #sel #panels .desc{height:60px}}
-@media(min-width:761px) and (max-width:1200px){body:not(.pt) #panels[data-many] .pw:first-child .panel:not(.off) button{top:25px}}
-@media(min-width:761px) and (max-width:1000px){body:not(.pt) #panels[data-many] .who{left:4px;padding:1px 4px;font-size:12px}body:not(.pt) #panels[data-many] .panel:not(.off) button{right:3px;padding:1px 3px;font-size:11px}}
 body.pt #panels{grid-template-columns:repeat(var(--n),minmax(0,250px));justify-content:center}
 @media(pointer:fine){body.pt #coin{width:42px;height:42px;line-height:42px;font-size:16px;margin:-21px 0 0 -21px;transform:none}}.panel.pick{cursor:pointer}.panel.pick.padon{outline-offset:-4px}
 @media(max-width:760px){body.pt #panels{grid-template-columns:repeat(var(--m),minmax(0,1fr))}}
@@ -233,12 +230,19 @@ body.pt #panels{grid-template-columns:repeat(var(--n),minmax(0,250px));justify-c
 @media(min-width:761px) and (min-height:500px){body.pt #grid{flex:1 1 0;grid-auto-rows:minmax(36px,1fr);max-height:568px}body.pt .tile{height:auto}body.pt #go{min-height:clamp(42px,8vh,84px)}body.pt #sel{gap:6px}body.pt .fight{margin-top:2px;padding-top:0}}
 @media(min-width:761px) and (min-height:500px) and (max-height:680px){body.pt #sel>.bar{padding-block:5px;gap:4px 10px}body.pt #sel>.bar>button,body.pt #selOpt button{min-height:34px;padding-block:3px}body.pt #selTop button{min-height:30px}body.pt #selMsg{height:36px;line-height:12px;font-size:10px}body.pt .panel{height:clamp(58px,10.5vh,76px)}body.pt #panels .join{padding:0 0 0 14px;font-size:10px;line-height:1.25}}
 #go.msg{font-size:clamp(15px,min(3.9vw,5.4vh),44px);letter-spacing:.04em}
+/* オンラインの部屋: 名前が長いので、札は幅を決めて切る。「準備OK」は左の2段目 */
+body[data-v=room] .who{max-width:calc(100% - 26px);box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}body[data-v=room] #panels[data-many] .ok{left:8px;right:auto;top:28px;padding:0 6px;font-size:clamp(11px,.95vw,14px)}body[data-v=room] #copy{min-width:0}body[data-v=room] #selHead span:first-child{font-size:13px}.gn{font-weight:800}
+body.pt #copy{white-space:nowrap;flex:none}@media(min-width:1101px){body[data-v=room] #selTop #selFill{flex-wrap:nowrap}}body[data-v=room] .panel:has(.ok)>button{display:none}.coins i{flex:none}
 /* 低い画面: わくの中のボタンは右上へ(名前にかぶらないように) */
 @media(min-width:761px) and (max-height:680px){body.pt #panels[data-many] .panel:not(.off) button{top:2px;right:5px;min-height:20px;padding:0 6px;font-size:11px}}
 /* スマホ: 上の帯を小さくして、キャラが多く見えるように */
 @media(max-width:760px){body.pt #sel>.bar{padding:6px 10px;gap:5px 6px}body.pt #sel>.bar>button,body.pt #selOpt button,body.pt #selTop button{min-height:32px!important;font-size:12px!important;padding:3px 7px!important}body.pt #sel .bar>.snd{order:1;width:54px}body.pt #selOpt{order:2;width:100%;gap:4px 5px;justify-content:flex-start}body.pt #selTop{order:3;padding:0}body.pt #selMsg{display:none}body.pt #selFill{width:100%;margin:0;gap:4px 8px;justify-content:flex-start}body.pt #selFill>div{gap:4px;font-size:12px}body.pt #selFill>.step+div{order:3}body.pt #selFill .step button{min-width:38px;font-size:17px!important}.step .cn{min-width:5.6em;font-size:12px}.step b{font-size:17px}body.pt #sel .wR{min-width:9em!important}}
 @media(min-width:761px) and (max-width:1000px){body.pt #panels[data-many] .who{left:4px;padding:1px 4px;font-size:12px}body.pt #panels[data-many] .panel:not(.off) button{right:3px!important;padding:0 3px!important}}
 @media(min-width:761px) and (max-height:480px){body.pt #sel>.bar{padding:5px 12px;gap:4px 6px;flex-wrap:wrap}body.pt #selHead b{font-size:15px}body.pt #sel>.bar>button,body.pt #selOpt button{min-height:32px;font-size:12.5px;padding:3px 7px!important}body.pt #selOpt{gap:4px;flex-wrap:nowrap}body.pt #sel .wR{min-width:8.6em}body.pt #sel .bar>.snd{min-width:0}body.pt #selMsg{display:none}body.pt #selTop button{min-height:30px;font-size:12.5px}body.pt #selTop #selFill{width:100%;margin:0;justify-content:flex-end}body.pt #go{min-height:44px;font-size:22px}body.pt #sel{gap:5px}}
+@media(min-width:761px) and (min-height:481px) and (max-height:680px){body[data-v=room] #panels[data-many] .ok{left:auto;right:5px;top:3px}body[data-v=room] .panel:has(.ok) .who,body[data-v=room] .panel:has(button) .who{max-width:calc(100% - 82px)}}
+@media(max-width:760px){body[data-v=room] #selTop{flex-wrap:wrap}body[data-v=room] .sum{width:100%;text-align:left;font-size:12px}body[data-v=room] #selHead{flex-wrap:nowrap}body[data-v=room] #selHead .code{font-size:24px}}
+@media(min-width:761px) and (max-height:480px){body[data-v=room] #selTop #selFill{width:auto;flex:1;flex-wrap:nowrap}body[data-v=room] #selHead .code{font-size:20px}}
+@media(min-width:761px) and (max-width:1100px){body[data-v=room] .sum{width:auto;flex:1;font-size:13px}}
 /* スマホの横 */
 @media(max-height:480px) and (orientation:landscape){
 #title{padding:14px 0 0 16px;width:36vw}#title h1{font-size:min(5.6vw,15vh)}
@@ -258,5 +262,5 @@ body[data-v=home]::before{background:linear-gradient(101deg,#0b0d1800 0 36%,#0b0
 <div class="dlg" id="pzD" hidden><div class="box"><h2 id="pzT">ポーズ</h2><button id="resume" class="sun">つづける</button><button id="kd"></button><button id="lk"></button><button id="gq"></button><button id="retry">最初から</button><button id="quit">やめる</button></div></div>
 <div class="dlg" id="resD" hidden><div class="box"><div id="resL"><div id="resBg" aria-hidden="true"></div><div id="resF" aria-hidden="true"></div><img id="resI" alt=""><div id="resN"></div><div id="resC" aria-hidden="true"></div></div><div id="resB"><h2 id="resT"></h2><ol id="rank"></ol><div id="resP" hidden></div><p id="resW" hidden>部屋主がつぎの試合を始めるのを待っています。</p><div class="row"><button id="again" class="sun">もういっかい</button><button id="back">えらびなおす</button></div></div></div></div>
 <script src="lib/three.min.js"></script>
-<script src="sim.js?v=c90ecf37"></script><script src="modes.js?v=f8be2c49"></script><script src="audio.js?v=4f8992ed"></script><script src="models.js?v=6f42ab28"></script><script src="net.js?v=f0e8f17a"></script><script src="main.js?v=596e6442"></script><script src="lib/peerjs.min.js"></script><script src="p2p.js?v=b86d2f8f"></script>
+<script src="sim.js?v=c90ecf37"></script><script src="modes.js?v=f8be2c49"></script><script src="audio.js?v=4f8992ed"></script><script src="models.js?v=6f42ab28"></script><script src="net.js?v=f0e8f17a"></script><script src="main.js?v=ce81d1b8"></script><script src="lib/peerjs.min.js"></script><script src="p2p.js?v=b86d2f8f"></script>
 </body></html>
