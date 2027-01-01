@@ -28,12 +28,24 @@ const FRONT=new WeakMap(),front=g=>g.traverse(o=>{const m=o.material;if(!m||m.is
 function bigMake(L){L=[...new Set(L)].filter(c=>!BIGF.has(c));if(!L.length)return;try{const s=new THREE.Scene(),cm=new THREE.PerspectiveCamera(24,1,10,900);lights(s);const pr=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});pr.outputEncoding=THREE.sRGBEncoding;pr.setSize(560,560,false);cm.position.set(0,34,196);cm.lookAt(0,5,0);
   for(const c of L){const g=animal(c);g.rotation.y=.5;if((TALL[c]||0)>18){g.scale.setScalar(.84);g.position.y=-7}s.add(g);pr.render(s,cm);const m=new Image();m.src=pr.domElement.toDataURL();BIGF.set(c,m);s.remove(g);g.traverse(o=>{if(o.geometry&&!KEEP.has(o.geometry))o.geometry.dispose()})}pr.dispose();pr.forceContextLoss()}catch(e){}
  while(BIGF.size>24)BIGF.delete(BIGF.keys().next().value)}
-// ---------- タイトルの絵 ----------  本物の3Dモデルを、ポーズをつけて1枚の絵に描く。集合絵の後ろの10匹は、開くたびにかわる
-// [キャラ, x, y, z, 大きさ, 左右の向き, 前後のかたむき, 横のかたむき]。キャラが -1 なら、くじ引き。'u' は飛んでいくうんち
+// ---------- タイトルの絵 ----------  本物の3Dモデルを、ポーズをつけて1枚の絵に描く。集合絵の後ろの動物は、開くたびにかわる(castOf)
+// デカいキャラは、絵の中でも本当にデカく出す(ユーザーの希望)。数字は、ふつうのキャラの何倍か
+const ARTB={'アルゼンチノサウルス':2.5,'メガロドン':1.75,'クジラ':1.6,'アーケロン':1.5,'サルコスクス':1.45,'マンモス':1.45,'ゾウ':1.4,'きょうりゅう':1.35,'セイウチ':1.35,'キリン':1.25,'カバ':1.25,'サイ':1.25,'ゴリラ':1.15,'くま':1.15};
+// 集合絵の後ろの動物: 全員の中からくじ引き。ロゴの右には、半分の確率で、とてもデカいキャラが1匹だけドーンと立つ(ほかのときは2匹)
+function castOf(no){const P=CH.map((_,i)=>i).filter(i=>!no.includes(i)).sort(()=>Math.random()-.5),big=c=>ARTB[CH[c].n]||1,T_=P.filter(c=>big(c)>=1.4),L=[];const take=c=>{P.splice(P.indexOf(c),1);return c};
+ if(T_.length&&Math.random()<.5){const c=take(T_[0]);L.push({c,t:1});if(big(c)<2)L.push({c:take(P.find(c=>big(c)<1.2)),x:262,top:287,q:1.75,z:-80,a:-.5,b:-.25,g:-.35})}else{const S=P.filter(c=>big(c)<1.2);L.push({c:take(S[0]),x:250,top:287,q:1.75,z:-80,a:-.5,b:-.25,g:-.35},{c:take(S[1]),x:283,top:146,q:1.85,z:-60,a:-.6,b:-.1,g:-.25})}
+ // [x, 頭のてっぺんの高さの上限, 大きさ, z, 向き, かたむき]。頭は、ロゴの下にちょうど入る
+ for(const[x,top,q,z,a,g]of[[-292,34,2,-90,1,.25],[-196,38,2.1,-170,.6,.12],[-84,42,2.2,-210,.3,-.06],[18,46,2.2,-190,0,.08],[122,62,2.2,-210,-.3,-.1],[226,46,2.1,-140,-.6,-.2],[-300,-72,2,-60,1,.15],[300,-64,2,-60,-.9,-.2]])if(!(L[0].t&&big(L[0].c)<2&&x>100&&x<250))L.push({c:take(P[0]),x,top,q,z,a,b:-.08,g});return L}
+// 1つの絵: L は [キャラ, x, y, z, 大きさ, 左右の向き, 前後のかたむき, 横のかたむき] か、castOf の {c, x, top, …}。'u' は飛んでいくうんち
 function artShots(J){const out=[];try{const s=new THREE.Scene();s.add(new THREE.HemisphereLight('#ffffff','#b9a9a4',.8));const d=new THREE.DirectionalLight('#fff6e4',1.15);d.position.set(-300,620,700);s.add(d);
-  const pr=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});pr.outputEncoding=THREE.sRGBEncoding;const used=new Set(J.flatMap(j=>j.L.map(l=>l[0])));
+  const pr=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});pr.outputEncoding=THREE.sRGBEncoding;
   for(const{w,h,L,fov=30,at=[0,0]}of J){pr.setSize(w,h,false);const c=new THREE.PerspectiveCamera(fov,w/h,10,4000),D=300/Math.tan(fov*Math.PI/360);c.position.set(at[0],at[1]+40,D);c.lookAt(at[0],at[1],0);const gs=[];
-   for(let[k,x,y,z,q,a=0,b=0,g=0]of L){let o;if(k==='u'){o=poo('#f08a1d');o.scale.setScalar(q*30)}else{if(k<0){do k=Math.floor(Math.random()*CH.length);while(used.has(k)||(TALL[k]||0)>26);used.add(k)}o=animal(k);o.scale.setScalar(q)}o.position.set(x,y,z);o.rotation.set(b,a,g,'ZXY');s.add(o);gs.push(o)}
+   for(const e of L){let o;if(Array.isArray(e)){const[k,x,y,z,q,a=0,b=0,g=0]=e;o=k==='u'?poo('#f08a1d'):animal(k);o.scale.setScalar(k==='u'?q*30:q);o.position.set(x,y,z);o.rotation.set(b,a,g,'ZXY')}
+    else{const k=ARTB[CH[e.c].n]||1,bx=new THREE.Box3();o=animal(e.c);const fit=(q,a,b,g)=>{o.scale.setScalar(q);o.rotation.set(b,a,g,'ZXY');o.position.set(0,0,0);o.updateMatrixWorld(true);bx.makeEmpty();o.traverse(m=>{if(m.isMesh&&m.visible)bx.expandByObject(m)})}; // 体の大きさを測って、頭のてっぺんを決めた高さに合わせる
+     if(e.t){const Z_=-430,d=(D-Z_)/D;if(k>2){fit(1,-.5,-.04,-.05);fit(400/(bx.max.y-bx.min.y)*d,-.5,-.04,-.05);o.position.set(262*d,264*d-bx.max.y,Z_)} // 首の長いのは、ロゴの右の上まで
+      else{const q=2.5*k;fit(q*d,-.45,-.06,-.06);o.position.set(224*d,(122-27*q)*d,Z_)}} // 丸いのは、「よ」の下から顔をドーンと出す(前の2匹は出さない)
+     else{fit(e.q*(1+(k-1)*.75),e.a,e.b,e.g);const d=(D-e.z)/D;o.position.set(e.x*d,e.top*d-bx.max.y,e.z)}}
+    s.add(o);gs.push(o)}
    pr.render(s,c);const m=new Image();m.alt='';m.src=pr.domElement.toDataURL();out.push(m);for(const o of gs){s.remove(o);o.traverse(e=>{if(e.geometry&&!KEEP.has(e.geometry))e.geometry.dispose()})}}
   pr.dispose();pr.forceContextLoss()}catch(e){}return out}
 // 登場: カウントダウンの間に、1匹ずつポンと出てくる(0=まだ出ていない、1=出た)
@@ -596,9 +608,8 @@ const ch=()=>{save();if(view==='room'){NET.sig='';pubH();roomUI()}else if(view==
 // 強さの棒。ひとりひとりのわくの下に出す
 function bars(c,no){const g=mkEl('div','bars'),h=CH[Math.max(0,c)],bar=(v,a,b)=>clamp((v-a)/(b-a),.06,1)*100,S=[['重さ',bar(h.wt/h.def**.5,.72,1.32)],['反動',bar(h.kick*(1+(h.up-1)*.4),.86,1.18)],['うんちの威力',bar(h.pw,.3,1.5)],['うんちの速さ',bar(Math.min(h.sh,1.8),.5,1.8)],['体当たり',bar(h.ram+h.thorn*.1,.75,1.25)],['地上でたまる',bar(h.rg,.3,2.1)],['空中でたまる',bar(h.air,.2,1.8)],['ためられる数',bar(h.gm,2,8)]];
  g.append(...S.map(([n,v])=>{const s=mkEl('span','',n),i=mkEl('i');i.style.setProperty('--w',v+'%');const d=mkEl('div');d.append(s,i);return d}));if(no)g.style.visibility='hidden';return g}
-{const N=n=>CH.findIndex(c=>c.n===n),X=-1,[k,a,p,o]=artShots([
- {w:1800,h:1400,L:[[X,252,214,-80,1.75,-.5,-.25,-.5],[X,283,92,-60,1.9,-.6,-.1,-.3],['u',196,262,-60,.85,0,.3,-.7],['u',305,278,-120,.7,0,.3,-1],['u',214,140,-90,.7,0,.2,-.4],
-  [X,-292,-6,-90,2,1,0,.3],[X,-196,8,-170,2.1,.6,-.1,.12],[X,-84,6,-210,2.2,.3,-.1,-.06],[X,18,0,-190,2.2,0,-.1,.08],[X,122,2,-210,2.2,-.3,-.1,-.1],[X,226,-14,-140,2.1,-.6,0,-.2],[X,-300,-128,-60,2,1,.1,.15],[X,300,-120,-60,2,-.9,.1,-.2],
+{const N=n=>CH.findIndex(c=>c.n===n),CT=castOf([0,1,...['サメ','パンダ','カエル','ぶた','ねこ','ペンギン','きつね'].map(N)]),[k,a,p,o]=artShots([
+ {w:1800,h:1400,L:[...CT,...(CT[0].t?(ARTB[CH[CT[0].c].n]>2?[['u',176,284,-60,.62,0,.3,.6],['u',322,150,-60,.75,0,.3,-.8]]:[['u',192,262,-60,.85,0,.3,-.7],['u',316,280,-120,.7,0,.3,-1]]):[['u',196,262,-60,.85,0,.3,-.7],['u',305,278,-120,.7,0,.3,-1],['u',214,140,-90,.7,0,.2,-.4]]),
   [1,118,-146,60,3.75,-.42,-.1,-.13],[0,-104,-158,120,4.1,.5,-.14,.12]]},
  {w:1300,h:800,L:[[N('サメ'),150,-20,0,8.2,-.55,-.05,-.1]]},
  {w:900,h:760,L:[[N('パンダ'),215,120,-90,4.5,-.5,-.1,-.18],[N('カエル'),-20,150,-110,4.3,.15,-.1,.1],[N('ぶた'),55,-20,40,4.6,.1,-.1,.06],[N('ねこ'),262,-60,20,4.5,-.6,0,-.12]]},
