@@ -28,6 +28,14 @@ const FRONT=new WeakMap(),front=g=>g.traverse(o=>{const m=o.material;if(!m||m.is
 function bigMake(L){L=[...new Set(L)].filter(c=>!BIGF.has(c));if(!L.length)return;try{const s=new THREE.Scene(),cm=new THREE.PerspectiveCamera(24,1,10,900);lights(s);const pr=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});pr.outputEncoding=THREE.sRGBEncoding;pr.setSize(560,560,false);cm.position.set(0,34,196);cm.lookAt(0,5,0);
   for(const c of L){const g=animal(c);g.rotation.y=.5;if((TALL[c]||0)>18){g.scale.setScalar(.84);g.position.y=-7}s.add(g);pr.render(s,cm);const m=new Image();m.src=pr.domElement.toDataURL();BIGF.set(c,m);s.remove(g);g.traverse(o=>{if(o.geometry&&!KEEP.has(o.geometry))o.geometry.dispose()})}pr.dispose();pr.forceContextLoss()}catch(e){}
  while(BIGF.size>24)BIGF.delete(BIGF.keys().next().value)}
+// ---------- タイトルの絵 ----------  本物の3Dモデルを、ポーズをつけて1枚の絵に描く。集合絵の後ろの10匹は、開くたびにかわる
+// [キャラ, x, y, z, 大きさ, 左右の向き, 前後のかたむき, 横のかたむき]。キャラが -1 なら、くじ引き。'u' は飛んでいくうんち
+function artShots(J){const out=[];try{const s=new THREE.Scene();s.add(new THREE.HemisphereLight('#ffffff','#b9a9a4',.8));const d=new THREE.DirectionalLight('#fff6e4',1.15);d.position.set(-300,620,700);s.add(d);
+  const pr=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});pr.outputEncoding=THREE.sRGBEncoding;const used=new Set(J.flatMap(j=>j.L.map(l=>l[0])));
+  for(const{w,h,L,fov=30,at=[0,0]}of J){pr.setSize(w,h,false);const c=new THREE.PerspectiveCamera(fov,w/h,10,4000),D=300/Math.tan(fov*Math.PI/360);c.position.set(at[0],at[1]+40,D);c.lookAt(at[0],at[1],0);const gs=[];
+   for(let[k,x,y,z,q,a=0,b=0,g=0]of L){let o;if(k==='u'){o=poo('#f08a1d');o.scale.setScalar(q*30)}else{if(k<0){do k=Math.floor(Math.random()*CH.length);while(used.has(k)||(TALL[k]||0)>26);used.add(k)}o=animal(k);o.scale.setScalar(q)}o.position.set(x,y,z);o.rotation.set(b,a,g,'ZXY');s.add(o);gs.push(o)}
+   pr.render(s,c);const m=new Image();m.alt='';m.src=pr.domElement.toDataURL();out.push(m);for(const o of gs){s.remove(o);o.traverse(e=>{if(e.geometry&&!KEEP.has(e.geometry))e.geometry.dispose()})}}
+  pr.dispose();pr.forceContextLoss()}catch(e){}return out}
 // 登場: カウントダウンの間に、1匹ずつポンと出てくる(0=まだ出ていない、1=出た)
 const entOf=i=>{if(mode!=='play'||calm||W.cd<=50)return 1;const x=(124-W.cd-i*5)/10;return x<=0?0:x>=1?1:1+2.7*(x-1)**3+1.7*(x-1)**2};
 const sc=new THREE.Scene();lights(sc,true);const HL=sc.children.find(o=>o.isHemisphereLight),DL=sc.children.find(o=>o.isDirectionalLight);sc.add(DL.target);
@@ -494,8 +502,8 @@ function ptHuman(i,f){const p=PT.s[i];if(!p||p.lost)return Z;const rdy=!f.cool&&
 // ---------- 進行 ----------
 // 計算は1秒60回。画面の書きかえの周期が60の倍数や約数に近いときはぴったりに合わせて、カクつきをなくす
 const STEP=1000/60;let last=0,acc=0,drawn=0;function loop(t){requestAnimationFrame(loop);if(!document.hidden)tickG(t)}
-function tickG(t){const hid=document.hidden;if(!hid)padPoll();const raw=t-last||16;let d=Math.min(hid?300:100,raw),go=false;last=t;if(!hid)qWatch(raw);if(!hid)for(const v of[STEP/4,STEP/2,STEP,STEP*2])if(Math.abs(d-v)<v*.13){d=v;break}if(mode==='menu'&&!$('sel').hidden)acc=0;else if(!paused){if(slow>0){slow-=d/STEP;acc+=d*.28}else acc+=d;while(acc>=STEP-.05){acc-=STEP;go=true;if(W.guest)guestStep();else{step();if(G.mode===3&&!NET.room&&mode==='play'&&!W.over&&W.humans&&!W.fs.some(f=>f.hu>=0&&!f.dead)&&W.over<1)step(); /* 自分が脱落したら、のこりは2倍の速さで見る */if(NET.room&&NET.host&&mode==='play'&&W.t%3===0)sendSnap();if(W.over>=72&&mode==='play'&&$('resD').hidden)result()}}}
- if(W.guest&&mode==='play'){const lost=performance.now()-NET.seen>2500&&$('resD').hidden;$('note').hidden=!lost;if(lost)$('note').textContent='部屋主からの通信を待っています…'}if(!hid&&(go||t-drawn>90||VW!==innerWidth||VH!==innerHeight)){drawn=t;render()}}
+function tickG(t){const hid=document.hidden;if(!hid)padPoll();const raw=t-last||16;let d=Math.min(hid?300:100,raw),go=false;last=t;if(!hid)qWatch(raw);if(!hid)for(const v of[STEP/4,STEP/2,STEP,STEP*2])if(Math.abs(d-v)<v*.13){d=v;break}if(mode==='menu')acc=0;else if(!paused){if(slow>0){slow-=d/STEP;acc+=d*.28}else acc+=d;while(acc>=STEP-.05){acc-=STEP;go=true;if(W.guest)guestStep();else{step();if(G.mode===3&&!NET.room&&mode==='play'&&!W.over&&W.humans&&!W.fs.some(f=>f.hu>=0&&!f.dead)&&W.over<1)step(); /* 自分が脱落したら、のこりは2倍の速さで見る */if(NET.room&&NET.host&&mode==='play'&&W.t%3===0)sendSnap();if(W.over>=72&&mode==='play'&&$('resD').hidden)result()}}}
+ if(W.guest&&mode==='play'){const lost=performance.now()-NET.seen>2500&&$('resD').hidden;$('note').hidden=!lost;if(lost)$('note').textContent='部屋主からの通信を待っています…'}if(!hid&&(mode!=='menu'||!drawn)&&(go||t-drawn>90||VW!==innerWidth||VH!==innerHeight)){drawn=t;render()}}
 // 画面がかくれたとき(ほかのアプリ、ほかのタブ、画面オフ): 音を止めて、オンライン以外はポーズ。部屋主がほかのタブを見ている間は、画面の代わりに時計(Worker)で試合を進める(進めないと、全員が止まる)
 {let wk=null;const bg=on=>{if(on&&!wk){try{const u=URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),16)']));wk=new Worker(u);URL.revokeObjectURL(u);wk.onmessage=()=>{if(!document.hidden||!NET.room||!NET.host)return;tickG(performance.now());if(window.P2P&&P2P.flush)P2P.flush()}}catch(e){wk=null}}else if(!on&&wk){wk.terminate();wk=null}};
 document.addEventListener('visibilitychange',()=>{const h=document.hidden;if(ac){const p=h?ac.suspend():ac.resume();if(p&&p.catch)p.catch(()=>{})}if(h){mouse.hold=0;keyOff();if(mode==='play'&&!paused&&!W.over&&!NET.room)pause(true)}else last=performance.now();bg(h&&!!NET.room&&NET.host)})}
@@ -588,7 +596,14 @@ const ch=()=>{save();if(view==='room'){NET.sig='';pubH();roomUI()}else if(view==
 // 強さの棒。ひとりひとりのわくの下に出す
 function bars(c,no){const g=mkEl('div','bars'),h=CH[Math.max(0,c)],bar=(v,a,b)=>clamp((v-a)/(b-a),.06,1)*100,S=[['重さ',bar(h.wt/h.def**.5,.72,1.32)],['反動',bar(h.kick*(1+(h.up-1)*.4),.86,1.18)],['うんちの威力',bar(h.pw,.3,1.5)],['うんちの速さ',bar(Math.min(h.sh,1.8),.5,1.8)],['体当たり',bar(h.ram+h.thorn*.1,.75,1.25)],['地上でたまる',bar(h.rg,.3,2.1)],['空中でたまる',bar(h.air,.2,1.8)],['ためられる数',bar(h.gm,2,8)]];
  g.append(...S.map(([n,v])=>{const s=mkEl('span','',n),i=mkEl('i');i.style.setProperty('--w',v+'%');const d=mkEl('div');d.append(s,i);return d}));if(no)g.style.visibility='hidden';return g}
-{const a=$('solo'),b=$('online'),p=$('party');a.append(img(17));b.append(img(4));p.append(img(1))}
+{const N=n=>CH.findIndex(c=>c.n===n),X=-1,[k,a,p,o]=artShots([
+ {w:1800,h:1400,L:[[X,252,214,-80,1.75,-.5,-.25,-.5],[X,283,92,-60,1.9,-.6,-.1,-.3],['u',196,262,-60,.85,0,.3,-.7],['u',305,278,-120,.7,0,.3,-1],['u',214,140,-90,.7,0,.2,-.4],
+  [X,-292,-6,-90,2,1,0,.3],[X,-196,8,-170,2.1,.6,-.1,.12],[X,-84,6,-210,2.2,.3,-.1,-.06],[X,18,0,-190,2.2,0,-.1,.08],[X,122,2,-210,2.2,-.3,-.1,-.1],[X,226,-14,-140,2.1,-.6,0,-.2],[X,-300,-128,-60,2,1,.1,.15],[X,300,-120,-60,2,-.9,.1,-.2],
+  [1,118,-146,60,3.75,-.42,-.1,-.13],[0,-104,-158,120,4.1,.5,-.14,.12]]},
+ {w:1300,h:800,L:[[N('サメ'),150,-20,0,8.2,-.55,-.05,-.1]]},
+ {w:900,h:760,L:[[N('パンダ'),215,120,-90,4.5,-.5,-.1,-.18],[N('カエル'),-20,150,-110,4.3,.15,-.1,.1],[N('ぶた'),55,-20,40,4.6,.1,-.1,.06],[N('ねこ'),262,-60,20,4.5,-.6,0,-.12]]},
+ {w:900,h:760,L:[[N('ペンギン'),200,50,20,6.6,-.75,-.05,-.1],[N('きつね'),-60,90,-60,5.7,.8,-.05,.12]]}]);
+ if(k){$('kv').append(k);$('solo').prepend(a);$('party').prepend(p);$('online').prepend(o)}}
 $('party').onclick=()=>{audio();SND.big();menu('party')};
 const tgl=()=>{$('tg').textContent=tapShoot?'タップ：うんちを撃つ':'タップ：そっちへ飛ぶ';$('tg').classList.toggle('sun',tapShoot)};
 $('tg').onpointerdown=e=>{e.preventDefault();tapShoot=!tapShoot;tgl()};

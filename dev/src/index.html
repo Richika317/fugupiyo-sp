@@ -22,29 +22,14 @@ h1,h2,.code,.d{font-family:"Dela Gothic One","M PLUS Rounded 1c",sans-serif;font
 </style></head><body>
 <style>
 #gl,#ov{position:fixed;left:0;top:0;width:100%;height:100%;display:block}#ov{pointer-events:none}
-#title{position:fixed;left:0;top:0;padding:4vh 4vw 0;pointer-events:none;z-index:2}
-#title h1{margin:0;font-size:clamp(34px,min(6.6vw,11vh),96px);line-height:1;transform:skew(-9deg,-4deg);transform-origin:left;color:#fff;-webkit-text-stroke:12px var(--ink);paint-order:stroke fill;filter:drop-shadow(7px 7px 0 var(--red))}
-#title span{display:block;white-space:nowrap}#title span span{display:inline;color:var(--sun)}#title span:nth-child(2){font-size:1.24em}
-#menu{position:fixed;left:0;bottom:0;width:min(54vw,680px);padding:0 0 4vh 4vw;z-index:2}
-body[data-v=home]::before,body[data-v=online]::before{content:"";position:fixed;inset:0;background:linear-gradient(101deg,#0b0d18f2 0 40%,#0b0d1899 40.2% 47%,#0b0d1800 47.2%);pointer-events:none;z-index:1}
 #gl,#ov{z-index:0}
-#vHome{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.mode{position:relative;height:clamp(130px,25vh,210px);overflow:hidden;text-align:left;padding:16px 24px;display:flex;flex-direction:column;justify-content:flex-start;background:linear-gradient(135deg,#ff2b3f,#a80013);box-shadow:inset 0 0 0 3px #fff3}
-#online{background:linear-gradient(135deg,#2f8bff,#0a2f9e)}
-.mode b{display:block;font:400 clamp(24px,3.1vw,42px)/1.1 "Dela Gothic One","M PLUS Rounded 1c",sans-serif}.mode span{position:relative;z-index:1;font-weight:800;font-size:16px;text-shadow:0 1px 4px #0009}.mode b{position:relative;z-index:1;text-shadow:3px 3px 0 #0006}
-.mode img{position:absolute;right:-14px;bottom:-34px;height:94%;transition:transform .18s}.mode:hover img{transform:scale(1.12) rotate(-5deg)}.mode:hover:not(:disabled){color:#fff;background:linear-gradient(135deg,#ff5a4a,#d40018);box-shadow:inset 0 0 0 5px var(--sun)}#online:hover{background:linear-gradient(135deg,#55a6ff,#0a46d6)!important}
-#vHome .row{grid-column:1/-1}#vHome .row button{flex:1}
-#vOnline{display:grid;gap:10px}.card{background:#14182bf2;border-left:8px solid var(--red);padding:14px 18px;display:grid;gap:10px}.card+.card{border-color:var(--blue)}.card h2{margin:0;font-size:24px;line-height:1.1;transform:skewX(-9deg)}.card label{font-weight:800}
-@media(max-width:860px){#title{padding:14px 18px 0}#title h1{font-size:clamp(34px,11vw,64px)}#menu{width:100%;padding:0 18px 18px}body[data-v=home]::before,body[data-v=online]::before{background:linear-gradient(#0b0d1800 38%,#0b0d18e6 62%)}.mode{height:122px;padding:14px 16px}.mode span{font-size:13px;display:block;max-width:9em}}
-body[data-v=online] #menu{max-height:100%;overflow:auto;box-sizing:border-box}
-@media(max-height:560px){body[data-v=online] #menu{width:100%;padding:10px 18px}#vOnline{grid-template-columns:1fr 1fr;align-items:start}#vOnline>.row{grid-column:1/-1}}
 </style>
 <canvas id="gl"></canvas><canvas id="ov"></canvas>
-<header id="title"><h1><span>大乱闘</span><span>フグぴよ</span><span>ブラザーズ<span>SP</span></span></h1></header>
+<header id="title"><svg class="sw" viewBox="0 0 600 620" aria-hidden="true"><path d="M318 0c62 40 92 84 74 128-4 10-10 18-18 25 52 10 88 44 88 88 0 26-13 48-34 64 60 14 102 54 102 104 0 32-17 60-45 80 69 14 115 46 115 84 0 30-40 47-110 47H110C40 620 0 603 0 573c0-44 52-78 128-88-32-18-52-45-52-77 0-54 50-97 121-107-22-15-36-36-36-60 0-52 55-76 105-98 48-21 72-62 52-143z"/></svg><div id="kv" aria-hidden="true"></div><h1><span class="l1">大乱闘</span><span class="l2">フグぴよ</span><span class="l3">ブラザーズ</span><span class="l4">SP</span></h1></header>
 <main id="menu">
- <div id="vHome"><button id="solo" class="mode"><b>ひとりで</b><span>あそびは5種類</span></button><button id="party" class="mode"><b>みんなで</b><span>1つの画面で8人まで</span></button><button id="online" class="mode"><b>オンライン</b><span>部屋を立てて最大8人</span></button>
+ <div id="vHome"><button id="solo" class="mode"><b>ひとりで</b><span>CPUと5つのあそび</span></button><button id="party" class="mode"><b>みんなで</b><span>1つの画面で8人まで</span></button><button id="online" class="mode"><b>オンライン</b><span>はなれた友だちと8人まで</span></button>
   <div class="row"><button id="how">あそびかた</button><button class="snd">音</button></div></div>
- <div id="vOnline" hidden><div class="row"><button id="onBack">もどる</button><b id="onMsg" role="status"></b></div>
+ <div id="vOnline" hidden><svg class="sw" viewBox="0 0 600 620" aria-hidden="true"><path d="M318 0c62 40 92 84 74 128-4 10-10 18-18 25 52 10 88 44 88 88 0 26-13 48-34 64 60 14 102 54 102 104 0 32-17 60-45 80 69 14 115 46 115 84 0 30-40 47-110 47H110C40 620 0 603 0 573c0-44 52-78 128-88-32-18-52-45-52-77 0-54 50-97 121-107-22-15-36-36-36-60 0-52 55-76 105-98 48-21 72-62 52-143z"/></svg><div class="row"><button id="onBack">もどる</button><h1>オンライン</h1><b id="onMsg" role="status"></b></div>
   <div class="card"><h2>部屋を立てる</h2><label>なまえ<input id="nm" maxlength="10" autocomplete="off"></label><button id="mkRoom" class="sun">部屋を立てる</button></div>
   <div class="card"><h2>部屋に入る</h2><label>部屋番号（4けた）<input id="cd" inputmode="numeric" maxlength="8" autocomplete="off"></label><button id="joinRoom" class="sun">入る</button><b>いま開いている部屋</b><div id="rooms" class="row"></div></div></div>
 </main>
@@ -63,8 +48,6 @@ body[data-v=online] #menu{max-height:100%;overflow:auto;box-sizing:border-box}
 .rand{background:linear-gradient(120deg,#3b2a8f,#8b2fd0);grid-column:span 2}
 .coins{position:absolute;inset:2px;container-type:size;display:grid;grid-template-columns:repeat(var(--q,1),auto);place-content:start;gap:1px;pointer-events:none}.coins i{pointer-events:auto}.coins i,#coin{font-style:normal;font-size:13px;font-weight:800;line-height:30px;width:32px;height:30px;border-radius:16px;color:var(--ink);text-align:center;letter-spacing:-.04em;box-shadow:0 0 0 2px #fff,0 3px 5px #000a}.coins i.own{cursor:grab;touch-action:none}.coins i.own:hover{transform:scale(1.18)}.coins i.up{opacity:.25}
 #coin{position:fixed;z-index:4;pointer-events:none;width:58px;height:58px;line-height:58px;border-radius:50%;font:400 20px/58px "Dela Gothic One","M PLUS Rounded 1c",sans-serif;margin:-50px 0 0 -29px;box-shadow:0 0 0 4px #fff,0 12px 14px #000a;transform:rotate(-8deg)}
-
-
 .bars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 14px;font-size:13px;font-weight:800;line-height:1.4}.bars i{display:block;height:8px;background:#ffffff26;transform:skewX(-20deg);overflow:hidden}.bars i::before{content:"";display:block;height:100%;width:var(--w);background:linear-gradient(90deg,#ff8a00,var(--sun))}
 #panels{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px;padding-inline:26px}
 .pw{min-width:0}.desc{margin:4px 10px 0 2px;font:700 clamp(12px,1vw,15px)/1.35 "M PLUS Rounded 1c",sans-serif;color:#fff}
@@ -131,27 +114,12 @@ kbd{font:800 14px/1 "M PLUS Rounded 1c",sans-serif;background:#fff;color:var(--i
 #wipe i:nth-child(1){background:var(--sun)}#wipe i:nth-child(2){background:var(--red)}#wipe i:nth-child(3){background:var(--ink)}
 #wipe.go{visibility:visible}#wipe.go i{animation:wipe .46s cubic-bezier(.6,0,.75,.4) both}#wipe.go i:nth-child(2){animation-duration:.39s}#wipe.go i:nth-child(3){animation-duration:.32s}
 @keyframes wipe{from{transform:translateX(0) skewX(-18deg)}to{transform:translateX(125%) skewX(-18deg)}}
-@keyframes inL{from{transform:translateX(-70vw) skewX(-10deg)}}
-@keyframes inU{from{transform:translateY(40vh) skewX(-10deg)}}
 @keyframes stripes{to{background-position:113px 0,0 0}}
 /* メニュー */
-#title h1{animation:tin .5s cubic-bezier(.2,1.4,.4,1) both}@keyframes tin{from{transform:translateX(-60vw) skew(-9deg,-4deg)}}
-#menu{width:min(66vw,900px)}
-#vHome{grid-template-columns:1.1fr 1fr 1fr;gap:10px 12px}#party{background:repeating-linear-gradient(118deg,#ffffff14 0 10px,#0000 10px 34px),linear-gradient(135deg,#ff9d1e,#b84a00)!important}#party:hover,#party:focus-visible{background:repeating-linear-gradient(118deg,#ffffff2b 0 10px,#0000 10px 34px),linear-gradient(135deg,#ffb84a,#d86400)!important}
+@keyframes tin{from{transform:translateX(-60vw) skew(-9deg,-4deg)}}
 #resP{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#resP[hidden]{display:none}#resP p{width:100%;margin:0;font-weight:800}#resP span{background:#0b0d18;box-shadow:inset 0 0 0 4px var(--c);padding:10px 18px;font-weight:800;font-size:18px}#resP .ok{background:var(--c);color:var(--ink)}
 #selHead .ptH{margin-left:22px;font:800 clamp(12px,1.05vw,16px)/1.45 "M PLUS Rounded 1c",sans-serif;white-space:pre-line;display:inline-block;vertical-align:middle}@media(max-width:900px){#selHead .ptH{display:none}}
 .panel .join{position:absolute;inset:0;display:grid;place-items:center;text-align:center;white-space:pre-line;font:800 clamp(12px,1.2vw,17px)/1.5 "M PLUS Rounded 1c",sans-serif;color:#fffc}
-.mode{height:clamp(150px,34vh,300px);background:repeating-linear-gradient(118deg,#ffffff14 0 10px,#0000 10px 34px),linear-gradient(135deg,#ff3348,#93000f);box-shadow:inset 0 0 0 4px #fff,8px 8px 0 #0b0d18;animation:inL .34s .1s cubic-bezier(.2,1.2,.4,1) both}
-#online{background:repeating-linear-gradient(118deg,#ffffff14 0 10px,#0000 10px 34px),linear-gradient(135deg,#3a95ff,#08278a);animation-delay:.17s}
-.mode b{white-space:nowrap;font-size:clamp(28px,3.1vw,54px);-webkit-text-stroke:7px #0b0d18;paint-order:stroke fill;text-shadow:5px 5px 0 #0b0d18}
-.mode span{margin-top:6px;display:inline-block;background:#0b0d18;padding:2px 12px;align-self:flex-start}
-.mode img{height:104%;right:-8px;bottom:-12%;filter:drop-shadow(8px 8px 0 #0006)}
-.mode:hover:not(:disabled),.mode:focus-visible{background:repeating-linear-gradient(118deg,#ffffff2b 0 10px,#0000 10px 34px),linear-gradient(135deg,#ff6a4a,#d40018);box-shadow:inset 0 0 0 7px var(--sun),8px 8px 0 #0b0d18}
-#online:hover,#online:focus-visible{background:repeating-linear-gradient(118deg,#ffffff2b 0 10px,#0000 10px 34px),linear-gradient(135deg,#62b0ff,#0a46d6)!important}
-#vHome .row button{min-height:clamp(48px,8.4vh,72px);font:400 clamp(17px,1.9vw,26px)/1 "Dela Gothic One","M PLUS Rounded 1c",sans-serif;background:linear-gradient(135deg,#17a558,#075a30);box-shadow:inset 0 0 0 3px #fff,6px 6px 0 #0b0d18;animation:inU .34s .24s cubic-bezier(.2,1.2,.4,1) both}
-#vHome .row .snd{background:linear-gradient(135deg,#8b4ae0,#3f1690);animation-delay:.3s}
-#vHome .row button:hover{background:var(--sun);color:var(--ink)}
-body[data-v=home]::before{background:linear-gradient(101deg,#0b0d18f2 0 38%,var(--red) 38.15% 38.7%,#0b0d1880 38.85% 47%,#0b0d1800 47.2%)}
 /* キャラ選択 */
 #sel>.bar{border-bottom-width:5px;background:linear-gradient(100deg,#05060c 0 46%,#1a1d31 46.2%)}
 .tile.on{animation:ton .5s ease-in-out infinite alternate}@keyframes ton{to{box-shadow:inset 0 0 0 4px var(--red)}}
@@ -183,12 +151,9 @@ body[data-v=home]::before{background:linear-gradient(101deg,#0b0d18f2 0 38%,var(
 @keyframes sl{from{transform:translateX(60vw) skewX(-10deg)}}
 #rank li{animation:rk .3s ease-out both}#rank li:nth-child(1){animation-delay:.16s;min-height:66px;font-size:20px;box-shadow:0 0 0 3px var(--sun)}#rank li:nth-child(2){animation-delay:.23s}#rank li:nth-child(3){animation-delay:.3s}#rank li:nth-child(n+4){animation-delay:.37s}@keyframes rk{from{transform:translateX(60vw) skewX(-9deg)}}
 #rank li:nth-child(1) b{font-size:38px;width:26px}#rank li:nth-child(1) img{width:60px;height:60px}
-@media(max-width:860px){#menu{width:100%}#vHome{grid-template-columns:1fr 1fr}#online{grid-column:1/-1}.mode{height:clamp(120px,24vh,170px);padding:12px 14px}.mode span{font-size:clamp(11px,3vw,13px);max-width:none;white-space:nowrap;padding:2px 8px}.mode img{height:80%}.mode b{font-size:clamp(23px,6.6vw,44px);-webkit-text-stroke:5px #0b0d18;text-shadow:3px 3px 0 #0b0d18}body[data-v=home]::before{background:linear-gradient(#0b0d1800 38%,#0b0d18e6 62%)}}
 @media(max-height:700px){.fight{background:#0b0d18f2;padding-top:6px}#selMsg{display:none}}
-@media(max-height:560px){.mode{height:34vh}#title h1{font-size:clamp(26px,10vh,60px)}}
 @media(max-width:760px){.panel::before{font-size:52px}.panel img{height:calc(100% - 30px)}.panel b{font-size:15px;-webkit-text-stroke:4px #0b0d18}#resD{background:repeating-linear-gradient(118deg,#ffffff1a 0 14px,#0000 14px 48px),linear-gradient(172deg,var(--c) 0 37%,#fff 37.2% 37.9%,#0b0d18 38%)}#resD>.box{grid-template-columns:1fr}#resI{width:auto;height:30vh}#resN{-webkit-text-stroke:8px #0b0d18;text-shadow:4px 4px 0 #0b0d18}#resBg{font-size:18vh}#resT{-webkit-text-stroke:7px var(--red)}#rank li:nth-child(1){min-height:52px}#rank li:nth-child(1) img{width:46px;height:46px}}
 /* UIは固定: 文字の量で、わくの大きさや場所が変わらないようにする(入りきらない文字は main.js の fit が小さくする) */
-
 .desc{height:calc(clamp(12px,1vw,15px)*2.75);overflow:hidden}#panels[data-many] .desc{height:calc(clamp(12px,1vw,15px)*4.1)}
 #selMsg{flex:1;min-width:0;height:24px;line-height:24px;white-space:nowrap;overflow:hidden}#selFill{margin-left:auto}
 .sum{display:inline-block;width:min(520px,100%);height:24px;line-height:24px;white-space:nowrap;overflow:hidden;text-align:right}
@@ -239,10 +204,6 @@ body.pt #copy{white-space:nowrap;flex:none}@media(min-width:1101px){body[data-v=
 @media(min-width:761px) and (max-width:1100px){body[data-v=room] .sum{width:auto;flex:1;font-size:13px}}
 /* スマホの横 */
 @media(max-height:480px) and (orientation:landscape){
-#title{padding:14px 0 0 16px;width:36vw}#title h1{font-size:min(5.6vw,15vh)}
-#menu,body[data-v=online] #menu{left:auto;right:0;width:62vw;padding:0 16px 10px 0}body[data-v=online] #menu{left:0;right:0;width:100%;padding:10px 18px}
-body[data-v=home]::before{background:linear-gradient(101deg,#0b0d1800 0 36%,#0b0d18cc 36.2%)}
-#vHome{grid-template-columns:1fr 1fr;gap:8px 10px}.mode{height:min(35vh,150px);padding:10px 14px}.mode b{font-size:clamp(20px,3.6vw,32px)}#vHome .row button{min-height:46px;font-size:16px}
 #resD{background:repeating-linear-gradient(118deg,#ffffff1a 0 14px,#0000 14px 48px),linear-gradient(101deg,var(--c) 0 30%,#fff 30.2% 31%,#0b0d18 31.2%)}
 #resD>.box{grid-template-columns:minmax(0,31fr) minmax(0,69fr)!important;align-content:center}#resL{height:auto}#resC{display:none}#resI{width:auto;height:46vh}#resN{margin-top:-4vh;height:auto;line-height:1.1;font-size:clamp(20px,4vw,34px);-webkit-text-stroke:6px #0b0d18;text-shadow:3px 3px 0 #0b0d18}
 #resB{padding:8px 22px 8px 30px;gap:8px}#resT{height:36px;line-height:36px!important;font-size:26px!important}
@@ -250,6 +211,44 @@ body[data-v=home]::before{background:linear-gradient(101deg,#0b0d1800 0 36%,#0b0
 #rank li,#rank li:nth-child(1){height:38px;min-height:0;font-size:13px;padding:0 10px 0 8px;gap:7px;background:linear-gradient(90deg,var(--c) 0 54px,#262b45 54px)}#rank b,#rank li:nth-child(1) b{font-size:20px;width:15px}#rank img,#rank li:nth-child(1) img{width:32px;height:32px}#rank em{font-size:11px}
 #resB .row button{min-height:44px;font-size:15px!important}
 #resN{font-size:min(4vw,30px)!important}#rank li,#rank li:nth-child(1){display:grid;grid-template-columns:15px 32px minmax(0,1fr);grid-template-rows:20px 14px;align-content:center;gap:0 7px}#rank b,#rank img{grid-row:1/3;align-self:center}#rank span{line-height:20px}#rank em{line-height:13px;color:#cfd6ea}}
+/* ---------- タイトルとオンラインの入口(2027-01-01 作り直し) ----------
+   1枚のポスターのように見せる。赤いベタ塗り+とぐろの影+集合絵(main.js の keyArt)と、大きさのちがう面を、すき間だけで区切る。
+   グラデーション、白い枠、影、ななめ線は使わない。選んだ面は、色が反転する */
+:root{--akane:#e3121f;--akane2:#c40a17;--tama:#ffd21f;--sora:#1b59e6;--sora2:#1448c4;--sumi:#15131d;--dela:"Dela Gothic One","M PLUS Rounded 1c",sans-serif}
+#title,body[data-v=online] #menu{position:fixed;inset:0;overflow:hidden;z-index:1}
+#title{background:var(--akane)}.sw{position:absolute;fill:var(--akane2)}
+#title .sw{height:124vh;left:-9vh;bottom:-13vh}
+#kv{position:absolute;left:0;bottom:0;width:60vw;height:100vh}#kv img{position:absolute;left:50%;bottom:0;height:100%;transform:translateX(-50%)}
+#title h1{position:absolute;left:3.4vw;top:4.6vh;margin:0;font:400 5.2vw/1 var(--dela);color:#fff;transform:rotate(-5deg) skewX(-8deg);transform-origin:0 0;white-space:nowrap}
+#title .l1{display:block;letter-spacing:.06em}#title .l2{display:block;font-size:11.4vw;line-height:.98;letter-spacing:-.045em;margin:-.02em 0 .05em -.04em}
+#title .l3,#title .l4{display:inline-block;font-size:4.5vw;padding:.1em .22em .14em;background:var(--sumi)}#title .l4{background:var(--tama);color:var(--sumi);padding-inline:.26em}
+#menu{z-index:2}#vHome{position:fixed;z-index:2;top:-1px;bottom:-1px;right:-11vh;width:calc(44vw + 11vh);transform:skewX(-12deg);display:grid;grid-template:1.42fr 1fr/1fr 1fr;gap:1.1vh;background:var(--sumi)}
+.mode{--bg:var(--tama);--fg:var(--sumi);position:relative;min-height:0;padding:0;overflow:hidden;transform:none;text-align:left;box-shadow:none;background:var(--bg);color:var(--fg)}
+#solo{grid-column:1/-1}#party{--bg:#fff}#online{--bg:var(--sora);--fg:#fff}
+.mode b,.mode span{position:absolute;z-index:1;left:2.2vw;white-space:nowrap}.mode b{bottom:calc(2.4vh + 1.5vw);font:400 3.3vw/1.15 var(--dela);letter-spacing:-.02em}.mode span{bottom:2.4vh;font-size:1.05vw;font-weight:800}
+#solo b{font-size:5.6vw;bottom:calc(3.4vh + 1.3vw)}#solo span{font-size:1.35vw;bottom:2.8vh}
+.mode img{position:absolute;right:0;top:0;width:100%;height:100%;object-fit:cover;object-position:100% 0;transform:skewX(12deg);transition:transform .16s cubic-bezier(.2,1.5,.4,1)}
+#party img,#online img{height:88%;object-fit:contain}
+.mode:hover:not(:disabled),.mode:focus-visible,.mode.padon{background:var(--sumi);color:#fff;outline:none!important;box-shadow:none!important}.mode:hover img,.mode:focus-visible img,.mode.padon img{transform:skewX(12deg) scale(1.07)}.mode:focus-visible b,.mode.padon b{color:var(--tama)}
+#vHome .row{position:absolute;left:calc(-52.5vw + 10.6vh);bottom:3.4vh;gap:.8vw}#vHome .row button{transform:none;min-height:44px;padding:0 1.5vw;background:var(--sumi);box-shadow:none;font:400 clamp(14px,1.45vw,26px)/1 var(--dela)}#vHome .row button:hover,#vHome .row button:focus-visible{background:#fff;color:var(--sumi)}
+/* 開いたときに1回だけ: 面が右からすべりこみ、集合絵がとび出す */
+@keyframes panelIn{from{transform:translateX(60vw) skewX(-12deg)}}@keyframes kvIn{from{transform:translateY(24vh) scale(.8)}}@keyframes logoIn{from{transform:translateX(-60vw) rotate(-5deg) skewX(-8deg)}}
+#vHome{animation:panelIn .38s cubic-bezier(.16,1,.3,1) both}#kv{animation:kvIn .46s .08s cubic-bezier(.2,1.35,.4,1) both}#title h1{animation:logoIn .36s cubic-bezier(.16,1,.3,1) both}
+/* オンラインの入口: 押した面の青が、そのまま画面いっぱいになる */
+body[data-v=online] #menu{background:var(--sora);overflow:auto;touch-action:pan-y}#vOnline .sw{position:fixed;fill:var(--sora2);height:118vh;right:-16vh;bottom:-16vh}
+#vOnline{position:relative;min-height:100%;box-sizing:border-box;padding:5vh 5vw;display:grid;grid-template:auto 1fr/minmax(0,1fr) minmax(0,1.35fr);gap:4vh 2.4vw;align-items:start}#vOnline[hidden]{display:none}#vOnline>*{position:relative}
+#vOnline>.row{grid-column:1/-1;gap:2vw;flex-wrap:nowrap}#vOnline h1{margin:0;font:400 clamp(30px,6vw,110px)/1 var(--dela);transform:skewX(-8deg);white-space:nowrap}#onBack{background:var(--sumi);box-shadow:none}
+.card{background:#fff;color:var(--sumi);padding:clamp(16px,3.4vh,34px) clamp(16px,2.4vw,40px);display:grid;gap:clamp(10px,1.8vh,18px)}.card h2{margin:0;font-size:clamp(22px,2.5vw,42px);line-height:1.1}.card label{font-weight:800;font-size:15px}.card input{margin-top:4px;background:#e9ecf4;min-height:52px;font-size:20px}.card .sun{min-height:56px;font:400 clamp(18px,1.6vw,26px)/1 var(--dela);box-shadow:none}.card .sun:hover{background:var(--sumi);color:#fff}#rooms button{background:var(--sumi);box-shadow:none}
+/* たて長(スマホ) */
+@media(max-aspect-ratio:1/1){#title .sw{height:64vh;left:50%;transform:translateX(-50%);bottom:42vh}#kv{width:100vw;height:62vw;bottom:48.5vh;clip-path:polygon(0 0,76% 0,76% 15%,100% 15%,100% 100%,0 100%)}#kv img{height:auto;width:118vw}#title h1{left:5vw;top:3vh;font-size:7.6vw}#title .l2{font-size:20.5vw}#title .l3,#title .l4{font-size:8vw}
+#vHome{top:50vh;right:-3vw;left:-3vw;width:auto;bottom:-3vh;transform:skewY(-3deg);transform-origin:0 0;grid-template:1.2fr 1fr calc(10vh + 6px)/1fr 1fr;gap:6px;padding-bottom:0}@keyframes panelIn{from{transform:translateY(60vh) skewY(-3deg)}}
+.mode img{transform:skewY(3deg);object-fit:contain}#party img,#online img{height:72%}.mode:hover img,.mode:focus-visible img,.mode.padon img{transform:skewY(3deg) scale(1.05)}.mode b,.mode span{left:6vw}.mode b{font-size:7.4vw;bottom:calc(1.2vh + 15px)}.mode span{font-size:11px;bottom:1vh}#solo b{font-size:12.5vw;bottom:calc(1.8vh + 18px)}#solo span{font-size:14px;bottom:1.8vh}
+#vHome .row{position:static;grid-column:1/-1;gap:6px;flex-wrap:nowrap;align-items:stretch}#vHome .row button{flex:1;font-size:16px;padding:0 0 3vh;background:var(--sumi)}
+#vOnline{grid-template:none/minmax(0,1fr);padding:16px;gap:14px}#vOnline>.row{flex-wrap:wrap;gap:10px 14px}}
+/* スマホの横 */
+@media(min-aspect-ratio:2/1){#kv{left:2.4vw}}
+@media(max-height:480px) and (min-aspect-ratio:1/1){.mode img{object-fit:contain}#party img,#online img{height:72%}.mode span{font-size:10px}#solo span{font-size:12px}.mode b{bottom:calc(2.4vh + 12px)}#solo b{bottom:calc(2.8vh + 15px)}#vOnline{padding:12px 18px;gap:12px 16px}#vOnline h1{font-size:28px}.card{padding:12px 16px;gap:8px}.card input,.card .sun{min-height:44px}}
+.no3d #title .sw,.no3d #kv{display:none}.no3d #title h1{position:static;transform:none;animation:none;white-space:normal}.no3d #title{padding:44px 5vw 0;right:0;width:auto}
 </style>
 <div id="wipe" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="dlg" id="nmD" hidden><div class="box"><h2>なまえ</h2><label>なまえ（10文字まで）<input id="nm2" maxlength="10" autocomplete="off"></label><button id="nmX" class="sun">決定</button></div></div>
